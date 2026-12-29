@@ -202,6 +202,19 @@ await caso('o jogador e o bichinho do dono com o mesmo nome: a mesma conta tem o
     d.ws.close(); await d.fechou; const e = await jogador({j: 'LILAS', n: 'LILAS', g: 'F'}, d.c); assert.equal((await predio(e)).eu, 1); for (const j of [o, e]) j.ws.close(); await dorme(100); assert.equal((await api('DELETE', 'conta', d.c)).st, 200);
   } finally { s.url = antes; await s2.parar(); }
 });
+await caso('a ordem segura: o dono entra com a DONO vazia, reserva o nome, e só depois ela é preenchida', async () => {
+  const antes = s.url; let s2 = await ligar({DATABASE_URL: banco.url, DONO: '', DONO_BICHO: 'CEREJA'}); s.url = s2.url; const predio = async p => (p.l.find(m => m[0] === 'predio') ?? await p.espera('predio'))[1];
+  try {
+    const d = await jogador({j: 'CEREJA', n: 'CEREJA', g: 'F'}), p = await predio(d); assert.deepEqual([p.eu, p.bi], [0, undefined], 'sem DONO, ninguém é dono'); d.ws.close(); await d.fechou; await s2.parar();
+    s2 = await ligar({DATABASE_URL: banco.url, DONO: 'CEREJA', DONO_BICHO: 'CEREJA'}); s.url = s2.url;
+    // Outra pessoa chega antes dele com o nome: não entra, e a cobertura continua esperando o dono.
+    const c = await api('POST', 'conta'), ws = new WebSocket(s.url.replace('http', 'ws') + '/online'); let m; ws.on('message', x => { m = JSON.parse(x); }); ws.on('open', () => ws.send(JSON.stringify(['ola', {v: 2, f: 18, ...c, eu: eu({j: 'CEREJA', n: 'INTRUSA'}), x: 22, y: 24}]))); assert.equal(await new Promise(ok => ws.on('close', ok)), 4004); assert.equal(m[1].j, 'dono'); assert.equal((await banco.q("SELECT 1 FROM cobertura WHERE nome = 'CEREJA'")).length, 0);
+    const e = await jogador({j: 'CEREJA', n: 'CEREJA', g: 'F'}, d.c), q = await predio(e); assert.deepEqual([q.eu, q.bi], [1, 'CEREJA']);
+    // Apagar a conta de dono pelo banco: o servidor ligado ainda guarda o dono na memória; só religando o nome volta a valer para a próxima conta.
+    e.ws.close(); await e.fechou; await banco.q('DELETE FROM conta WHERE id = $1', [d.id]); const f = await jogador({j: 'CEREJA', n: 'OUTRAC'}); assert.equal((await predio(f)).eu, 0); f.ws.close(); await f.fechou; await s2.parar(); s2 = await ligar({DATABASE_URL: banco.url, DONO: 'CEREJA', DONO_BICHO: 'CEREJA'}); s.url = s2.url;
+    const g = await jogador({j: 'CEREJA', n: 'OUTRAC'}, f.c); assert.equal((await predio(g)).eu, 1); g.ws.close(); await g.fechou; assert.equal((await api('DELETE', 'conta', f.c)).st, 200);
+  } finally { s.url = antes; await s2.parar(); }
+});
 await caso('a cobertura é de uma conta só, e o terraço abre e fecha', async () => {
   const x = await jogador({j: 'CHEFE', n: 'BICHEFE'}); const p = (x.l.find(m => m[0] === 'predio') ?? await x.espera('predio'))[1]; assert.equal(p.eu, 1); assert.equal(p.ab, 1); const v = await jogador({j: 'VISITA', n: 'BVISITA'}); const q = (v.l.find(m => m[0] === 'predio') ?? await v.espera('predio'))[1]; assert.equal(q.eu, 0); assert.equal(q.c[1], 'CHEFE');
   v.manda('terraco', 0); v.manda('lugar', 'terraco', 18, 66, 0); assert.deepEqual(await v.espera('lugar'), ['lugar', 'terraco']); v.limpa(); x.manda('terraco', 0); assert.equal((await v.espera('cobertura'))[2], 0); await v.espera('terraco'); v.manda('lugar', 'terraco', 18, 66, 0); await v.espera('terraco'); x.manda('lugar', 'terraco', 18, 66, 0); await x.espera('lugar');

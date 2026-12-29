@@ -44,7 +44,7 @@ flowchart TD
 
 O servidor não acredita no aparelho. Quem forjar a marca continua com o saldo do servidor, que cobra tudo o que é entre jogadores e desfaz a marca na entrada. O vendedor recebe com os
 mesmos limites de preço, de bancas e de taxa de qualquer venda. O pedido de ajuda que o dono fecha sem ninguém ajudar não devolve nada, porque nada foi
-cobrado. O que ele ganha entra no saldo guardado, que vai no máximo a 99.999 como o de todos.
+cobrado. A obra começada de graça também não devolve moeda quando a casa é doada. O que ele ganha entra no saldo guardado, que vai no máximo a 99.999 como o de todos.
 
 ## O nome e o sexo do bichinho
 

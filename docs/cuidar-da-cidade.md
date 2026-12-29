@@ -50,6 +50,10 @@ Apagar uma conta de vez, com tudo o que é dela (não tem volta):
 DELETE FROM conta WHERE id = 'CONTA';
 ```
 
+Se era a conta do dono, **reinicie o jogo logo depois** (no Dokploy, um Deploy do serviço): o servidor guarda o dono na memória, e até religar ninguém recebe a cobertura. Depois,
+vira o dono a primeira conta que entrar com o nome da `DONO`; siga a ordem segura do [`dokploy.md`](dokploy.md#quem-entra-primeiro-com-o-nome-da-dono-vira-o-dono). Apagar pelo jogo, em
+Minha conta, não precisa reiniciar.
+
 Quem mora no prédio, do alto para baixo, e a última vez que entrou:
 
 ```
@@ -72,4 +76,12 @@ O uso por dia:
 
 ```
 SELECT dia, evento, vezes FROM uso WHERE dia > current_date - 14 ORDER BY dia DESC, vezes DESC;
+```
+
+## A conta do dono
+
+Quem é o dono agora, quando a conta nasceu e quando entrou pela última vez. Se não for a conta certa, apague-a e reinicie o jogo, como acima:
+
+```
+SELECT c.id, k.nome, c.eu->>'n' AS bichinho, c.criada, c.vista FROM cobertura k JOIN conta c ON c.id = k.conta;
 ```

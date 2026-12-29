@@ -182,7 +182,7 @@ export function criarOnline(banco, {chat = false, dono: donoNome = '', bicho: do
     let andares = R.ANDARES, cob = null, fechou = false, fila = Promise.resolve();                       // cob: {id, eu, aberto}
     const emFila = f => { const r = fila.then(f); fila = r.catch(() => {}); return r; };
     const oculto = (o, id) => o.bloq.has(id) || o.bloqPor.has(id);
-    const cartao = (o, v) => oculto(o, v.id) ? null : [v.id, v.eu.j, v.eu.n, v.eu.f, v.eu.c, on(v.id) ? 1 : 0, v.eu.i ?? '', v.eu.p ?? '', v.eu.dp ?? ''];
+    const cartao = (o, v) => oculto(o, v.id) ? null : [v.id, v.eu.j, v.eu.n, v.eu.f, v.eu.c, on(v.id) ? 1 : 0, v.eu.i ?? '', v.eu.p ?? '', v.eu.dp ?? '', v.eu.g ?? ''];
     const conta0 = a => { let n = 0; for (let k = 1; k <= a; k++) for (let i = 0; i < R.PORTAS; i++) if (R.portaBoa(k, i, a)) n++; return n; };
     /** Lotou, nasce um andar; esvaziou, volta, mas nunca abaixo de quem mora no alto. */
     function mede() {

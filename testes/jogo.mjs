@@ -45,6 +45,25 @@ const casos = {
     await j.foto('fundos'); await j.pg.click('#fx'); assert.equal(await q(() => document.querySelector('#folha').open), false);
     return j;
   },
+  async 'o bichinho é ele ou ela, nos 8 idiomas, sem nada cortado'({abre}) {
+    const j = await abre(); await j.cidade();
+    // Na tela: a mesma frase muda com o sexo, também a da página, e a de outra pessoa segue o bichinho dela.
+    const diz = (l, g) => j.pg.evaluate(async ([l, g]) => { MopaluLang.set(l); __mopalu.S.P.g = g; await new Promise(ok => setTimeout(ok, 150)); return [MopaluTr('Tudo bem com ele.'), MopaluTr('Desceu do cavalo.'), MopaluTr(MopaluDe(g === 'F' ? 'M' : 'F', 'Onde ele está?')), MopaluTr('Obrigado!')]; }, [l, g]);
+    assert.deepEqual([await diz('pt', 'M'), await diz('pt', 'F')], [['Tudo bem com ele.', 'Desceu do cavalo.', 'Onde ela está?', 'Obrigado!'], ['Tudo bem com ela.', 'Desceu do cavalo.', 'Onde ele está?', 'Obrigado!']]);
+    assert.deepEqual([await diz('en', 'M'), await diz('en', 'F')], [["He's doing fine.", 'He got off the horse.', 'Where is she?', 'Thank you!'], ["She's doing fine.", 'She got off the horse.', 'Where is he?', 'Thank you!']]);
+    assert.deepEqual([(await diz('de', 'F'))[0], (await diz('pl', 'F'))[1], (await diz('fr', 'F'))[1], (await diz('it', 'F'))[1]], ['Es geht ihr gut.', 'Zsiadła z konia.', 'Elle est descendue de cheval.', 'È scesa da cavallo.']);
+    const pagina = g => j.pg.evaluate(async g => { MopaluLang.set('pt'); __mopalu.S.P.g = g; await new Promise(ok => setTimeout(ok, 150)); return document.querySelector('main').textContent.includes('Abre a ficha dela'); }, g); assert.deepEqual([await pagina('F'), await pagina('M'), await pagina('F')], [true, false, true]);
+    // O diário guarda o sexo de quem viveu aquilo: a geração seguinte não muda o passado.
+    assert.deepEqual(await j.jogo(({S}) => { S.pz.di = ['22/12 14h ' + MopaluDe('F', 'virou adulto'), '22/12 15h virou adulto']; S.P.g = 'M'; const r = S.pz.di.map(MopaluTr); S.P.g = 'F'; return [...r, MopaluTr(S.pz.di[1])]; }), ['22/12 14h virou adulta', '22/12 15h virou adulto', '22/12 15h virou adulta']);
+    // A largura: com a letra da faixa de aviso (a F(30) do praca.js), a frase dela cabe onde a dele cabe (30 px, e até 22 px antes de quebrar em duas linhas).
+    await j.pg.evaluate(() => document.fonts.load('400 35px "Jersey 15"')); const largas = await j.jogo(() => { const c = document.createElement('canvas').getContext('2d'), r = []; c.font = '400 35px "Jersey 15"'; for (const l in MopaluEla) for (const i in MopaluEla[l]) { const m = c.measureText(l === 'pt' ? MopaluKeys[i] : MopaluDict[l][i]).width, f = c.measureText(MopaluEla[l][i]).width; if (m <= 780 && f > 780) r.push([l, MopaluEla[l][i]]); } return r; }); assert.deepEqual(largas, []);
+    for (const g of ['F', 'M']) for (const w of [360, 412]) for (const l of ['pt', 'en', 'es', 'fr', 'de', 'it', 'nl', 'pl']) {
+      await j.pg.setViewportSize({width: w, height: w === 360 ? 740 : 870}); await j.jogo(({S}, g) => { S.P.g = g; }, g); await j.pg.evaluate(l => MopaluLang.set(l), l);
+      for (const [n, f] of [['ficha', ({P}) => P.PAINEL.ficha()], ['cuidar', ({P}) => P.CUI.menu()], ['sobre', ({P, T}) => { T.shut(); T.toast?.('Ele não aguenta muito mais. Um teto, rápido!', 9000); }]]) { await j.jogo(({T}) => T.shut()); await j.jogo(f); await j.pg.waitForTimeout(90); await j.foto(`sexo-${n}-${l}-${g}-${w}`); }
+      assert.equal(await j.pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, l + w);
+    }
+    await j.pg.evaluate(() => MopaluLang.set('pt')); await j.jogo(({T}) => T.shut()); return j;
+  },
   async 'Select, Start e a ficha dele'({abre}) {
     const j = await abre(); await j.cidade();
     await j.pg.click('#bsel'); assert.equal(await j.jogo(({T}) => T.menu?.title), 'Cuidar dele'); await j.pg.click('#bsel'); assert.equal(await j.jogo(({T}) => T.menu), null);

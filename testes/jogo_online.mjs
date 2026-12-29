@@ -8,8 +8,8 @@ const banco = await bancoVazio(); if (!banco) { console.log('Sem BANCO_TESTE: n�
 const s = await ligar({DATABASE_URL: banco.url, DONO: ' Ché fe '}), nav = await navegador();
 const caso = async (n, f) => { const t = Date.now(); try { await f(); console.log(`ok   ${n} (${((Date.now() - t) / 1000).toFixed(1)} s)`); } catch (e) { process.exitCode = 1; console.error(`RUIM ${n}: ${e.message}`, A?.erros, B?.erros); await A?.foto('erro-a').catch(() => {}); await B?.foto('erro-b').catch(() => {}); } };
 const ate = async (j, f, a, ms = 12000) => { const fim = Date.now() + ms; for (;;) { let r; try { r = await j.pg.evaluate(`(${f})(${JSON.stringify(a ?? null)})`); } catch {} if (r) return; if (Date.now() > fim) throw new Error(`não aconteceu: ${f} ${JSON.stringify(a) ?? ''}`); await j.pg.waitForTimeout(50); } };
-// Escolhe no menu aberto, como o jogador: pelo nome da opção.
-const toca = async (j, nome) => { await ate(j, `n=>__mopalu.PZ.T.menu?.opts.some(o=>o[0]===n)`, nome); await j.jogo(({T, P}, n) => { T.menu.cur = T.menu.opts.findIndex(o => o[0] === n); P.key('A'); }, nome); };
+// Escolhe no menu aberto, como o jogador: pelo nome da opção, sem a marca do sexo (jogo/lingua.js).
+const toca = async (j, nome) => { await ate(j, `n=>__mopalu.PZ.T.menu?.opts.some(o=>o[0].replace(/^[\uE001\uE002]/,'')===n)`, nome); await j.jogo(({T, P}, n) => { T.menu.cur = T.menu.opts.findIndex(o => o[0].replace(/^[\uE001\uE002]/, '') === n); P.key('A'); }, nome); };
 const id = j => j.pg.evaluate(() => __mopalu.PZ.REDE._.conta.id);
 async function novo(nome, sexo, dono = 'J' + nome, url = s.url) {
   const j = await abrir(nav, url); await j.cidade();
@@ -90,7 +90,7 @@ await caso('o dono da cobertura muda, abre o terraço e recebe visita no duplex'
   assert.deepEqual(await B.jogo(({T}) => T.scene.KS), await c.jogo(({T}) => T.scene.KS)); await B.jogo(({T}) => T.scene.troca()); await ate(c, '()=>__mopalu.PZ.T.scene.gs.find(p=>p.r.j)?.an===1'); await B.pg.waitForTimeout(150); assert.deepEqual(c.erros, []); await B.jogo(({P}) => P.key('C')); await toca(B, 'Ir embora'); await ate(B, '()=>__mopalu.PZ.T.scene?.lug==="saguao"'); await B.jogo(({T}) => { T.scene = null; }); await c.fechar();
 });
 await caso('carta com presente', async () => {
-  await A.jogo(({S}) => { S.pz.pan = {Tomate: 2}; }); await B.jogo(({S}) => { S.pz.pan = {}; }); await A.jogo(({P}, i) => P.REDE.perfil(i), idb); await toca(A, 'Mandar carta'); await toca(A, 'Obrigado pela visita!'); await toca(A, 'Tomate'); await ate(B, '()=>__mopalu.PZ.REDE._.cartas.length===1');
+  await A.jogo(({S}) => { S.pz.pan = {Tomate: 2}; }); await B.jogo(({S}) => { S.pz.pan = {}; }); await A.jogo(({P}, i) => P.REDE.perfil(i), idb); await toca(A, 'Mandar carta'); await toca(A, 'Adorei a sua visita!'); await toca(A, 'Tomate'); await ate(B, '()=>__mopalu.PZ.REDE._.cartas.length===1');
   await B.jogo(({P}) => P.REDE.menu()); await B.pg.waitForTimeout(80); await B.foto('online-menu'); await toca(B, 'Cartas'); await B.pg.waitForTimeout(80); await B.foto('online-carta'); await toca(B, 'Guardar'); assert.deepEqual(await B.jogo(({S}) => S.pz.pan), {Tomate: 1}); await ate(A, '()=>__mopalu.S.pz.pan.Tomate===1');
 });
 await caso('doar a casa e ela chegar mobiliada', async () => {
@@ -151,13 +151,15 @@ await caso('o modo criativo com o servidor: o nome, o sexo, a compra, a marca fo
     // Entrou com um macho de outro nome: ao reconhecer a conta, o jogo acerta os dois, e o resto fica.
     const x = await novo('TICOTICO', 'M', 'DUDU', s3.url); await ate(x, '()=>__mopalu.PZ.REDE.dono&&__mopalu.S.P.name==="AMORA"&&__mopalu.S.P.g==="F"&&__mopalu.S.P.f==="s1"'); const ix = await id(x);
     for (let k = 0; ; k++) { const [c] = await banco.q('SELECT eu FROM conta WHERE id = $1', [ix]), n = await banco.q("SELECT nome FROM nome WHERE tipo = 'p' AND conta = $1", [ix]); if (n[0].nome === 'AMORA') break; assert.ok(k < 80, JSON.stringify([c, n])); await x.pg.waitForTimeout(100); }
-    await ate(x, '()=>__mopalu.S.pz.cof?.s===3000&&!__mopalu.S.pz.cof.p'); await x.jogo(({T, S, P}) => { T.shut(); S.pz.cobV = 1; P.NOV.obras(); }); await toca(x, 'Sala de banho'); await toca(x, 'Começar a obra'); await x.pg.waitForTimeout(500); assert.deepEqual([await saldo(x), await x.jogo(({S}) => [S.pz.obra.k, S.pts])], [3000, ['spa', 3000]]);
+    await ate(x, '()=>__mopalu.S.pz.cof?.s>=3000&&!__mopalu.S.pz.cof.p'); await x.jogo(({T, S, P}) => { T.shut(); S.pz.cobV = 1; P.NOV.obras(); }); await toca(x, 'Sala de banho');
+    // O saldo se compara logo antes e logo depois do toque: uma tarefa do dia pode pagar moedas no meio do teste.
+    const [antes, depois, obra] = await x.jogo(({T, S}) => { const a = S.pts; T.menu.opts.find(o => o[0] === 'Começar a obra')[1](); return [a, S.pts, S.pz.obra]; }); assert.deepEqual([depois, obra.k, obra.g], [antes, 'spa', 1]); await x.pg.waitForTimeout(500); assert.ok(await saldo(x) >= 3000);
     // A marca forjada: sem conexão vale só ali; na entrada o servidor desmente, e nada entrou no cofre.
-    const y = await novo('ZIZI', 'M', 'ZIZAO', s3.url); await ate(y, '()=>__mopalu.S.pz.cof?.s===3000&&!__mopalu.S.pz.cof.p'); await y.jogo(({P}) => P.REDE.leave()); await y.pg.evaluate(() => { const c = JSON.parse(localStorage.getItem('mopalu-conta')); localStorage.setItem('mopalu-conta', JSON.stringify({...c, dono: 1, bicho: 'AMORA'})); }); await y.pg.reload(); await y.pg.waitForFunction(() => window.__mopalu?.S.P.name === 'AMORA'); await y.pg.click('#out');
-    await ate(y, "()=>document.querySelector('#nome').open&&!__mopalu.PZ.REDE.dono"); await y.pg.fill('#nmi', 'ZIZI'); await ate(y, "()=>!document.querySelector('#nmo').disabled"); await y.pg.click('#nmo'); await ate(y, '()=>__mopalu.PZ.REDE.on()&&__mopalu.S.pz.cof?.s!=null&&!__mopalu.S.pz.cof.p'); assert.equal(await saldo(y), 3000); assert.equal(await y.jogo(({D}) => D.PZ.REDE.dono), false); await y.fechar();
+    const y = await novo('ZIZI', 'M', 'ZIZAO', s3.url); await ate(y, '()=>__mopalu.S.pz.cof?.s>=3000&&!__mopalu.S.pz.cof.p'); await y.jogo(({P}) => P.REDE.leave()); await y.pg.evaluate(() => { const c = JSON.parse(localStorage.getItem('mopalu-conta')); localStorage.setItem('mopalu-conta', JSON.stringify({...c, dono: 1, bicho: 'AMORA'})); }); await y.pg.reload(); await y.pg.waitForFunction(() => window.__mopalu?.S.P.name === 'AMORA'); await y.pg.click('#out');
+    await ate(y, "()=>document.querySelector('#nome').open&&!__mopalu.PZ.REDE.dono"); await y.pg.fill('#nmi', 'ZIZI'); await ate(y, "()=>!document.querySelector('#nmo').disabled"); await y.pg.click('#nmo'); await ate(y, '()=>__mopalu.PZ.REDE.on()&&__mopalu.S.pz.cof?.s!=null&&!__mopalu.S.pz.cof.p'); { const v = await saldo(y); assert.ok(v >= 3000 && v < 3600, 'só o que ele ganhou jogando: ' + v); } assert.equal(await y.jogo(({D}) => D.PZ.REDE.dono), false); await y.fechar();
     // A DONO trocada: o jogo volta ao normal com o saldo guardado, e o nome, que agora é do outro dono, é trocado. De volta, volta tudo.
     await troca('OUTRA', 'AMORA'); await ate(x, "()=>document.querySelector('#nome').open&&!__mopalu.PZ.REDE.dono", null, 60000); await x.pg.fill('#nmi', 'LILA'); await ate(x, "()=>!document.querySelector('#nmo').disabled"); await x.pg.click('#nmo'); await ate(x, '()=>__mopalu.PZ.REDE.on()&&__mopalu.S.pz.cof?.s!=null', null, 40000);
-    const n = await x.jogo(({S}) => [S.pts, S.P.hu, S.P.ha, S.P.name]); assert.deepEqual(n, [3000, 6, 5, 'LILA']);
+    const n = await x.jogo(({S}) => [S.pts === S.pz.cof.s && S.pts >= 3000 && S.pts < 5000, S.P.hu, S.P.ha, S.P.name]); assert.deepEqual(n, [true, 6, 5, 'LILA']);
     await troca('DUDU', 'AMORA'); await ate(x, '()=>__mopalu.PZ.REDE.on()&&__mopalu.PZ.REDE.dono&&__mopalu.S.P.name==="AMORA"', null, 60000); assert.deepEqual(x.erros.filter(e => !/WebSocket|Failed to load/.test(e)), []); await x.fechar();
   } finally { await s3.parar(); }
 });

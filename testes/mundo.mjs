@@ -207,7 +207,7 @@ const casos = {
   },
   async 'modo criativo: três dias fora, moeda sem fim, nome fixo e fêmea na geração seguinte'({abre}) {
     // Volta de três dias com o jogo fechado: o dono está inteiro; a conta comum, não.
-    const volta = async (j, f) => { await j.cidade(); await j.jogo(({P, S}) => { P.REDE.leave(); S.pz.bichos = [{id: 1, k: 'gato', c: 0, n: 'MIA', fo: 0, ca: 0, ac: 0, ga: 0}]; Object.assign(S.P, {hu: 1, ha: 1, poop: 3, ph: 2, me: 2}); }); return j.jogo(({D, S}) => { const o = JSON.parse(JSON.stringify(S)); o.at = Date.now() - 3 * 864e5; D.adopt(o); const n = D.S, p = n.P; return {st: n.st, p: p && [p.hu, p.ha, p.tr, p.sick, p.tooth, p.poop, p.pre, p.ph, p.me, p.ills, p.sleep, Object.keys(p.call).length], pts: n.pts, passou: n.t - o.t >= 3 * 864e5 - 6e4, f: D.C[p.f].st}; }); };
+    const volta = async (j, f) => { await j.cidade(); await j.jogo(({P, S}) => { P.REDE.leave(); S.pz.bichos = [{id: 1, k: 'gato', c: 0, n: 'MIA', fo: 0, ca: 0, ac: 0, ga: 0}]; Object.assign(S.P, {hu: 1, ha: 1, poop: 3, ph: 2, me: 2}); }); return j.jogo(({D, S}) => { S.pts = 3000; const o = JSON.parse(JSON.stringify(S)); o.at = Date.now() - 3 * 864e5; D.adopt(o); const n = D.S, p = n.P; return {st: n.st, p: p && [p.hu, p.ha, p.tr, p.sick, p.tooth, p.poop, p.pre, p.ph, p.me, p.ills, p.sleep, Object.keys(p.call).length], pts: n.pts, passou: n.t - o.t >= 3 * 864e5 - 6e4, f: D.C[p.f].st}; }); };
     const k = await abre(), rk = await volta(k); assert.ok(rk.st !== 'on' || rk.p[0] < 6 || rk.p[5] > 0, 'conta comum: ' + JSON.stringify(rk)); await k.fechar();
     const j = await abre({dono: true, bicho: 'AMORA'}), rj = await volta(j); assert.deepEqual(rj, {st: 'on', p: [6, 5, 10, 0, 0, 0, 0, 0, 0, 0, false, 0], pts: 3000, passou: true, f: 'adult'});
     const r = await j.jogo(({D, P, T, S: _}) => {
@@ -240,7 +240,11 @@ const casos = {
     for (const w of [360, 412]) for (const l of ['pt', 'en', 'es', 'fr', 'de', 'it', 'nl', 'pl']) { await j.pg.setViewportSize({width: w, height: w === 360 ? 740 : 870}); await j.pg.evaluate(l => MopaluLang.set(l), l);
       for (const [n, f] of [['menu', ({P}) => P.mainMenu()], ['hoje', ({P}) => P.ECO.hoje()], ['ajuda', ({P}) => P.ECO.contrata(() => {})], ['ficha', ({P}) => P.PAINEL.ficha()]]) { await j.jogo(({T}) => { T.shut(); T.scene = null; }); await j.jogo(f); await j.pg.waitForTimeout(120); if (['pt', 'de', 'pl'].includes(l)) await j.foto(`dono-${n}-${l}-${w}`); }
       assert.match(await j.pg.evaluate(() => MopaluTr('Você tem ∞ moedas.')), l === 'pt' ? /tem ∞/ : /^(?!Você).*∞/); }
-    await j.pg.evaluate(() => MopaluLang.set('pt')); await j.jogo(({D, T}) => { T.shut(); D.PZ.REDE.leave(); D.clearQ(); D.openIcon(1); D.ui.i = 4; }); await j.pg.waitForTimeout(150); await j.foto('dono-visor'); return j;
+    await j.pg.evaluate(() => MopaluLang.set('pt')); await j.jogo(({D, T}) => { T.shut(); D.PZ.REDE.leave(); D.clearQ(); D.openIcon(1); D.ui.i = 4; }); await j.pg.waitForTimeout(150); await j.foto('dono-visor');
+    // A obra de graça, doada depois de perder a marca, não vira moeda; a que foi paga, como no jogo salvo de antes, volta.
+    assert.deepEqual(await j.jogo(({P, S, T}) => { const z = S.pz, doa = o => { P.CASA.meus(); z.obra = o; S.pts = 0; P.REDE._.R.doou(1); T.shut(); return S.pts; }; z.obra = null; z.obras = {}; P.NOV.obras(); T.menu.opts.find(o => o[0] === 'Sala de banho')[1](); T.menu.opts.find(o => o[0] === 'Começar a obra')[1](); const o = z.obra; P.REDE._.R.predio({a: 28, d: [], c: 0, ab: 1, eu: 0}); z.lar = {t: 'casa'}; const a = doa(o); z.lar = {t: 'casa'}; return [o.g, a, doa({k: 'spa', d: 1})]; }), [1, 0, 20000]);
+    // A forma secreta que vem de dois idosos também nasce com o desenho do sexo dela.
+    assert.deepEqual(await j.jogo(({D, P, T}) => ['F', 'M'].map(g => { const S = D.S; S.P = D.born('x', {name: 'X', g}); S.st = 'on'; T.scene = null; P.vida('newgen'); for (let i = 0; i < 5 && !T.scene?.nasce; i++) T.tick(.05); const r = T.scene?.nasce; T.scene = null; return r; })), ['bbF', 'bbM']); return j;
   },
   async 'obra de um dia para o outro, coleção da estação, salas da chave e cuidador'({abre}) {
     const j = await abreCidade(abre);
