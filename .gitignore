@@ -1,0 +1,16 @@
+node_modules
+.env
+.env.*
+!.env.exemplo
+*.log
+.DS_Store
+.vscode/
+# O vídeo (video/) deixa isto ao rodar o Python.
+__pycache__/
+# A assinatura do aplicativo e os aplicativos prontos nunca entram (docs/aplicativo.md).
+assinatura.properties
+*.jks
+*.keystore
+*.p12
+*.apk
+*.aab

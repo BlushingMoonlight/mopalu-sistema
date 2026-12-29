@@ -1,0 +1,54 @@
+# O Mopalu no Dokploy: o jogo, o banco e a cópia diária do banco. O passo a passo é o docs/dokploy.md.
+# Os valores (a senha do banco e o nome de jogador do dono) ficam só na aba Environment do Dokploy; o .env.exemplo diz quais são.
+# Os nomes levam "mopalu" porque a dokploy-network é de todos os projetos do servidor: um nome repetido lá levaria ao serviço errado.
+services:
+  mopalu-jogo:
+    build: .
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://mopalu:${BANCO_SENHA:?falta a senha do banco}@mopalu-banco:5432/${BANCO_NOME:-mopalu}
+      DONO: ${DONO:-}
+      CHAT_LIVRE: ${CHAT_LIVRE:-sim}
+    # O domínio aponta para a 3000, por dentro: nenhuma porta fica aberta no servidor.
+    expose: ['3000']
+    volumes: ['mopalu-copias:/copias']
+    networks: [dokploy-network, mopalu-interna]
+    depends_on:
+      mopalu-banco: { condition: service_healthy }
+    mem_limit: 256m
+    mem_reservation: 64m
+    cpus: 0.5
+    # A conferência de saúde é a do Dockerfile (/saude). Não é o /api/estado de propósito: com o banco parado, o jogo sozinho continua
+    # funcionando, e um contêiner marcado como doente sairia do ar.
+
+  mopalu-banco:
+    # A mesma versão do pg_dump do Dockerfile: mudou uma, mude a outra.
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mopalu
+      POSTGRES_DB: mopalu
+      POSTGRES_PASSWORD: ${BANCO_SENHA:?falta a senha do banco}
+    # Desde a versão 18, o volume é a pasta de cima: os dados ficam em 18/docker, dentro dela.
+    volumes: ['mopalu-dados:/var/lib/postgresql']
+    networks: [mopalu-interna]
+    stop_grace_period: 1m
+    mem_limit: 512m
+    mem_reservation: 128m
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'mopalu', '-d', 'mopalu']
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 30s
+
+volumes:
+  mopalu-dados:
+  mopalu-copias:
+
+networks:
+  dokploy-network:
+    external: true
+  # Só o jogo e o banco, sem saída para a internet.
+  mopalu-interna:
+    internal: true

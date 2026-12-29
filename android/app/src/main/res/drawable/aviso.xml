@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Montado pelo scripts/icones.mjs: não editar à mão. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="24dp" android:height="24dp" android:viewportWidth="64" android:viewportHeight="64">
+  <group android:translateX="-22" android:translateY="-25">
+    <path android:fillColor="#ffffff" android:fillType="evenOdd" android:pathData="M23.5 66.5C23.5 47.26 31.43 40.5 54 40.5S84.5 47.26 84.5 66.5S76.57 92.5 54 92.5S23.5 85.74 23.5 66.5ZM38 63a5.4 7 0 1 1 10.8 0a5.4 7 0 1 1 -10.8 0ZM59.2 63a5.4 7 0 1 1 10.8 0a5.4 7 0 1 1 -10.8 0ZM48.4 72.300C50.200 73.200 57.800 73.200 59.600 72.300C60.300 72 61 72.600 60.800 73.400C60 77.800 57.400 80.200 54 80.200S48 77.800 47.200 73.400C47 72.600 47.700 72 48.400 72.300Z"/>
+    <path android:strokeColor="#ffffff" android:strokeWidth="4" android:strokeLineCap="round" android:pathData="M45.5 43C44 37.500 41 33.500 36.500 31.500M62.500 43C64 37.500 67 33.500 71.500 31.500"/>
+    <path android:fillColor="#ffffff" android:fillType="evenOdd" android:pathData="M30.8 30.6a4.7 4.7 0 1 1 9.4 0a4.7 4.7 0 1 1 -9.4 0ZM67.8 30.6a4.7 4.7 0 1 1 9.4 0a4.7 4.7 0 1 1 -9.4 0Z"/>
+  </group>
+</vector>

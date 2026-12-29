@@ -1,0 +1,30 @@
+name: Conferir
+
+# A conferência leve, em todo PR: a sintaxe, os textos e as traduções, nada de fora, nenhuma marca de terceiro, nenhum segredo e o
+# servidor respondendo. Leva menos de um minuto e não usa segredo nenhum. Os testes pesados ficam no testar.yml e no aplicativo.yml.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: node scripts/verificar.mjs
+      - run: node testes/servidor.mjs

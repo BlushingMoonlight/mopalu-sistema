@@ -1,0 +1,67 @@
+name: Testar o jogo
+
+# Só no PR que mexe no jogo, no servidor ou na imagem, e fora do rascunho: o online e a feira com jogadores simulados, o jogo inteiro no
+# Chromium, a imagem montada e saudável, a cópia do banco feita e posta de volta com o pg_dump dessa imagem, e o docker-compose.yml ligado
+# inteiro. Os bancos são vazios, nascem e somem com a rodada: nada daqui fala com o servidor de verdade.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths: ['jogo/**', 'idiomas/**', 'servidor/**', 'testes/**', 'Dockerfile', '.dockerignore', 'docker-compose.yml', 'package.json', 'package-lock.json', '.github/workflows/testar.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testar:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BANCO_TESTE: postgres://postgres@127.0.0.1:5432/postgres
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env: { POSTGRES_HOST_AUTH_METHOD: trust }
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-retries 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: node testes/online.mjs
+      - run: node testes/feira.mjs
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: chromium-${{ hashFiles('package-lock.json') }}
+      - run: npx playwright install --with-deps chromium
+      - run: node testes/jogo.mjs
+      - run: node testes/mundo.mjs
+      - run: node testes/jogo_online.mjs
+      - name: A imagem monta e fica saudável
+        run: |
+          docker build -t mopalu .
+          docker run -d --name jogo --memory 256m --cpus 0.5 -p 3000:3000 mopalu
+          for i in $(seq 1 45); do [ "$(docker inspect -f '{{.State.Health.Status}}' jogo)" = healthy ] && curl -fsS http://127.0.0.1:3000/saude && exit 0; sleep 1; done
+          docker logs jogo; exit 1
+      - name: A cópia do banco volta inteira, com o pg_dump da imagem
+        run: docker run --rm --network host -e BANCO_TESTE -v "$PWD/testes:/app/testes:ro" mopalu node testes/copia.mjs
+      - name: O docker-compose.yml liga inteiro, como no Dokploy, e a cópia do banco sai no volume
+        env:
+          BANCO_SENHA: ${{ github.run_id }}
+        run: |
+          docker network create dokploy-network
+          docker compose -p mopalu-ci up -d --build --wait --wait-timeout 120 || { docker compose -p mopalu-ci logs; exit 1; }
+          no() { docker compose -p mopalu-ci exec -T mopalu-jogo "$@"; }
+          for i in $(seq 1 45); do no wget -qO- http://127.0.0.1:3000/copia && no wget -qO- http://127.0.0.1:3000/api/estado | grep '"online":true' && no node servidor/copia.mjs && exit 0; sleep 1; done
+          docker compose -p mopalu-ci logs; exit 1

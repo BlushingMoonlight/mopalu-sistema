@@ -1,0 +1,67 @@
+name: Aplicativo de Android
+
+# No PR que mexe em android/ (ou neste arquivo), fora do rascunho: os testes, o lint e a versão de teste, sem segredo nenhum. À mão, em Actions: a versão
+# final assinada, se os segredos da assinatura existirem (docs/aplicativo.md); sem eles, monta e avisa que saiu sem assinatura.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths: ['android/**', '.github/workflows/aplicativo.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  montar:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('android/**/*.kts', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-
+      - name: Testes, lint e versão de teste
+        if: github.event_name == 'pull_request'
+        run: ./gradlew testDebugUnitTest lintDebug assembleDebug
+      - name: Versão final
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          ARQUIVO: ${{ secrets.MOPALU_KEYSTORE_BASE64 }}
+          MOPALU_KEYSTORE_SENHA: ${{ secrets.MOPALU_KEYSTORE_SENHA }}
+          MOPALU_ALIAS: ${{ secrets.MOPALU_ALIAS }}
+          MOPALU_SERVIDOR: ${{ secrets.MOPALU_SERVIDOR }}
+        run: |
+          if [ -n "$ARQUIVO" ]; then
+            printf '%s' "$ARQUIVO" | base64 -d > "$RUNNER_TEMP/mopalu.p12"
+            export MOPALU_KEYSTORE="$RUNNER_TEMP/mopalu.p12"
+          else
+            echo "::warning::Sem os segredos da assinatura: o arquivo sai sem assinatura e não instala no celular."
+          fi
+          ./gradlew testReleaseUnitTest lintRelease assembleRelease bundleRelease --no-configuration-cache
+          rm -f "$RUNNER_TEMP/mopalu.p12"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: mopalu
+          retention-days: 14
+          path: |
+            android/app/build/outputs/apk/release/*.apk
+            android/app/build/outputs/bundle/release/*.aab

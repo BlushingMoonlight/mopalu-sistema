@@ -1,0 +1,76 @@
+# Como continuar este projeto em outra sessão
+
+Para quem chega sem ter visto nada. Leia nesta ordem: o [`CLAUDE.md`](../CLAUDE.md), o [`README.md`](../README.md), este arquivo, o [`fluxo/`](fluxo/LEIA-ME.md) e as
+[`decisoes.md`](decisoes.md). O que falta fazer mora só no documento **Lista de tarefas**
+(Google Docs do Jean), na parte "Mopalu"; as regras de todos os projetos, no **Padrões da operação**. Os dois têm "(uso exclusivo de IA)" no nome. Sem
+acesso ao Drive, dá para trabalhar: peça ao Jean a parte "Mopalu" da lista, e diga no fim o que muda nela. A ordem do que falta até a loja
+também está lá.
+
+## Como o Jean trabalha neste projeto
+
+- O orquestrador é o mesmo dos outros projetos. É ele que escreve na lista e faz o Merge, com a CI verde.
+- Ele joga no celular e vai pedindo mudanças. O pedido vira um PR, uma versão nova e um APK assinado, que ele instala por cima da anterior.
+- O arquivo só vai para ele no fim, com tudo o que pediu, e com o que conferir no aparelho de verdade.
+- A arte, os sons e os nomes são originais (DEC-002). A imagem do jogo é o bichinho, não o aparelho físico (DEC-021).
+- Detalhe de tela conta: nada quebrado em duas linhas, cortado na borda ou escondido pela barra do sistema, em nenhum dos 8 idiomas.
+
+## Testar
+
+Os comandos, o Postgres de teste e o que cada teste prova estão no [`README.md`](../README.md#testar). Os testes abrem o jogo em `/#lab`, que expõe
+`__mopalu`; o `testes/apoio.mjs` tem os atalhos (`abrir`, `cidade`, `jogo`). `CAPTURAS=pasta` guarda fotos das telas. O bichinho dorme de noite: teste
+que o leva à cidade fixa a hora.
+
+## Texto novo
+
+Nasce em português no código. O `verificar.mjs` diz o que falta; ponha no fim dos 8 arquivos de `idiomas/`, na mesma posição, e rode
+`node scripts/textos.mjs`. Parte variável vira `{0}`.
+
+## Entregar uma versão
+
+1. Suba a versão em `package.json`, `package-lock.json` (duas vezes), no `VER` do `jogo/rede.js` e nas duas linhas do `android/gradle.properties`.
+2. PR em português, revisor independente, CI verde (`conferir`, `testar` e, se mexeu em `android/`, `montar`), Merge.
+3. Monte o APK assinado, como no [`aplicativo.md`](aplicativo.md): com `dono=1` o do Jean, sem ela o dos outros. Confira com o `apksigner verify --print-certs` se a impressão da chave
+   (SHA-256) começa por `f28f4251`. Com outra chave, o celular recusa a atualização e o Jean perderia o jogo salvo.
+
+Na nuvem do Claude, o SDK do Android se instala com o `sdkmanager` (`platforms;android-36`, `build-tools;36.0.0`). Se o Maven Central for
+recusado, use um espelho num arquivo de inicialização do Gradle (`-I`), fora do repositório.
+
+## Pedaço novo de mapa
+
+O Jean pede sempre. As regras, as medidas e os arquivos estão em [`mapa-novo.md`](mapa-novo.md).
+
+## Quando o servidor entrar no ar
+
+O orquestrador põe no ar pelo [`dokploy.md`](dokploy.md). O endereço nunca entra no repositório. Daí:
+
+1. Confira `/saude` e `/api/estado` (`"online":true`).
+2. Teste o online com contas de nomes inventados e **apague essas contas no fim**. Nunca use o nome de jogador do Jean: a cobertura fica com a
+   primeira conta que entra com ele.
+3. Confira a cópia diária do banco (DEC-032): `/copia` responde `em dia`. Em Actions, rode à mão a "Cópia do banco em dia": ela fica verde e diz que
+   a cópia existe. Prove que volta com os passos 1 e 2 do [`dokploy.md`](dokploy.md#a-cópia-diária-do-banco), sem mudar a `BANCO_NOME`: o número de contas bate. Apague esse banco de prova.
+4. Monte dois APK com o endereço ([`aplicativo.md`](aplicativo.md)): o do Jean, com `dono=1`, e o dos outros, sem essa linha. Não misture os dois.
+5. O Jean instala o dele, começa do zero (o furo de reset, atrás do aparelho, apaga tudo; instalar por cima não apaga) e cria a conta definitiva, a primeira da cidade. Ele guarda o código de recuperação. Só depois o outro
+   arquivo e o endereço vão para mais alguém.
+
+## O que se liga à mão no GitHub
+
+O código não leva os ajustes do repositório. Num repositório novo, em **Settings**:
+
+1. **Advanced Security** (ou Code security): ligue Private vulnerability reporting, que o [`SECURITY.md`](../SECURITY.md) usa, Dependabot alerts, Dependabot
+   security updates, Secret Protection e Push protection.
+2. **Rules › Rulesets:** uma regra para a `main` que exige pull request e a conferência `conferir`, e que barra force push e apagar a `main`. Não exija
+   `testar` nem `montar`: eles só rodam quando o PR mexe no que testam, e o PR de documento ficaria preso.
+3. **Actions › General:** Workflow permissions em leitura (Read repository contents).
+4. **Secrets and variables › Actions:** nenhum é preciso para a CI. O `ENDERECO` entra quando o servidor existir ([`dokploy.md`](dokploy.md#o-que-sobra-à-mão)); os da
+   assinatura, só se a versão final for montada por ali ([`aplicativo.md`](aplicativo.md#assinar)).
+
+## O que não está no repositório, e por quê
+
+| O quê | Por quê | Onde está |
+| --- | --- | --- |
+| A chave que assina o aplicativo e a senha dela | O repositório é público | Com o Jean, no arquivo `mopalu-chave-guardar.zip`. Ele anexa na sessão que for montar o APK; o caminho da linha `keystore` do `assinatura.properties` se ajusta à pasta nova |
+| A senha do banco | O mesmo | Na aba Environment do serviço, no Dokploy ([`dokploy.md`](dokploy.md)) |
+| O endereço do servidor | O mesmo | No Dokploy, depois que o serviço existir ([`dokploy.md`](dokploy.md)) |
+| Os APK e o vídeo prontos | São resultado, e pesados | Saem do código: [`aplicativo.md`](aplicativo.md) e [`../video/`](../video/LEIA-ME.md) |
+
+Os textos dos posts e da loja estão em [`loja/textos.md`](loja/textos.md); as respostas dos formulários da Play Store, em [`loja/formularios.md`](loja/formularios.md).

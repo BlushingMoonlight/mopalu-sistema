@@ -1,0 +1,33 @@
+name: Cópia do banco em dia
+
+# Uma vez por dia, pergunta ao servidor se a cópia do banco está em dia (docs/dokploy.md). Se não está, ou se o servidor não responde,
+# esta rotina falha e o GitHub avisa por e-mail. Nada do banco passa por aqui. Sem o segredo ENDERECO, ela não faz nada.
+on:
+  schedule:
+    - cron: '23 12 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ENDERECO: ${{ secrets.ENDERECO }}
+    steps:
+      - name: A cópia está em dia?
+        run: |
+          [ -n "$ENDERECO" ] || { echo "O segredo ENDERECO ainda não existe: nada a conferir."; exit 0; }
+          casa="${ENDERECO#*://}"; casa="${casa%%/*}"
+          # Só o código da resposta aparece: uma mensagem de erro do curl mostraria o endereço.
+          for i in 1 2 3; do
+            st=$(curl -s -o /dev/null -m 20 -w '%{http_code}' "https://$casa/copia" || true)
+            [ "$st" = 200 ] && { echo "A cópia de hoje existe."; exit 0; }
+            [ $i = 3 ] || sleep 60
+          done
+          [ "$st" = 503 ] && m="não há cópia boa e nova do banco, ou o banco está parado" || m="o servidor não respondeu (código $st)"
+          echo "::error::Mopalu: $m. O que fazer está no docs/dokploy.md."; exit 1
