@@ -1,5 +1,5 @@
 # O Mopalu no Dokploy: o jogo, o banco e a cópia diária do banco. O passo a passo é o docs/dokploy.md.
-# Os valores (a senha do banco e o nome de jogador do dono) ficam só na aba Environment do Dokploy; o .env.exemplo diz quais são.
+# Os valores (a senha do banco, o nome de jogador do dono e o do bichinho dele) ficam só na aba Environment do Dokploy; o .env.exemplo diz quais são.
 # Os nomes levam "mopalu" porque a dokploy-network é de todos os projetos do servidor: um nome repetido lá levaria ao serviço errado.
 services:
   mopalu-jogo:
@@ -8,6 +8,7 @@ services:
     environment:
       DATABASE_URL: postgres://mopalu:${BANCO_SENHA:?falta a senha do banco}@mopalu-banco:5432/${BANCO_NOME:-mopalu}
       DONO: ${DONO:-}
+      DONO_BICHO: ${DONO_BICHO:-}
       CHAT_LIVRE: ${CHAT_LIVRE:-sim}
     # O domínio aponta para a 3000, por dentro: nenhuma porta fica aberta no servidor.
     expose: ['3000']

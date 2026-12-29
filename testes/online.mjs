@@ -30,7 +30,7 @@ assert.deepEqual(casa({...CASA, bi: [['gato', 1, 2], ['leao', 1, 1], ['cao', 99,
 assert.ok(doJogo(1, 0) && doJogo(7, 3) && !doJogo(2, 3) && !doJogo(8, 0)); for (const e of ['rua', 'saguao', 'terraco', 'a1', 'a28']) assert.ok(espaco(e, 28), e); for (const e of ['a29', 'a0', 'a01', 'casa', null, {}]) assert.ok(!espaco(e, 28), String(e));
 
 const banco = await bancoVazio(); if (!banco) { console.log('Regras: tudo certo. Sem BANCO_TESTE, o resto não rodou.'); process.exit(process.env.CI ? 1 : 0); }
-const s = await ligar({DATABASE_URL: banco.url, DONO: 'CHEFE'}), dorme = ms => new Promise(ok => setTimeout(ok, ms));
+const s = await ligar({DATABASE_URL: banco.url, DONO: 'CHEFE', DONO_BICHO: ' amóra '}), dorme = ms => new Promise(ok => setTimeout(ok, ms));
 const api = async (m, u, c, corpo, cab = {}) => { const r = await fetch(s.url + '/api/' + u, {method: m, headers: {...(c ? {authorization: `Bearer ${c.id}.${c.chave}`} : {}), 'x-forwarded-for': `10.0.0.${++ip % 250}`, ...cab}, body: corpo && JSON.stringify(corpo)}); return {st: r.status, ...(await r.json().catch(() => ({})))}; };
 let ip = 0;
 async function jogador(o, c, op) {
@@ -42,8 +42,8 @@ async function jogador(o, c, op) {
 }
 const caso = async (n, f) => { const t = Date.now(); try { await f(); console.log(`ok   ${n} (${Date.now() - t} ms)`); } catch (e) { console.error(`RUIM ${n}: ${e.stack}`); process.exitCode = 1; } };
 let A, B, C;
-for (const n of ['NAZIR', 'DISPUTA', 'ASSIS', 'COMPUTADOR', 'CUTE', 'REPUTACAO', 'DUDA', 'CLASSE', 'JEAN', 'LUA27', '3IRMAOS', 'ABCDEFGHIJ']) assert.equal(nomeNao(n), null, n);
-for (const n of ['AB', 'ABCDEFGHIJK', 'jean', 'JO AO', 'JOÃO', 'A.B.', null]) assert.equal(nomeNao(n), 'forma', String(n));
+for (const n of ['NAZIR', 'DISPUTA', 'ASSIS', 'COMPUTADOR', 'CUTE', 'REPUTACAO', 'DUDA', 'CLASSE', 'RITA', 'LUA27', '3IRMAOS', 'ABCDEFGHIJ']) assert.equal(nomeNao(n), null, n);
+for (const n of ['AB', 'ABCDEFGHIJK', 'rita', 'JO AO', 'JOÃO', 'A.B.', null]) assert.equal(nomeNao(n), 'forma', String(n));
 for (const n of ['CARALHO', 'BUCETA', 'PUTINHA', 'MIERDA', 'MOTHERFUCK', 'XNIGGER', 'SEXO18', '4799999999', 'INSTAJOAO', 'ADMIN1', 'MOPALU', 'PALU', 'FUCK', 'SH1T']) assert.equal(nomeNao(n), 'feia', n);
 await caso('nome de jogador e de bichinho têm um dono só', async () => {
   const livre = async (t, n, c) => (await api('POST', 'nome', c, {t, n})).nao;
@@ -179,6 +179,28 @@ await caso('a meta da praça soma o que todos fazem e paga uma vez só', async (
     passou = 200_000; x.manda('ajuda', 501, 14); await x.espera('festa'); await y.espera('festa');
     o.fim(); o2.fim(); o3.fim();
   } finally { s.url = url; h.close(); }
+});
+await caso('o nome do bichinho do dono é só dele, antes e depois de ele chegar', async () => {
+  const livre = async (n, j, c) => (await api('POST', 'nome', c, {t: 'p', n, j})).nao;
+  assert.deepEqual([await livre('AMORA'), await livre('AMORA', 'ZITO'), await livre('AMORA', 'CHEFE')], ['dono', 'dono', null], 'só quem está com o nome de jogador do dono pode, na primeira vez');
+  // Quem já usava o nome antes de ele ser reservado perde quando o dono chega.
+  const a = await jogador({j: 'ZITO', n: 'BZITO'}); await banco.q("UPDATE nome SET nome = 'AMORA' WHERE tipo = 'p' AND conta = $1", [a.id]); assert.deepEqual((a.l.find(m => m[0] === 'predio') ?? await a.espera('predio'))[1].bi, undefined, 'o nome não vai para os outros');
+  const d = await jogador({j: 'CHEFE', n: 'AMORA', g: 'F'}); assert.equal((d.l.find(m => m[0] === 'predio') ?? await d.espera('predio'))[1].bi, 'AMORA'); assert.deepEqual((await banco.q("SELECT conta FROM nome WHERE tipo = 'p' AND nome = 'AMORA'")).map(r => r.conta), [d.id]);
+  a.manda('eu', eu({j: 'ZITO', n: 'AMORA'})); assert.deepEqual((await a.espera('nomes'))[1], {p: 'dono'}); assert.deepEqual([await livre('AMORA', 'CHEFE'), await livre('AMORA', 'CHEFE', a.c), await livre('AMORA', '', d.c)], ['dono', 'dono', null], 'com dono, o nome de jogador não basta');
+  for (const j of [a, d]) j.ws.close(); await dorme(100); assert.equal((await api('DELETE', 'conta', d.c)).st, 200); await dorme(100);
+});
+await caso('o jogador e o bichinho do dono com o mesmo nome: a mesma conta tem os dois, e mais ninguém', async () => {
+  const antes = s.url, s2 = await ligar({DATABASE_URL: banco.url, DONO: 'LILAS', DONO_BICHO: 'LILAS'}); s.url = s2.url;
+  try {
+    const livre = async (t, n, j, c) => (await api('POST', 'nome', c, {t, n, j})).nao, predio = async p => (p.l.find(m => m[0] === 'predio') ?? await p.espera('predio'))[1];
+    // Antes de haver dono, ninguém põe o nome no bichinho; o nome de jogador fica com a primeira conta, que passa a ser a do dono.
+    assert.deepEqual([await livre('p', 'LILAS', 'OUTREM'), await livre('p', 'LILAS', 'LILAS'), await livre('j', 'LILAS')], ['dono', null, null]);
+    const o = await jogador({j: 'OUTREM', n: 'BOUTREM'}); o.manda('eu', eu({j: 'OUTREM', n: 'LILAS'})); assert.deepEqual((await o.espera('nomes'))[1], {p: 'dono'});
+    const d = await jogador({j: 'LILAS', n: 'LILAS', g: 'F'}), p = await predio(d); assert.deepEqual([p.eu, p.bi], [1, 'LILAS']); assert.deepEqual((await banco.q("SELECT tipo FROM nome WHERE nome = 'LILAS' AND conta = $1 ORDER BY tipo", [d.id])).map(r => r.tipo), ['j', 'p']);
+    // Com dono, os dois lugares estão tomados, e ele volta com os mesmos nomes.
+    assert.deepEqual([await livre('j', 'LILAS'), await livre('p', 'LILAS', 'LILAS')], ['dono', 'dono']); await dorme(1100); o.limpa(); o.manda('eu', eu({j: 'LILAS', n: 'LILAS'})); assert.deepEqual((await o.espera('nomes'))[1], {j: 'dono', p: 'dono'});
+    d.ws.close(); await d.fechou; const e = await jogador({j: 'LILAS', n: 'LILAS', g: 'F'}, d.c); assert.equal((await predio(e)).eu, 1); for (const j of [o, e]) j.ws.close(); await dorme(100); assert.equal((await api('DELETE', 'conta', d.c)).st, 200);
+  } finally { s.url = antes; await s2.parar(); }
 });
 await caso('a cobertura é de uma conta só, e o terraço abre e fecha', async () => {
   const x = await jogador({j: 'CHEFE', n: 'BICHEFE'}); const p = (x.l.find(m => m[0] === 'predio') ?? await x.espera('predio'))[1]; assert.equal(p.eu, 1); assert.equal(p.ab, 1); const v = await jogador({j: 'VISITA', n: 'BVISITA'}); const q = (v.l.find(m => m[0] === 'predio') ?? await v.espera('predio'))[1]; assert.equal(q.eu, 0); assert.equal(q.c[1], 'CHEFE');

@@ -2,11 +2,11 @@
 
 Para quem chega sem ter visto nada. Leia nesta ordem: o [`CLAUDE.md`](../CLAUDE.md), o [`README.md`](../README.md), este arquivo, o [`fluxo/`](fluxo/LEIA-ME.md) e as
 [`decisoes.md`](decisoes.md). O que falta fazer mora só no documento **Lista de tarefas**
-(Google Docs do Jean), na parte "Mopalu"; as regras de todos os projetos, no **Padrões da operação**. Os dois têm "(uso exclusivo de IA)" no nome. Sem
-acesso ao Drive, dá para trabalhar: peça ao Jean a parte "Mopalu" da lista, e diga no fim o que muda nela. A ordem do que falta até a loja
+(Google Docs do dono), na parte "Mopalu"; as regras de todos os projetos, no **Padrões da operação**. Os dois têm "(uso exclusivo de IA)" no nome. Sem
+acesso ao Drive, dá para trabalhar: peça ao dono a parte "Mopalu" da lista, e diga no fim o que muda nela. A ordem do que falta até a loja
 também está lá.
 
-## Como o Jean trabalha neste projeto
+## Como o dono trabalha neste projeto
 
 - O orquestrador é o mesmo dos outros projetos. É ele que escreve na lista e faz o Merge, com a CI verde.
 - Ele joga no celular e vai pedindo mudanças. O pedido vira um PR, uma versão nova e um APK assinado, que ele instala por cima da anterior.
@@ -30,26 +30,26 @@ Nasce em português no código. O `verificar.mjs` diz o que falta; ponha no fim 
 1. Suba a versão em `package.json`, `package-lock.json` (duas vezes), no `VER` do `jogo/rede.js` e nas duas linhas do `android/gradle.properties`.
 2. PR em português, revisor independente, CI verde (`conferir`, `testar` e, se mexeu em `android/`, `montar`), Merge.
 3. Monte o APK assinado, como no [`aplicativo.md`](aplicativo.md). O arquivo é um só, para todos. Confira com o `apksigner verify --print-certs` se a impressão da chave
-   (SHA-256) começa por `f28f4251`. Com outra chave, o celular recusa a atualização e o Jean perderia o jogo salvo.
+   (SHA-256) começa por `f28f4251`. Com outra chave, o celular recusa a atualização e o dono perderia o jogo salvo.
 
 Na nuvem do Claude, o SDK do Android se instala com o `sdkmanager` (`platforms;android-36`, `build-tools;36.0.0`). Se o Maven Central for
 recusado, use um espelho num arquivo de inicialização do Gradle (`-I`), fora do repositório.
 
 ## Pedaço novo de mapa
 
-O Jean pede sempre. As regras, as medidas e os arquivos estão em [`mapa-novo.md`](mapa-novo.md).
+O dono pede sempre. As regras, as medidas e os arquivos estão em [`mapa-novo.md`](mapa-novo.md).
 
 ## Quando o servidor entrar no ar
 
 O orquestrador põe no ar pelo [`dokploy.md`](dokploy.md). O endereço nunca entra no repositório. Daí:
 
 1. Confira `/saude` e `/api/estado` (`"online":true`).
-2. Teste o online com contas de nomes inventados e **apague essas contas no fim**. Nunca use o nome de jogador do Jean: a cobertura fica com a
+2. Teste o online com contas de nomes inventados e **apague essas contas no fim**. Nunca use o nome de jogador do dono: a cobertura fica com a
    primeira conta que entra com ele.
 3. Confira a cópia diária do banco (DEC-032): `/copia` responde `em dia`. Em Actions, rode à mão a "Cópia do banco em dia": ela fica verde e diz que
    a cópia existe. Prove que volta com os passos 1 e 2 do [`dokploy.md`](dokploy.md#a-cópia-diária-do-banco), sem mudar a `BANCO_NOME`: o número de contas bate. Apague esse banco de prova.
-4. Monte o APK com o endereço ([`aplicativo.md`](aplicativo.md)): é o mesmo para o Jean e para todos.
-5. O Jean instala, começa do zero (o furo de reset, atrás do aparelho, apaga tudo; instalar por cima não apaga) e cria a conta definitiva, a primeira da cidade. Ele guarda o código de recuperação. Só depois o
+4. Monte o APK com o endereço ([`aplicativo.md`](aplicativo.md)): é o mesmo para o dono e para todos.
+5. O dono instala, começa do zero (o furo de reset, atrás do aparelho, apaga tudo; instalar por cima não apaga) e cria a conta definitiva, a primeira da cidade. Ele guarda o código de recuperação. Só depois o
    arquivo e o endereço vão para mais alguém.
 
 ## O que se liga à mão no GitHub
@@ -68,7 +68,7 @@ O código não leva os ajustes do repositório. Num repositório novo, em **Sett
 
 | O quê | Por quê | Onde está |
 | --- | --- | --- |
-| A chave que assina o aplicativo e a senha dela | O repositório é público | Com o Jean, no arquivo `mopalu-chave-guardar.zip`. Ele anexa na sessão que for montar o APK; o caminho da linha `keystore` do `assinatura.properties` se ajusta à pasta nova |
+| A chave que assina o aplicativo e a senha dela | O repositório é público | Com o dono, no arquivo `mopalu-chave-guardar.zip`. Ele anexa na sessão que for montar o APK; o caminho da linha `keystore` do `assinatura.properties` se ajusta à pasta nova |
 | A senha do banco | O mesmo | Na aba Environment do serviço, no Dokploy ([`dokploy.md`](dokploy.md)) |
 | O endereço do servidor | O mesmo | No Dokploy, depois que o serviço existir ([`dokploy.md`](dokploy.md)) |
 | Os APK e o vídeo prontos | São resultado, e pesados | Saem do código: [`aplicativo.md`](aplicativo.md) e [`../video/`](../video/LEIA-ME.md) |

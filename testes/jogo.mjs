@@ -262,7 +262,7 @@ const casos = {
     await j.pg.fill('#nmi', 'CAPITAO77'); await j.pg.click('#nmo'); await j.pg.waitForFunction(() => __mopalu.S.st === 'on'); assert.equal(await j.jogo(({S}) => S.P.name), 'CAPITAO77');
     // Quem acabou de nascer está com fome, e a dica diz isso, com ou sem o chamado; de barriga cheia, diz que está triste; depois, tudo bem.
     for (const [hu, ha, diz] of [[0, 0, 'Está com fome.'], [4, 0, 'Está triste. Dê um lanche ou jogue.'], [4, 4, 'Tudo bem com ele. A escolhe um ícone.']]) { await j.jogo(({S}, [a, b]) => { S.P.hu = a; S.P.ha = b; S.P.call = {}; }, [hu, ha]); await j.pg.waitForFunction(q => document.querySelector('#hint').textContent === q, diz); }
-    await j.pg.click('#mn'); await j.pg.click('#nomes'); await j.foto('nomes'); await j.pg.click('#njb'); await j.pg.fill('#nmi', 'jean'); await j.pg.click('#nmo'); assert.equal(await j.pg.textContent('#njv'), 'JEAN');
+    await j.pg.click('#mn'); await j.pg.click('#nomes'); await j.foto('nomes'); await j.pg.click('#njb'); await j.pg.fill('#nmi', 'rita'); await j.pg.click('#nmo'); assert.equal(await j.pg.textContent('#njv'), 'RITA');
     return j;
   },
   async 'a dica do relógio e o campo de opinião cabem numa linha nos 8 idiomas'({abre}) {

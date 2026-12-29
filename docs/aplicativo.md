@@ -62,7 +62,7 @@ resto funciona igual. O aplicativo só fala com esse endereço.
 
 ## Um aplicativo só
 
-O arquivo é igual para todos, também para o Jean. As coisas de dono vêm da conta: em qualquer aparelho, quem entra no online com a conta que o servidor
+O arquivo é igual para todos, também para o dono. As coisas de dono vêm da conta: em qualquer aparelho, quem entra no online com a conta que o servidor
 reconhece como a do dono tem a cobertura e os atalhos ([`fluxo/novidades.md`](fluxo/novidades.md#a-conta-do-dono)).
 
 ## Instalar no celular

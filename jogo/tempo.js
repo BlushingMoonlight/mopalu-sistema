@@ -17,7 +17,7 @@ const teto=new Uint8Array(W*NHH),somb=new Uint8Array(W*NHH);
 const marca=(o,m)=>{for(let y=o.y-1;y<=o.y+o.h;y++)for(let x=o.x-1;x<=o.x+o.w;x++)if(x>=0&&y>=0&&x<W&&y<NHH)m[y*W+x]=1};
 for(const o of[...O,...X.MUNDO.T.O]){if(TETO[o.k]||o.door){marca(o,teto);if(o.door)for(let i=-1;i<2;i++)teto[(o.door[1]+1)*W+o.door[0]+i]=1}else if(SOMBRA[o.k])marca(o,somb)}
 const k=()=>q?TP[q]:null,vale=(x,y)=>!!teto[y*W+x]||q==="calor"&&!!somb[y*W+x],forte=()=>st===2,chove=()=>st>0&&!!k().chove&&(st===2||fim-X.t<12);
-const dentro=()=>{const s=X.scene;return!!s&&!!(s.room||s.inn)},seguro=()=>dentro()||X.MUNDO.fundo()||!!X.my&&vale(X.my.x,X.my.y);
+const dentro=()=>{const s=X.scene;return!!s&&!!(s.room||s.inn)},seguro=()=>X.REDE.dono||dentro()||X.MUNDO.fundo()||!!X.my&&vale(X.my.x,X.my.y);
 /* o caminho a pé até o teto mais perto; null se não há nenhum a até `max` passos */
 /* menu, folha, tela do nome, mapa, enigma, pesca ou jogo: a pessoa está ocupada, e o tempo bravo espera */
 const ocupado=()=>!!X.menu||X.scene&&!dentro()||!!document.querySelector("dialog[open]");

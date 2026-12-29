@@ -18,7 +18,7 @@ Quem joga só vê na lista os lugares do leste e do mar que já conheceu. Para t
 ## A conta do dono
 
 O aplicativo e a página são iguais para todos (DEC-035). A cada entrada no online, o servidor diz se aquela conta é a do dono, pela variável `DONO`
-([`predio.md`](predio.md#o-dono-da-cobertura)). Se é, o aparelho oferece a cobertura, abre as salas da chave sem o nível 3 e leva a qualquer lugar de um salto.
+([`predio.md`](predio.md#o-dono-da-cobertura)). Se é, o aparelho oferece a cobertura, abre as salas da chave sem o nível 3 e leva a qualquer lugar de um salto. Ele também joga no [modo criativo](criativo.md).
 
 ```mermaid
 flowchart LR
@@ -29,7 +29,7 @@ flowchart LR
 ```
 
 Sem conexão vale a última resposta que o servidor deu neste aparelho. "Sair do online" não tira nada, porque a conta continua nele. A marca não vai para o backup do
-Android nem para a cópia do jogo. Quem mexer no próprio aparelho para se dizer dono ganha só os atalhos dele, sem conexão: ao entrar, o servidor
+Android nem para a cópia do jogo. Quem mexer no próprio aparelho para se dizer dono ganha só o que é daquele aparelho, sem conexão: ao entrar, o servidor
 desmente, e a marca nunca é mandada a ele.
 
 ## As obras

@@ -1,7 +1,7 @@
 /* A parte online: outros jogadores na praça, amigos, visitas, cartas, casamento e a casa doada. Sem servidor, nada daqui aparece. */
 window.RedeMod=function(X,C){
 "use strict";
-const{api,S,Z,h,F,clamp,open,toast,emote,diary,sprite,colOf,HP,Q}=X,tr=s=>X.tr(s),K=api.cuida,V=()=>X.menuOff(),BASE=window.MOPALU_SERVIDOR||"",VER="1.3.1";
+const{api,S,Z,h,F,clamp,open,toast,emote,diary,sprite,colOf,HP,Q}=X,tr=s=>X.tr(s),K=api.cuida,V=()=>X.menuOff(),BASE=window.MOPALU_SERVIDOR||"",VER="1.3.2";
 const PH=["Oi!","Tudo bem?","Vamos brincar?","Vem comigo!","Que legal!","Obrigado!","Boa noite!","Tchau!","Bom dia!","Sim!","Não, obrigado.","Espera um pouco.","Vamos pescar?","Vamos para a praia?","Vamos subir a montanha?","Vamos para a fonte?","Adorei a sua roupa!","Vamos ser amigos?","Posso visitar você?","Parabéns!","Que fofo!","Desculpa!","Já volto.","Achei um tesouro!"];
 const CARTA=["Oi! Pensei em você hoje.","Vem me visitar qualquer dia!","Um abraço bem longe daqui.","Feliz dia para você!","Adorei a sua casa!","Obrigado pela visita!","Vamos pescar juntos amanhã?","Parabéns pelo bebê!","Feliz aniversário!","Senti sua falta na praça.","Trouxe um presente da praia.","Boa noite e bons sonhos!"];
 const NAO={contato:"Sem links, contatos nem números longos na praça.",feia:"Essa palavra não pode aqui.",calma:"Calma, uma mensagem de cada vez.",longe:"Essa pessoa não está por aqui agora.",ocupado:"Agora não dá para receber visita.",recusou:"A resposta foi: ainda não.",casar:"Para casar, os dois precisam ser adultos há um dia, menino e menina, e sem bebê.",cartas:"Por hoje já foram cartas demais. Amanhã tem mais.",presente:"Um presente por dia para cada amigo.",doacao:"Só uma casa doada por semana.",lista:"A lista de amigos está cheia.",idade:"Escrever é só entre amigos que têm 18 anos ou mais, os dois.",convite:"Só dá para chamar da rua, do saguão ou do terraço.",feira:"Isso não pode ir para a feira.",preco:"Esse preço passa do limite do seu nível.",bancas:"Já tem anúncio demais. Feche um ou espere até amanhã.",saldo:"Faltam moedas.",vendido:"Alguém chegou antes: esse já foi.",alugada:"Uma casa alugada de cada vez.",cheia:"Alguém pegou a última vaga antes.",resp:"O contato está desligado. Um responsável libera em Online, Área do responsável.",recebe:"Essa pessoa não recebe pedidos.",novata:"Conta nova compra aos poucos. Amanhã dá para gastar mais.",umaAjuda:"Uma ajuda de cada vez. Termine a outra ou espere dez minutos.",saldoG:"Faltaram moedas para alguém. Nada foi cobrado."};
@@ -16,8 +16,8 @@ const tem=()=>perg||(perg=(async()=>{if(!BASE&&(window.claude||!/^http/.test(loc
 function veioDoBackup(){try{if(!localStorage.getItem("mopalu-backup"))return;localStorage.removeItem("mopalu-backup");if(!conta&&Z().net){Z().net=0;api.save();toast("O bichinho voltou do backup do celular. Para o online, use o seu código em Menu, Online.",7000)}}catch{}}
 /* ---------- a conta do dono ---------- */
 /* quem diz é o servidor, a cada entrada, pela variável DONO. A marca mora junto da chave da conta: sem conexão vale a última resposta, e sai
-   com a conta. Só abre a cobertura e os atalhos neste aparelho; no servidor, não vale nada. */
-const dono=()=>!!conta?.dono,marca=v=>{if(conta&&dono()!==!!v)guarda({...conta,dono:v?1:undefined})};
+   com a conta. Vale só neste aparelho; no servidor, não vale nada. O nome do bichinho do dono (DONO_BICHO) vem e sai junto. */
+const dono=()=>!!conta?.dono,bicho=()=>dono()&&typeof conta.bicho==="string"&&/^[A-Z0-9]{3,10}$/.test(conta.bicho)?conta.bicho:"",marca=(v,b)=>{if(conta&&(dono()!==!!v||bicho()!==(v&&b||"")))guarda({...conta,dono:v?1:undefined,bicho:v&&b||undefined})};
 /* sem a conta do dono, ninguém fica na cobertura; a oferta volta se a conta voltar */
 function semCob(){const z=Z();if(!z.lar?.cob)return;z.lar={t:"ap",n:8,i:0};z.cobV=0;if(X.scene?.own)X.scene=null;X.CASA.meus();api.save()}
 /* ---------- a ligação ---------- */
@@ -39,10 +39,10 @@ const novo=([id,e,x,y,m])=>{if(!conhece(e))return;if(espS!=="rua"){const p=C.I.w
 const dentroDe=(p,m)=>{p.f=m&1;p.sw=m&2?1:0;if(m&4)p.dn=X.t+2;p.sit=m&8?1:0},modoD=q=>(q.f?1:0)|(q.sw?2:0)|(q.dn>X.t?4:0)|(q.sit?8:0);
 const veste=(p,e)=>{p.eu=e;p.bic=null;if(p.esp!=="rua"){p.fr=e.f;p.r={id:"@"+p.id,n:e.n,f:e.f,j:1}}else p.f=e.f;p.col=e.c||colOf(e.f);p.wear=e.w||{}},modoDe=(p,m)=>{p.cav=!!(m&8);p.bike=!!(m&1);p.boat=!!(m&2);if(m&4)p.dance=X.t+3};
 /* o nome já tem dono: escolhe outro e entra de novo. Sem um nome só seu, o online fica desligado. */
-async function outroNome(n){const era=on();for(const t of["j","p"])if(n?.[t]&&!await window.MopaluNome.pede(t,{nao:n[t],sai:true})){if(!era){Z().net=0;api.save();toast("Sem um nome livre, o online fica desligado.",5000)}return}
+async function outroNome(n){const era=on();/* o nome fixo do bichinho foi recusado: a conta deixou de ser a do dono */if(n?.p&&bicho())marca(0);for(const t of["j","p"])if(n?.[t]&&!await window.MopaluNome.pede(t,{nao:n[t],sai:true})){if(!era){Z().net=0;api.save();toast("Sem um nome livre, o online fica desligado.",5000)}return}
  api.save();if(on()){eu=ficha();manda("eu",eu)}else{tenta=0;liga()}}
 /* a tela do nome pergunta se ele está livre: null é sim, "sem" é sem servidor */
-async function nomeLivre(t,n){if(!await tem())return"sem";try{const o=await pede("POST","nome",{t,n},true);return o.st===200?o.nao:"sem"}catch{return"sem"}}
+async function nomeLivre(t,n){if(!await tem())return"sem";try{const o=await pede("POST","nome",{t,n,j:S().owner},true);return o.st===200?o.nao:"sem"}catch{return"sem"}}
 /* as moedas: o aparelho manda só a diferença desde o último saldo do servidor (docs/fluxo/economia.md). O pedido que ficou no ar tem
    número: se o servidor já contou, não conta de novo. */
 let cofOk=0,cofT=0,cofP=0;const cofre={chega(s,n){const z=Z(),c=z.cof||(z.cof={s:null,n:0,p:null});/* o saldo pode mudar por uma venda com um acerto ainda no ar: ele continua no ar até a resposta com o número dele */if(c.p){if(c.p.n<=n){c.s=(c.s||0)+c.p.d;c.p=null}else if(!cofOk)c.p=null}
@@ -58,7 +58,7 @@ const R={
  /* a partir daqui as posições são do espaço novo */
  lugar(e){espS=e;gente.clear()},
  terraco(){espM="";if(X.scene?.lug==="terraco")pred.ab=0},
- predio(o){pred={ok:1,a:o.a,d:new Map(),c:cartao(o.c),ab:o.ab,eu:o.eu};/* a conta do dono acabou de ser reconhecida neste aparelho: a oferta aparece mesmo que ele já a tenha visto */const nova=o.eu&&!dono();marca(o.eu);for(const[n,i,c]of o.d)poePorta(n,i,c);cheia=0;pedida="";const z=Z();if(o.eu&&!z.lar?.cob&&(nova||!z.cobV))ped.push({t:"cob",u:1e9});if(!o.eu)semCob()},
+ predio(o){pred={ok:1,a:o.a,d:new Map(),c:cartao(o.c),ab:o.ab,eu:o.eu};/* a conta do dono acabou de ser reconhecida neste aparelho: a oferta aparece mesmo que ele já a tenha visto */const nova=o.eu&&!dono();marca(o.eu,o.bi);for(const[n,i,c]of o.d)poePorta(n,i,c);cheia=0;pedida="";const z=Z();if(o.eu&&!z.lar?.cob&&(nova||!z.cobV))ped.push({t:"cob",u:1e9});if(!o.eu)semCob()},
  porta(n,i,c){poePorta(n,i,c)},andares(a){pred.a=a},cobertura(c,ab){pred.c=cartao(c);pred.ab=ab;pred.eu=c&&c[0]===conta?.id?1:0},
  /* só vale a resposta do último pedido; o que o servidor não pôde fazer agora, ele pede de novo daqui a pouco */
  minha(n,i,ok,k){if(k!==nPed)return;const l=Z().lar,quer=l?.t==="ap"&&!l.cob;if(quer?n==null:n!=null){pedida="";tMora=X.t+6;return}if(!quer)return;if(l.n===n&&l.i===i)return X.LAR.semPago();pedida=n+":"+i;X.LAR.corrige(n,i)},
@@ -107,7 +107,7 @@ const rosto=(e,y,x=256)=>{h.imageSmoothingEnabled=false;h.drawImage(sprite(e.f,"
 const pronto=()=>{const v=K.vis();return!!v.day&&!S().fam&&!S().P.sleep&&["adult","elder"].includes(K.fase())},combina=e=>pronto()&&e.d&&!e.b&&e.g!==S().P.g&&e.st===K.fase();
 function noivado(p){if(!combina(p.e)||X.scene&&!X.scene.own&&!sess)return manda("casarR",p.id,0);api.tune(api.SOM.call);open("Um pedido!",[`${p.e.n} quer casar com ele.`,"Vem um bebê e uma nova geração, uma em cada casa."],[["Ainda não",()=>{V();manda("casarR",p.id,0)}],["Sim, casar",()=>{V();manda("casarR",p.id,1)}]],{art:y=>{rosto({f:X.my.f,c:X.my.col},y,190);rosto(p.e,y,324)},ah:130})}
 /* ---------- a casa doada ---------- */
-function tiraCasa(){const z=Z();const vai=X.CASA.planta(),kit=z.kit||{};for(const k of vai)for(const m of z.cs[k]?.rm||[])if((z.fur[m.i]=(z.fur[m.i]||0)-1)<=0)delete z.fur[m.i];delete z.cs;z.kit=Object.fromEntries(Object.entries(kit).filter(([k])=>!vai.includes(k)));z.comodo=0;z.obras={};if(z.obra)S().pts+=X.NOV.OB.find(o=>o[0]===z.obra.k)[2];z.obra=null;z.casa=0;z.lar=null;diary("doou a casa para um amigo")}
+function tiraCasa(){const z=Z();const vai=X.CASA.planta(),kit=z.kit||{};for(const k of vai)for(const m of z.cs[k]?.rm||[])if((z.fur[m.i]=(z.fur[m.i]||0)-1)<=0)delete z.fur[m.i];delete z.cs;z.kit=Object.fromEntries(Object.entries(kit).filter(([k])=>!vai.includes(k)));z.comodo=0;z.obras={};if(z.obra&&!dono())S().pts+=X.NOV.OB.find(o=>o[0]===z.obra.k)[2];z.obra=null;z.casa=0;z.lar=null;diary("doou a casa para um amigo")}
 function poeCasa(c){const k=arruma(c),z=Z();if(!k)return false;z.kit=z.kit||{};z.cs={};for(const q of k.ks){z.cs[q]=k.cs[q];z.kit[q]=1;for(const m of k.cs[q].rm)z.fur[m.i]=(z.fur[m.i]||0)+1}if(k.cs.estudio)z.comodo=1;for(const q of["jogos","estufa","spa"])if(k.cs[q])z.obras[q]=1;z.casa=1;z.lar={t:"casa"};X.CASA.meus();return true}
 const LAR0=()=>X.LAR.casa();
 /* chaves que chegaram: a casa aceita entra uma vez só, mesmo se a conexão cair no meio */
@@ -118,7 +118,7 @@ const casaNova=d=>open(d.minha?"A casa voltou!":"Casa nova!",[d.minha?"A Casa da
 /* ---------- telas ---------- */
 const VO=f=>["Voltar",f];
 function perfil(id){const p=gente.get(id)||null,a=am(id),v=vizinho(id),e=p?.eu||a?.eu||sess?.scene.gs.find(q=>q.r.id==="@"+id)?.r||v;if(!e)return toast(NAO.longe);const cs=!!sess?.scene.gs.some(q=>q.r.id==="@"+id);if(p&&!cs&&p.esp==="rua"){X.my.flip=p.px>X.my.px?1:0}
- open(e.n,[...(e.j?[`De ${e.j}.`]:[]),...(e.p?[window.Paises.nome(e.p)+"."]:[]),...(e.nv?[`Nível ${e.nv}: ${X.ECO.titulo(e.nv)}`]:[]),a?.ok?"Amigo, de outra casa.":"Jogador de outra casa.",...(v===pred.c&&v?["Mora na cobertura."]:v?[`Mora no ${v.a}º andar, porta ${v.i+1}.`]:[]),...(v&&!p&&!cs&&!v.on?["Não está na cidade agora."]:[])],[
+ open(e.n,[...(e.j&&e.j!==e.n?[`De ${e.j}.`]:[]),...(e.p?[window.Paises.nome(e.p)+"."]:[]),...(e.nv?[`Nível ${e.nv}: ${X.ECO.titulo(e.nv)}`]:[]),a?.ok?"Amigo, de outra casa.":"Jogador de outra casa.",...(v===pred.c&&v?["Mora na cobertura."]:v?[`Mora no ${v.a}º andar, porta ${v.i+1}.`]:[]),...(v&&!p&&!cs&&!v.on?["Não está na cidade agora."]:[])],[
   ...((p||cs)&&contato()?[["Cumprimentar",()=>{V();emote(X.my,"heart");manda("cara","heart")}],["Frases",()=>X.phrases()]]:[]),
   ...(!contato()?[["O contato está desligado",()=>toast(NAO.resp,5000)]]:!a?v&&!v.on&&!p&&!cs?[]:[["Pedir amizade",()=>{V();manda("amigo","pedir",id);toast("Pedido enviado.")}]]:!a.ok?a.pedi?[]:[["Aceitar amizade",()=>{V();manda("amigo","aceita",id)}]]:[
    ...(chat&&a.on!=null?[["Escrever para ele",()=>escreveLivre(id)]]:[]),
@@ -189,7 +189,7 @@ function rotulos(){for(const p of fora()){const x=(p.px*Q-X.cam.x+8)*4,y=(p.py*Q
 const dentro=()=>espS===espM?[...gente.values()].filter(p=>p.esp===espM):[],pertoDentro=me=>{const l=dentro().map(p=>[Math.hypot(p.x-me.x,p.y-me.y),p]).sort((a,b)=>a[0]-b[0])[0];return l&&l[0]<22?[l[1].eu.n,()=>perfil(l[1].id),l[0],l[1]]:null};
 function rotulosDentro(c){const alvo=!X.menu&&X.scene?.me&&pertoDentro(X.scene.me)?.[3];for(const p of dentro()){const x=(p.x+8-c)*4,y=p.y*4+66;if(x<-20||x>660||p===alvo)continue;h.font=F(22,600);const w=h.measureText(p.eu.n).width+14;h.fillStyle=am(p.id)?.ok?"#d8344acc":"#1a1f3acc";h.fillRect(x-w/2,y,w,26);h.fillStyle="#fff";h.textAlign="center";h.textBaseline="middle";h.fillText(p.eu.n,x,y+14)}for(const p of dentro())if(p.syU>X.t){const x=(p.x+8-c)*4;if(x>-20&&x<660)X.bubble(p.eu.n+": "+(p.bruto?p.sy:tr(p.sy)),x,p.y*4-6)}}
 conta1("abriu");setTimeout(()=>tem().then(mandaUso),4000);
-return{lista:()=>[...amigos].sort((a,b)=>(b.on!=null)-(a.on!=null)||(a.ok-b.ok)),perfil,dentro,pertoDentro,rotulosDentro,porta:(n,i)=>pred.d.get(n*10+i)||null,get andares(){return pred.a},get cobertura(){return pred.c?.id?pred.c:null},get dono(){return dono()},get terraco(){return !on()||!!pred.ab},amigo:id=>!!id&&!!am(id)?.ok,amigosNo:n=>[...pred.d.values()].some(v=>v.a===n&&am(v.id)?.ok),
+return{lista:()=>[...amigos].sort((a,b)=>(b.on!=null)-(a.on!=null)||(a.ok-b.ok)),perfil,dentro,pertoDentro,rotulosDentro,porta:(n,i)=>pred.d.get(n*10+i)||null,get andares(){return pred.a},get cobertura(){return pred.c?.id?pred.c:null},get dono(){return dono()},get bicho(){return bicho()},get terraco(){return !on()||!!pred.ab},amigo:id=>!!id&&!!am(id)?.ok,amigosNo:n=>[...pred.d.values()].some(v=>v.a===n&&am(v.id)?.ok),
  acha(j){for(const v of pred.d.values())if(v.j===j)return{...v,n:v.a};return pred.c?.j===j?{id:pred.c.id,j}:null},abre(v){manda("terraco",v?1:0);pred.ab=v?1:0;toast(v?"O terraço está aberto para todos.":"O terraço está fechado.")},nomeLivre,PH,menu,opina,tick,liga,fora,perto,rotulos,anda,perfil,falha,on,tem,get ha(){return ha},get novas(){return cartas.length+doa.filter(d=>!d.minha).length+amigos.filter(a=>!a.ok&&!a.pedi).length},
  livre:()=>!on(),contato,fala(i){if(on()&&contato())manda("frase",i)},cara(k){if(on()&&contato())manda("cara",k)},manda,minhaCasa,acerta:()=>cofre.vai(),nomeAmigo:id=>am(id)?.ok?nome(am(id)):null,rostoAmigo:(id,y)=>{const e=am(id)?.eu;if(e)rosto(e,y)},poeFila:p=>ped.push(p),
  /* a casa inscrita no tema: uma foto de como estava, sem ninguém para receber */

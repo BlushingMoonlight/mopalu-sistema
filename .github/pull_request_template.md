@@ -4,7 +4,7 @@
 
 ## O que conferir
 
-## O que o Jean faz à mão
+## O que o dono faz à mão
 
 <!-- Só o obrigatório, passo a passo, ou "Nada". -->
 

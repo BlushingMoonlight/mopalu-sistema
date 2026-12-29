@@ -1,6 +1,6 @@
 # Cuidar da cidade
 
-Para o Jean: as consultas de quem cuida do online. No Dokploy, abra o projeto `mopalu` › o serviço `mopalu` › o **Terminal** do contêiner `mopalu-banco`.
+Para o dono: as consultas de quem cuida do online. No Dokploy, abra o projeto `mopalu` › o serviço `mopalu` › o **Terminal** do contêiner `mopalu-banco`.
 
 Primeiro, entrar no banco:
 
