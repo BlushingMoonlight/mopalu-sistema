@@ -29,7 +29,7 @@ Nasce em português no código. O `verificar.mjs` diz o que falta; ponha no fim 
 
 1. Suba a versão em `package.json`, `package-lock.json` (duas vezes), no `VER` do `jogo/rede.js` e nas duas linhas do `android/gradle.properties`.
 2. PR em português, revisor independente, CI verde (`conferir`, `testar` e, se mexeu em `android/`, `montar`), Merge.
-3. Monte o APK assinado, como no [`aplicativo.md`](aplicativo.md): com `dono=1` o do Jean, sem ela o dos outros. Confira com o `apksigner verify --print-certs` se a impressão da chave
+3. Monte o APK assinado, como no [`aplicativo.md`](aplicativo.md). O arquivo é um só, para todos. Confira com o `apksigner verify --print-certs` se a impressão da chave
    (SHA-256) começa por `f28f4251`. Com outra chave, o celular recusa a atualização e o Jean perderia o jogo salvo.
 
 Na nuvem do Claude, o SDK do Android se instala com o `sdkmanager` (`platforms;android-36`, `build-tools;36.0.0`). Se o Maven Central for
@@ -48,8 +48,8 @@ O orquestrador põe no ar pelo [`dokploy.md`](dokploy.md). O endereço nunca ent
    primeira conta que entra com ele.
 3. Confira a cópia diária do banco (DEC-032): `/copia` responde `em dia`. Em Actions, rode à mão a "Cópia do banco em dia": ela fica verde e diz que
    a cópia existe. Prove que volta com os passos 1 e 2 do [`dokploy.md`](dokploy.md#a-cópia-diária-do-banco), sem mudar a `BANCO_NOME`: o número de contas bate. Apague esse banco de prova.
-4. Monte dois APK com o endereço ([`aplicativo.md`](aplicativo.md)): o do Jean, com `dono=1`, e o dos outros, sem essa linha. Não misture os dois.
-5. O Jean instala o dele, começa do zero (o furo de reset, atrás do aparelho, apaga tudo; instalar por cima não apaga) e cria a conta definitiva, a primeira da cidade. Ele guarda o código de recuperação. Só depois o outro
+4. Monte o APK com o endereço ([`aplicativo.md`](aplicativo.md)): é o mesmo para o Jean e para todos.
+5. O Jean instala, começa do zero (o furo de reset, atrás do aparelho, apaga tudo; instalar por cima não apaga) e cria a conta definitiva, a primeira da cidade. Ele guarda o código de recuperação. Só depois o
    arquivo e o endereço vão para mais alguém.
 
 ## O que se liga à mão no GitHub

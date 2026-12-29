@@ -3,7 +3,13 @@
 Toda decisão local do Mopalu, da mais nova para a mais antiga. O próximo número entra **no topo**; decisão que muda outra marca a
 antiga como "substituída por DEC-NNN". Em assunto transversal, o ADR dos "Padrões da operação" vence a DEC.
 
-Próximo número livre: **DEC-035**.
+Próximo número livre: **DEC-036**.
+
+## DEC-035 — Um aplicativo só, e as coisas de dono vêm da conta
+
+29/12/2026. Pedido do Jean: não importa em qual aparelho ele entre, com a conta de dono ele tem as coisas de dono, e o arquivo é o mesmo para todos. Quem diz é
+o servidor, a cada entrada, pela variável `DONO`; o aparelho guarda a resposta junto da chave da conta, para valer sem conexão, e a perde com a conta. A marca só abre a
+cobertura e os atalhos no próprio aparelho, e o servidor nunca a recebe. Substitui a parte da DEC-029 que criava o aplicativo do dono.
 
 ## DEC-034 — No Dokploy, tudo sai do `docker-compose.yml`
 
@@ -48,7 +54,7 @@ guardar documento de menor seria um risco maior que o do jogo. O que a lei pede 
 que abre a cobertura e os atalhos sem depender do servidor; a marca vem da montagem, e o servidor a ignora. Na mesma versão saíram as obras,
 a coleção da estação, as salas da chave, o mistério do mês, quem divide o aluguel se vendo lá dentro e os avisos da cidade com o jogo fechado.
 Estes são o Android perguntando ao servidor do jogo, de hora em hora: nenhum serviço de terceiro entra. Muda a DEC-027 no que ela diz do aviso de
-fora: o convite continua só com o jogo aberto, porque de hora em hora chegaria tarde.
+fora: o convite continua só com o jogo aberto, porque de hora em hora chegaria tarde. A parte do aplicativo do dono foi substituída pela DEC-035.
 
 ## DEC-028 — Um mar ao sul, com barca de graça, e casas de aluguel contadas
 

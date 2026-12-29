@@ -28,8 +28,7 @@ cd android
 ./gradlew assembleRelease bundleRelease               # a final: APK para instalar, AAB para a Play
 ```
 
-O APK final sai em `app/build/outputs/apk/release/app-release.apk`. A montagem seguinte grava no mesmo lugar: antes de montar o segundo, copie o
-primeiro com outro nome.
+O APK final sai em `app/build/outputs/apk/release/app-release.apk`, e o AAB em `app/build/outputs/bundle/release/app-release.aab`.
 
 A versão de teste tem outro id (termina em `.teste`) e convive com a final no mesmo celular. O nome, o id e a versão moram só no
 `android/gradle.properties`; a cada entrega, suba os dois números da versão. Mudou o desenho do ícone: `node scripts/icones.mjs`.
@@ -42,19 +41,18 @@ do computador. O Gradle procura, nesta ordem:
 1. as variáveis de ambiente `MOPALU_KEYSTORE` (o caminho do arquivo), `MOPALU_KEYSTORE_SENHA`, `MOPALU_ALIAS` e, se for outra,
    `MOPALU_CHAVE_SENHA`;
 2. o arquivo `android/assinatura.properties`, que o git ignora, com `keystore`, `keystore_senha`, `alias` e `chave_senha`. O caminho da chave parte
-   de `android/`, ou é inteiro. Um exemplo inventado, com as linhas do endereço e do dono, explicadas abaixo:
+   de `android/`, ou é inteiro. Um exemplo inventado, com a linha do endereço, explicada abaixo:
 
    ```
    keystore=/pasta/fora/do/repositorio/chave.p12
    keystore_senha=troque-aqui
    alias=mopalu
    servidor=https://jogo.example
-   dono=1
    ```
 
 No GitHub, a versão assinada sai em Actions › Aplicativo de Android › Run workflow, com os segredos `MOPALU_KEYSTORE_BASE64` (o arquivo da
 chave em base64), `MOPALU_KEYSTORE_SENHA` e `MOPALU_ALIAS`. O resultado fica 14 dias em Artifacts, que qualquer
-pessoa com conta no GitHub pode baixar: rode só na hora de publicar. Por ali sai só o aplicativo dos outros, nunca o do dono.
+pessoa com conta no GitHub pode baixar: rode só na hora de publicar.
 
 ## O endereço do servidor
 
@@ -62,11 +60,10 @@ O online precisa saber onde está o servidor. O endereço não entra no reposit�
 ou na variável `MOPALU_SERVIDOR` (no GitHub, o segredo de mesmo nome), com `https://` e sem barra no fim. Sem ele, o Menu não mostra o Online e o
 resto funciona igual. O aplicativo só fala com esse endereço.
 
-## O aplicativo do dono
+## Um aplicativo só
 
-Com a linha `dono=1` no `android/assinatura.properties` (ou `MOPALU_DONO=1` no ambiente), sai o aplicativo do dono do jogo: a cobertura abre mesmo sem servidor
-e Menu › O que fazer leva a qualquer lugar de um salto ([`fluxo/novidades.md`](fluxo/novidades.md)). É só para o celular do Jean: o arquivo para os
-outros se monta sem essa linha. No servidor ele não dá poder nenhum.
+O arquivo é igual para todos, também para o Jean. As coisas de dono vêm da conta: em qualquer aparelho, quem entra no online com a conta que o servidor
+reconhece como a do dono tem a cobertura e os atalhos ([`fluxo/novidades.md`](fluxo/novidades.md#a-conta-do-dono)).
 
 ## Instalar no celular
 

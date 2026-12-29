@@ -98,7 +98,7 @@ o comando termine sem erro.
 | `conferir.yml` | Todo PR, ou à mão | A conferência leve e o servidor respondendo | Nenhum |
 | `testar.yml` | PR que mexe no jogo, no servidor ou na imagem, fora do rascunho; ou à mão | Todos os outros testes, e o `docker-compose.yml` ligado inteiro, com o banco e a cópia | Nenhum |
 | `aplicativo.yml` | PR que mexe em `android/`, fora do rascunho | Os testes, o lint e a versão de teste | Nenhum |
-| `aplicativo.yml` | À mão | A versão final do aplicativo dos outros | Opcionais, para sair assinada: `MOPALU_KEYSTORE_BASE64`, `MOPALU_KEYSTORE_SENHA`, `MOPALU_ALIAS` e `MOPALU_SERVIDOR` ([`docs/aplicativo.md`](docs/aplicativo.md)) |
+| `aplicativo.yml` | À mão | A versão final do aplicativo | Opcionais, para sair assinada: `MOPALU_KEYSTORE_BASE64`, `MOPALU_KEYSTORE_SENHA`, `MOPALU_ALIAS` e `MOPALU_SERVIDOR` ([`docs/aplicativo.md`](docs/aplicativo.md)) |
 | `copia.yml` | Todo dia, ou à mão | Pergunta ao servidor se a cópia do banco está em dia | `ENDERECO`; sem ele, não faz nada ([`docs/dokploy.md`](docs/dokploy.md)) |
 
 O Dependabot só abre PR de segurança. O que se liga à mão num repositório novo está em [`docs/continuar.md`](docs/continuar.md#o-que-se-liga-à-mão-no-github).

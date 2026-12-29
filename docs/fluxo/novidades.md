@@ -10,16 +10,27 @@ flowchart TD
   menu[Menu, O que fazer] --> grupo[Casa e prédio, Bichos e coleções, Trabalho e moedas, Terras do leste, Mar do sul, Casas de aluguel]
   grupo --> tela[Abre a tela da coisa] & anda{É um lugar?}
   anda -- já conhece --> guia[Ele vai andando]
-  anda -- só no aplicativo do dono --> salto[Chega de um salto]
+  anda -- só com a conta do dono --> salto[Chega de um salto]
 ```
 
 Quem joga só vê na lista os lugares do leste e do mar que já conheceu. Para todos, a cobertura (do dono) e o terraço abrem direto, pelo elevador.
 
-## O aplicativo do dono
+## A conta do dono
 
-Montado com `dono=1` ([`aplicativo.md`](../aplicativo.md)), o jogo entrega a cobertura mesmo sem servidor, abre as salas da chave e leva a qualquer
-lugar de um salto, para o dono conferir tudo. Nada disso existe no aplicativo que as outras pessoas recebem. Com o online ligado, quem decide
-de quem é a cobertura é só o servidor ([`predio.md`](predio.md)).
+O aplicativo e a página são iguais para todos (DEC-035). A cada entrada no online, o servidor diz se aquela conta é a do dono, pela variável `DONO`
+([`predio.md`](predio.md#o-dono-da-cobertura)). Se é, o aparelho oferece a cobertura, abre as salas da chave sem o nível 3 e leva a qualquer lugar de um salto.
+
+```mermaid
+flowchart LR
+  entra[Entra no online] --> diz{É a conta do dono?}
+  diz -- sim --> marca[(Marca junto da chave da conta)] --> abre[Cobertura e atalhos, também sem conexão]
+  diz -- não --> tira[Tira a marca; quem morava na cobertura ganha um apartamento]
+  sai[A conta foi apagada, trocada por outra ou aberta em outro aparelho] --> tira
+```
+
+Sem conexão vale a última resposta que o servidor deu neste aparelho. "Sair do online" não tira nada, porque a conta continua nele. A marca não vai para o backup do
+Android nem para a cópia do jogo. Quem mexer no próprio aparelho para se dizer dono ganha só os atalhos dele, sem conexão: ao entrar, o servidor
+desmente, e a marca nunca é mandada a ele.
 
 ## As obras
 

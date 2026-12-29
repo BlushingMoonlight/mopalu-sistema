@@ -52,8 +52,9 @@ O elevador mostra quantos moram em cada andar e de que países são. No saguão,
 ## O dono da cobertura
 
 O servidor sabe o nome de jogador do dono pela variável `DONO` ([`dokploy.md`](../dokploy.md)). A primeira conta que entra com esse nome fica com a
-cobertura para sempre, mesmo que troque de nome. Ninguém compra nem ganha a cobertura. O aplicativo do dono ([`novidades.md`](novidades.md)) mostra a
-cobertura também sem servidor, só no aparelho dele.
+cobertura para sempre, mesmo que troque de nome. A conta pode ser mais velha que a variável: depois do Deploy ela entra de novo sozinha, e aparece "A cobertura é sua!". Mudar o nome da
+variável tira a cobertura de quem estava com ela. Acento, espaço e minúscula na `DONO` não atrapalham. Ninguém compra nem ganha a cobertura. Sem conexão, o
+aparelho dele continua com a cobertura ([`novidades.md`](novidades.md#a-conta-do-dono)).
 
 A cobertura já vem mobiliada, uma vez só, com janelas largas para a cidade. Em cima cabem também a Sala de banho e, embaixo, o Jardim de inverno e a Sala
 de jogos, quando a obra fica pronta.

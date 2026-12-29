@@ -31,7 +31,7 @@ export async function abrir(nav, url, {lingua = 'pt', lab = true, tresD = false,
   pg.on('pageerror', e => erros.push(e.message));
   pg.on('console', m => { if (m.type() === 'error' && (tresD || !/WebGL/i.test(m.text()))) erros.push(m.text()); });
   pg.on('request', r => { if (!r.url().startsWith(url) && !/^(data|blob):/.test(r.url())) erros.push(`pediu algo de fora: ${r.url()}`); });
-  if (dono) await pg.addInitScript(() => { window.MOPALU_DONO = true; });
+  if (dono) await pg.addInitScript(() => localStorage.setItem('mopalu-conta', '{"id":"TESTE","chave":"x","dono":1}'));
   await pg.goto(url + (lab ? '/#lab' : '/'));
   await pg.waitForFunction(l => (l ? window.__mopalu : document.querySelector('#cast button')), lab);
   await pg.evaluate(l => MopaluLang.set(l), lingua);

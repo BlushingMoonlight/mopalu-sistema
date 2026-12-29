@@ -32,6 +32,9 @@ for (const e of fs.readdirSync(RAIZ, {recursive: true, withFileTypes: true})) {
 }
 arquivos.set('/', arquivos.get('/index.html'));
 
+/** O DONO escrito de qualquer jeito vira o nome como o jogo guarda (jogo/nome.js): sem acento, sem espaço, em maiúsculas. */
+const nomeDoJogo = s => s.normalize('NFD').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+
 // O banco pode demorar mais que o jogo para ligar: o jogo entra no ar na hora, e o online assim que o banco responder.
 let online = null, banco = null, copias = null, fechando = false;
 const PASTA = pastaDasCopias();
@@ -40,7 +43,7 @@ async function ligarOnline(espera = 1000) {
   try {
     banco = await abrirBanco(process.env.DATABASE_URL); if (PASTA) copias = criarCopias({url: process.env.DATABASE_URL, pasta: PASTA});
     await copias?.tira(banco.q);                                    // quem apagou a conta não volta com o banco que acabou de entrar
-    online = criarOnline(banco, {aoApagar: id => copias?.apagou(id), chat: process.env.CHAT_LIVRE !== 'nao', dono: (process.env.DONO ?? '').trim().toUpperCase()}); console.log('Parte online ligada.');
+    online = criarOnline(banco, {aoApagar: id => copias?.apagou(id), chat: process.env.CHAT_LIVRE !== 'nao', dono: nomeDoJogo(process.env.DONO ?? '')}); console.log('Parte online ligada.');
     if (copias) copias.comeca(banco.q); else console.error('Sem a cópia diária do banco: falta o volume em /copias (docs/dokploy.md).');
   }
   catch (e) { console.error('Parte online esperando o banco:', e.message); banco?.fim().catch(() => {}); banco = null; setTimeout(ligarOnline, espera, Math.min(espera * 2, 60_000)).unref(); }
