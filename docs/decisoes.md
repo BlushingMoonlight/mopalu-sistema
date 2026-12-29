@@ -3,7 +3,14 @@
 Toda decisão local do Mopalu, da mais nova para a mais antiga. O próximo número entra **no topo**; decisão que muda outra marca a
 antiga como "substituída por DEC-NNN". Em assunto transversal, o ADR dos "Padrões da operação" vence a DEC.
 
-Próximo número livre: **DEC-037**.
+Próximo número livre: **DEC-038**.
+
+## DEC-037 — O bichinho é "ele" ou "ela", nos 8 idiomas
+
+29/12/2026. Pedido do dono: os textos seguem o sexo do bichinho, para todo mundo. A variante mora no próprio texto, entre colchetes, `[macho|fêmea]`, em cada idioma
+que muda, e os 8 arquivos continuam na mesma posição; quem escolhe é só o `lingua.js`. O texto sobre o bichinho de outra pessoa segue o sexo do dela, e o diário guarda o de quem viveu
+aquilo. No inglês e no alemão, que diziam "it" e "es", o bichinho passa a ser he ou she, er ou sie. Ovo e sexo desconhecido usam o texto do macho, como antes. Quem joga é
+tratado sem gênero. Ficam como estão os nomes de insígnia, os moradores e o que fala do bebê, porque não são o bichinho.
 
 ## DEC-036 — O dono joga no modo criativo, e o bichinho dele tem nome e sexo fixos
 

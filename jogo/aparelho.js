@@ -22,7 +22,7 @@ function preve(){const S=J.S(),l=[];if(!J.corre()||S.paused||S.st!=="on")return 
  const nome=S.P.name||document.querySelector("h1").textContent;return r.map(a=>({em:a.em,titulo:nome,texto:TR(FRASE[a.k])}))}
 const planeja=()=>manda({t:"avisos",canal:TR("Avisos"),l:cel.avisos?preve():[]});
 /* o que chega da cidade com o jogo fechado: o aplicativo pergunta ao servidor, com a chave da conta, só quantos são */
-const FL={vez:"Chegou a vez dele na casa de aluguel!",carta:"Chegou uma carta na cidade.",amigo:"Alguém quer ser amigo dele.",venda:"Vendeu na feira!"};
+const FL={vez:"Chegou a vez dele na casa de aluguel!",carta:"Chegou uma carta na cidade.",amigo:"Alguém quer fazer amizade com ele.",venda:"Vendeu na feira!"};
 function longe(){let k="";try{const c=JSON.parse(localStorage.getItem("mopalu-conta"));if(c?.id&&J.S().pz?.net)k=c.id+"."+c.chave}catch{}manda({t:"longe",chave:k,textos:Object.fromEntries(Object.entries(FL).filter(([a])=>a==="vez"||a==="venda"||J.S().pz?.faixa===18||J.S().pz?.resp?.ct).map(([a,b])=>[a,TR(b)]))})}
 const guarda=()=>{copia();planeja();longe()};
 function mostra(){const b=$("avb");b.textContent=TR(cel.avisos?"Avisos ligados":"Avisos desligados");b.setAttribute("aria-pressed",cel.avisos)}

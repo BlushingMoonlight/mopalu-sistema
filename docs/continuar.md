@@ -25,6 +25,10 @@ que o leva à cidade fixa a hora.
 Nasce em português no código. O `verificar.mjs` diz o que falta; ponha no fim dos 8 arquivos de `idiomas/`, na mesma posição, e rode
 `node scripts/textos.mjs`. Parte variável vira `{0}`.
 
+O bichinho pode ser fêmea (DEC-037). O que muda com o sexo vai entre colchetes, `[ele|ela]`, em cada idioma em que muda: "Está cansad[o|a].", "[He|She]'s tired.". No código fica o
+texto do macho. Prefira a frase que serve para os dois. Se o "ele" não é o bichinho, a conferência pede a posição do texto no `idiomas/ele-e-outro.json`. Texto sobre o bichinho de outra
+pessoa passa pelo `MopaluDe(sexo, texto)`. Adjetivo sem pronome a conferência não vê: confira nos 8.
+
 ## Entregar uma versão
 
 1. Suba a versão em `package.json`, `package-lock.json` (duas vezes), no `VER` do `jogo/rede.js` e nas duas linhas do `android/gradle.properties`.

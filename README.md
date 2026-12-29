@@ -24,7 +24,7 @@ Chegou agora para continuar o projeto? Leia este arquivo e depois o [`docs/conti
 | `jogo/` | A página (`index.html`) e os arquivos do jogo, sem etapa de montagem. A lista está em [Dentro de `jogo/`](#dentro-de-jogo) |
 | `jogo/fontes/`, `jogo/vendor/` | As letras (licença OFL, junto) e o three.js r160 (licença MIT, junto) |
 | `jogo/icones/` | Os ícones da página, montados pelo `scripts/icones.mjs` |
-| `idiomas/` | Os textos: `pt.json` é a lista; os outros 7 seguem a mesma ordem. O `jogo/textos.js` sai deles, pelo `scripts/textos.mjs` |
+| `idiomas/` | Os textos: `pt.json` é a lista; os outros 7 seguem a mesma ordem. `[ele\|ela]` é o que muda com o sexo do bichinho. O `jogo/textos.js` sai deles, pelo `scripts/textos.mjs` |
 | `servidor/` | O servidor. A lista está em [Dentro de `servidor/`](#dentro-de-servidor) |
 | `android/` | O aplicativo: a tela, a cópia do jogo salvo, os avisos e o sinal de idade ([`docs/aplicativo.md`](docs/aplicativo.md)) |
 | `scripts/` | O que confere e o que monta arquivos ([Scripts](#scripts)) |

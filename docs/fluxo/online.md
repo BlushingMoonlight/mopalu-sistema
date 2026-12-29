@@ -78,7 +78,7 @@ O ponto fraco: a idade e o responsável são declarados, sem documento, e o dia 
 
 | O quê | Quem vê | O servidor guarda |
 | --- | --- | --- |
-| Nome do jogador; nome, forma e roupa do bichinho | Quem está na cidade e os amigos | A última versão |
+| Nome do jogador; nome, sexo, forma e roupa do bichinho | Quem está na cidade e os amigos | A última versão |
 | A porta dele no prédio, com o nome do jogador | Todos na cidade, mesmo com ele fora | Até ele se mudar ou ficar 60 dias sem entrar ([`predio.md`](predio.md)) |
 | Onde ele está | Quem está perto, na rua, no saguão, no corredor ou no terraço; os amigos podem perguntar | Não |
 | Frases e carinhas; palavras escritas só entre amigos com 18 anos ou mais | Quem está perto ou na casa; a escrita, só o amigo | Só as últimas 20 falas de quem é denunciado |

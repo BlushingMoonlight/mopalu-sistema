@@ -8,8 +8,8 @@ const banco = await bancoVazio(); if (!banco) { console.log('Sem BANCO_TESTE: n�
 const s = await ligar({DATABASE_URL: banco.url, DONO: ' Ché fe '}), nav = await navegador();
 const caso = async (n, f) => { const t = Date.now(); try { await f(); console.log(`ok   ${n} (${((Date.now() - t) / 1000).toFixed(1)} s)`); } catch (e) { process.exitCode = 1; console.error(`RUIM ${n}: ${e.message}`, A?.erros, B?.erros); await A?.foto('erro-a').catch(() => {}); await B?.foto('erro-b').catch(() => {}); } };
 const ate = async (j, f, a, ms = 12000) => { const fim = Date.now() + ms; for (;;) { let r; try { r = await j.pg.evaluate(`(${f})(${JSON.stringify(a ?? null)})`); } catch {} if (r) return; if (Date.now() > fim) throw new Error(`não aconteceu: ${f} ${JSON.stringify(a) ?? ''}`); await j.pg.waitForTimeout(50); } };
-// Escolhe no menu aberto, como o jogador: pelo nome da opção.
-const toca = async (j, nome) => { await ate(j, `n=>__mopalu.PZ.T.menu?.opts.some(o=>o[0]===n)`, nome); await j.jogo(({T, P}, n) => { T.menu.cur = T.menu.opts.findIndex(o => o[0] === n); P.key('A'); }, nome); };
+// Escolhe no menu aberto, como o jogador: pelo nome da opção, sem a marca do sexo (jogo/lingua.js).
+const toca = async (j, nome) => { await ate(j, `n=>__mopalu.PZ.T.menu?.opts.some(o=>o[0].replace(/^[\uE001\uE002]/,'')===n)`, nome); await j.jogo(({T, P}, n) => { T.menu.cur = T.menu.opts.findIndex(o => o[0].replace(/^[\uE001\uE002]/, '') === n); P.key('A'); }, nome); };
 const id = j => j.pg.evaluate(() => __mopalu.PZ.REDE._.conta.id);
 async function novo(nome, sexo, dono = 'J' + nome, url = s.url) {
   const j = await abrir(nav, url); await j.cidade();
@@ -90,7 +90,7 @@ await caso('o dono da cobertura muda, abre o terraço e recebe visita no duplex'
   assert.deepEqual(await B.jogo(({T}) => T.scene.KS), await c.jogo(({T}) => T.scene.KS)); await B.jogo(({T}) => T.scene.troca()); await ate(c, '()=>__mopalu.PZ.T.scene.gs.find(p=>p.r.j)?.an===1'); await B.pg.waitForTimeout(150); assert.deepEqual(c.erros, []); await B.jogo(({P}) => P.key('C')); await toca(B, 'Ir embora'); await ate(B, '()=>__mopalu.PZ.T.scene?.lug==="saguao"'); await B.jogo(({T}) => { T.scene = null; }); await c.fechar();
 });
 await caso('carta com presente', async () => {
-  await A.jogo(({S}) => { S.pz.pan = {Tomate: 2}; }); await B.jogo(({S}) => { S.pz.pan = {}; }); await A.jogo(({P}, i) => P.REDE.perfil(i), idb); await toca(A, 'Mandar carta'); await toca(A, 'Obrigado pela visita!'); await toca(A, 'Tomate'); await ate(B, '()=>__mopalu.PZ.REDE._.cartas.length===1');
+  await A.jogo(({S}) => { S.pz.pan = {Tomate: 2}; }); await B.jogo(({S}) => { S.pz.pan = {}; }); await A.jogo(({P}, i) => P.REDE.perfil(i), idb); await toca(A, 'Mandar carta'); await toca(A, 'Adorei a sua visita!'); await toca(A, 'Tomate'); await ate(B, '()=>__mopalu.PZ.REDE._.cartas.length===1');
   await B.jogo(({P}) => P.REDE.menu()); await B.pg.waitForTimeout(80); await B.foto('online-menu'); await toca(B, 'Cartas'); await B.pg.waitForTimeout(80); await B.foto('online-carta'); await toca(B, 'Guardar'); assert.deepEqual(await B.jogo(({S}) => S.pz.pan), {Tomate: 1}); await ate(A, '()=>__mopalu.S.pz.pan.Tomate===1');
 });
 await caso('doar a casa e ela chegar mobiliada', async () => {
