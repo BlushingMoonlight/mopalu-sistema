@@ -1,5 +1,6 @@
 # O jogo e o servidor dele, num contêiner só. O docker-compose.yml monta esta imagem no Dokploy (docs/dokploy.md).
-FROM node:22-alpine
+# A versão é fixa e sobe por PR (DEC-038): o Node é o mesmo das Actions, na versão principal.
+FROM node:24.24.0-alpine3.25
 ENV NODE_ENV=production PORT=3000
 # O pg_dump da cópia diária, na mesma versão do banco (docker-compose.yml): mudou uma, mude a outra. O volume
 # de /copias nasce com o dono desta pasta.
