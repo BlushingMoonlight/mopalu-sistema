@@ -199,9 +199,10 @@ const casos = {
       const r = {o, cob: z.lar.cob, baixo: T.scene.KS.join(), piano: z.cs.sala.rm.some(m => m.i === 'cauda1')}; T.scene.troca(); r.cima = T.scene.KS.join(); T.scene = null;
       // Todo atalho leva a algum lugar, sem erro e sem prender.
       P.NOV.lista(); const g = T.menu.opts.length - 1; for (let i = 0; i < g; i++) { P.NOV.lista(); T.menu.opts[i][1](); const n = T.menu.opts.length - 1; for (let k = 0; k < n; k++) { T.shut(); T.scene = null; P.NOV.lista(); T.menu.opts[i][1](); const nome = T.menu.opts[k][0]; T.menu.opts[k][1](); corre(.2); if (!T.menu && !T.scene && !P.MUNDO.fora() && i > 2) f.push(nome); } }
-      T.shut(); T.scene = null; r.f = f; return r;
+      // Entrou no online antes de o servidor saber quem é o dono: vai para um apartamento, e a cobertura volta a ser oferecida depois.
+      T.shut(); T.scene = null; r.f = f; z.cobV = 1; P.REDE._.R.predio({a: 28, d: [], c: 0, ab: 1, eu: 0}); r.sem = [z.lar.cob, z.cobV]; return r;
     });
-    assert.deepEqual(r, {o: 'A cobertura é sua!', cob: 1, baixo: 'banho,estudio,escada,sala,fora', piano: true, cima: 'quarto2,banho2,escada2,quarto,fora2', f: []}); await j.fechar();
+    assert.deepEqual(r, {o: 'A cobertura é sua!', cob: 1, baixo: 'banho,estudio,escada,sala,fora', piano: true, cima: 'quarto2,banho2,escada2,quarto,fora2', f: [], sem: [undefined, 0]}); await j.fechar();
     const k = await abreCidade(abre); assert.deepEqual(await k.jogo(({P, T}) => { T.shut(); P.NOV.lista(); T.menu.opts[0][1](); return [P.REDE.dono, T.menu.opts.some(o => o[0] === 'A cobertura duplex')]; }), [false, false]); return k;
   },
   async 'obra de um dia para o outro, coleção da estação, salas da chave e cuidador'({abre}) {

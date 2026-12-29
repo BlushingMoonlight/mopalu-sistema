@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {abrir, bancoVazio, ligar, navegador} from './apoio.mjs';
 const banco = await bancoVazio(); if (!banco) { console.log('Sem BANCO_TESTE: não rodou.'); process.exit(process.env.CI ? 1 : 0); }
-const s = await ligar({DATABASE_URL: banco.url, DONO: 'chefe'}), nav = await navegador();
+const s = await ligar({DATABASE_URL: banco.url, DONO: ' Ché fe '}), nav = await navegador();
 const caso = async (n, f) => { const t = Date.now(); try { await f(); console.log(`ok   ${n} (${((Date.now() - t) / 1000).toFixed(1)} s)`); } catch (e) { process.exitCode = 1; console.error(`RUIM ${n}: ${e.message}`, A?.erros, B?.erros); await A?.foto('erro-a').catch(() => {}); await B?.foto('erro-b').catch(() => {}); } };
 const ate = async (j, f, a, ms = 12000) => { const fim = Date.now() + ms; for (;;) { let r; try { r = await j.pg.evaluate(`(${f})(${JSON.stringify(a ?? null)})`); } catch {} if (r) return; if (Date.now() > fim) throw new Error(`não aconteceu: ${f} ${JSON.stringify(a) ?? ''}`); await j.pg.waitForTimeout(50); } };
 // Escolhe no menu aberto, como o jogador: pelo nome da opção.

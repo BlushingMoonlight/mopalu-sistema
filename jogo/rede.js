@@ -52,7 +52,7 @@ const R={
  /* a partir daqui as posições são do espaço novo */
  lugar(e){espS=e;gente.clear()},
  terraco(){espM="";if(X.scene?.lug==="terraco")pred.ab=0},
- predio(o){pred={ok:1,a:o.a,d:new Map(),c:cartao(o.c),ab:o.ab,eu:o.eu};for(const[n,i,c]of o.d)poePorta(n,i,c);cheia=0;pedida="";const z=Z();if(o.eu&&!z.lar?.cob&&!z.cobV)ped.push({t:"cob",u:1e9});if(!o.eu&&z.lar?.cob){z.lar={t:"ap",n:8,i:0};X.CASA.meus();api.save()}},
+ predio(o){pred={ok:1,a:o.a,d:new Map(),c:cartao(o.c),ab:o.ab,eu:o.eu};for(const[n,i,c]of o.d)poePorta(n,i,c);cheia=0;pedida="";const z=Z();if(o.eu&&!z.lar?.cob&&!z.cobV)ped.push({t:"cob",u:1e9});if(!o.eu&&z.lar?.cob){z.lar={t:"ap",n:8,i:0};z.cobV=0;X.CASA.meus();api.save()}},
  porta(n,i,c){poePorta(n,i,c)},andares(a){pred.a=a},cobertura(c,ab){pred.c=cartao(c);pred.ab=ab;pred.eu=c&&c[0]===conta?.id?1:0},
  /* só vale a resposta do último pedido; o que o servidor não pôde fazer agora, ele pede de novo daqui a pouco */
  minha(n,i,ok,k){if(k!==nPed)return;const l=Z().lar,quer=l?.t==="ap"&&!l.cob;if(quer?n==null:n!=null){pedida="";tMora=X.t+6;return}if(!quer)return;if(l.n===n&&l.i===i)return X.LAR.semPago();pedida=n+":"+i;X.LAR.corrige(n,i)},

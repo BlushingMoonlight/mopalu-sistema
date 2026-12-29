@@ -329,6 +329,8 @@ const casos = {
       // Cada dia ajuda do seu jeito: a rega repetida, o palco e a mesa. Sozinho, um morador ajuda.
       P.lab.ev = 3; P.lab.evId = 4300; T.A.arvore(); op('Regar'); T.A.arvore(); op('Regar'); v.rega = S.pz.evt.s; corre(4); T.A.arvore(); op('Regar'); v.rega2 = S.pz.evt.s; corre(82); v.morador = S.pz.evt.m;
       P.lab.ev = 5; P.lab.evId = 4400; T.A.palco(); op('Dançar aqui'); T.A.palco(); op('Dançar aqui'); v.palco = S.pz.evt.s; corre(1);
+      // Depois de tanto tempo parado, ele passeia sozinho e sai da frente da mesa: uma seta devolve o comando. E nada para cavar debaixo dele.
+      P.setPad([0, -1]); P.setPad(null); S.pz.dig.l = [];
       P.lab.ev = 6; P.lab.evId = 4500; T.place(T.my, 26, 28); corre(.2); T.my.dir = [0, -1]; S.pz.pan = {Amora: 1}; P.key('A'); v.mesa = T.menu?.title; op('Amora'); v.levou = [S.pz.evt.s, S.pz.pan.Amora || 0]; P.lab.ev = null; corre(.2); v.livre = window.PracaMapa.free(25, 27);
       // Do leste até o evento e de volta.
       P.lab.ev = 1; P.MUNDO.leva(100, 30); corre(.2); P.mainMenu(); op('Ir para o evento'); v.foi = [T.my.x, T.my.y]; P.mainMenu(); op('Voltar para onde estava'); v.voltou = [T.my.x, T.my.y]; P.mainMenu(); v.sem = T.menu.opts.some(q => q[0] === 'Voltar para onde estava'); T.shut();
