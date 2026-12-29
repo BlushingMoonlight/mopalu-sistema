@@ -58,8 +58,8 @@ const R={
  /* a partir daqui as posições são do espaço novo */
  lugar(e){espS=e;gente.clear()},
  terraco(){espM="";if(X.scene?.lug==="terraco")pred.ab=0},
- predio(o){pred={ok:1,a:o.a,d:new Map(),c:cartao(o.c),ab:o.ab,eu:o.eu};marca(o.eu);for(const[n,i,c]of o.d)poePorta(n,i,c);cheia=0;pedida="";const z=Z();if(o.eu&&!z.lar?.cob&&!z.cobV)ped.push({t:"cob",u:1e9});if(!o.eu)semCob()},
- porta(n,i,c){poePorta(n,i,c)},andares(a){pred.a=a},cobertura(c,ab){pred.c=cartao(c);pred.ab=ab;pred.eu=c&&c[0]===conta?.id?1:0;marca(pred.eu)},
+ predio(o){pred={ok:1,a:o.a,d:new Map(),c:cartao(o.c),ab:o.ab,eu:o.eu};/* a conta do dono acabou de ser reconhecida neste aparelho: a oferta aparece mesmo que ele já a tenha visto */const nova=o.eu&&!dono();marca(o.eu);for(const[n,i,c]of o.d)poePorta(n,i,c);cheia=0;pedida="";const z=Z();if(o.eu&&!z.lar?.cob&&(nova||!z.cobV))ped.push({t:"cob",u:1e9});if(!o.eu)semCob()},
+ porta(n,i,c){poePorta(n,i,c)},andares(a){pred.a=a},cobertura(c,ab){pred.c=cartao(c);pred.ab=ab;pred.eu=c&&c[0]===conta?.id?1:0},
  /* só vale a resposta do último pedido; o que o servidor não pôde fazer agora, ele pede de novo daqui a pouco */
  minha(n,i,ok,k){if(k!==nPed)return;const l=Z().lar,quer=l?.t==="ap"&&!l.cob;if(quer?n==null:n!=null){pedida="";tMora=X.t+6;return}if(!quer)return;if(l.n===n&&l.i===i)return X.LAR.semPago();pedida=n+":"+i;X.LAR.corrige(n,i)},
  onde(id,e,x,y){const a=am(id),n=nome(a);if(e==="rua"&&!X.scene)return open(n,["Está passeando na cidade."],[["Ir até lá",()=>X.LAR.guia([x,y])],["Fechar",V]]);toast(e==="rua"?"Está passeando na cidade.":e==="casa"?"Está em casa ou num jogo.":e==="saguao"?"Está no saguão do prédio.":e==="terraco"?"Está no terraço do prédio.":`Está no ${e.slice(1)}º andar do prédio.`,4500)},
