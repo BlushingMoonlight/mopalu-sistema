@@ -25,7 +25,7 @@ class PorRede {
   usa(k, q) { let b = this.m.get(k); if (!b) { if (this.m.size > 20_000) this.m.clear(); this.m.set(k, b = new Balde(this.por, this.folga)); } return b.usa(q); }
 }
 
-export function criarOnline(banco, {chat = false, dono: donoNome = '', aoApagar, sorteia, horaEvento, hojeEvento} = {}) {
+export function criarOnline(banco, {chat = false, dono: donoNome = '', bicho: donoBicho = '', aoApagar, sorteia, horaEvento, hojeEvento} = {}) {
   const {q, tx} = banco, sal = crypto.randomBytes(16);
   const rede = p => resumo(Buffer.concat([sal, Buffer.from(String(p.headers['x-forwarded-for'] ?? p.socket.remoteAddress).split(',').at(-1).trim())])).toString('base64url').slice(0, 16);
   const novas = new PorRede(20 / 3600, 20), codigos = new PorRede(10 / 3600, 10), envios = new PorRede(1 / 20, 15), falhas = new PorRede(1 / 10, 10), usos = new PorRede(1 / 10, 10), nomes = new PorRede(1, 40);
@@ -54,9 +54,10 @@ export function criarOnline(banco, {chat = false, dono: donoNome = '', aoApagar,
     },
     // Só para a tela do nome avisar na hora: a reserva de verdade é a da chegada, porque sem conta não há de quem ser o nome.
     'POST /api/nome': async p => {
-      const {t, n} = await corpo(p, 200); if (!nomes.usa(rede(p))) throw erro(429, 'devagar'); if (!['j', 'p'].includes(t)) throw erro(400, 'tipo');
+      const {t, n, j} = await corpo(p, 200); if (!nomes.usa(rede(p))) throw erro(429, 'devagar'); if (!['j', 'p'].includes(t)) throw erro(400, 'tipo');
       const nao = R.nomeNao(n); if (nao) return {nao};
       const id = p.headers.authorization ? await dono(p).catch(() => null) : null, [r] = await q('SELECT conta FROM nome WHERE tipo = $1 AND nome = $2', [t, n]);
+      if (t === 'p' && predio.doDono(n)) return {nao: predio.dono(id) || predio.vaiSerDono(j) ? null : 'dono'};
       return {nao: r && r.conta !== id ? 'dono' : null};
     },
     'POST /api/codigo': async p => { const id = await dono(p); if (!codigos.usa(rede(p))) throw erro(429, 'devagar'); const c = sorteio(16); await q('UPDATE conta SET codigo = $2 WHERE id = $1', [id, resumo(c)]); return {codigo: c.match(/.{4}/g).join('-')}; },
@@ -117,6 +118,8 @@ export function criarOnline(banco, {chat = false, dono: donoNome = '', aoApagar,
     for (const [t, n] of [['j', eu.j], ['p', eu.n]]) {
       if (n === 'PALU') { if (t === 'j') nao.j = 'forma'; continue; }
       if (!R.nomeLimpo(n) || R.nomeEquipe(n)) { nao[t] = 'feia'; continue; }
+      // O nome do bichinho do dono é só dele: outra conta escolhe outro, e a que já o usava perde a reserva quando ele chega.
+      if (t === 'p' && predio.doDono(n)) { if (nao.j || !predio.dono(id) && !predio.vaiSerDono(eu.j)) { nao.p = 'dono'; continue; } await q("DELETE FROM nome WHERE tipo = 'p' AND nome = $1 AND conta <> $2", [n, id]); }
       try { await q('INSERT INTO nome (tipo, nome, conta) VALUES ($1, $2, $3) ON CONFLICT (conta, tipo) DO UPDATE SET nome = excluded.nome', [t, n, id]); } catch (e) { if (e.code !== '23505') throw e; nao[t] = 'dono'; }
     }
     return nao.j || nao.p ? nao : null;
@@ -207,12 +210,12 @@ export function criarOnline(banco, {chat = false, dono: donoNome = '', aoApagar,
       return m && [m[1], m[2]];
     }
     return {
-      pronto, emFila, fim() { fechou = true; }, get andares() { return andares; }, dono: id => cob?.id === id, vaiSerDono: j => !cob && !!donoNome && j === donoNome, aberto: () => cob?.aberto ?? true,
+      pronto, emFila, fim() { fechou = true; }, get andares() { return andares; }, dono: id => cob?.id === id, doDono: n => !!donoNome && !!donoBicho && n === donoBicho, vaiSerDono: j => !cob && !!donoNome && j === donoNome, aberto: () => cob?.aberto ?? true,
       /** A primeira conta com o nome do dono fica com a cobertura. */
       async chega(p) {
         if (donoNome && !cob && p.eu.j === donoNome && (await q('INSERT INTO cobertura (conta, nome) VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING 1', [p.id, donoNome])).length) { cob = {id: p.id, eu: p.eu, aberto: true}; avisaCob(); }
       },
-      conta(p) { p.manda(['predio', {a: andares, d: [...portas.values()].map(v => [v.n, v.i, cartao(p, v)]), c: cob ? cartao(p, cob) : 0, ab: cob?.aberto ?? true ? 1 : 0, eu: cob?.id === p.id ? 1 : 0}]); },
+      conta(p) { p.manda(['predio', {a: andares, d: [...portas.values()].map(v => [v.n, v.i, cartao(p, v)]), c: cob ? cartao(p, cob) : 0, ab: cob?.aberto ?? true ? 1 : 0, eu: cob?.id === p.id ? 1 : 0, ...(cob?.id === p.id && donoNome && donoBicho ? {bi: donoBicho} : {})}]); },
       /** Entrou, saiu ou trocou de nome: a porta mostra. */
       mudou(p) { const v = dele.get(p.id); if (v) { v.eu = p.eu; avisaPorta(v.n, v.i); } if (cob?.id === p.id) { cob.eu = p.eu; avisaCob(); } },
       /** Quem bloqueou não lê mais o nome na porta. */

@@ -26,12 +26,12 @@ export async function navegador(tresD) {
   const {chromium} = await import('playwright');
   return chromium.launch({executablePath: process.env.NAVEGADOR || undefined, args: tresD ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : ['--disable-gpu', '--disable-3d-apis', '--disable-features=LocalNetworkAccessChecks,PrivateNetworkAccessChecks']});
 }
-export async function abrir(nav, url, {lingua = 'pt', lab = true, tresD = false, dono = false} = {}) {
+export async function abrir(nav, url, {lingua = 'pt', lab = true, tresD = false, dono = false, bicho} = {}) {
   const ctx = await nav.newContext({viewport: {width: 412, height: 870}, locale: 'pt-BR'}), pg = await ctx.newPage(), erros = [];
   pg.on('pageerror', e => erros.push(e.message));
   pg.on('console', m => { if (m.type() === 'error' && (tresD || !/WebGL/i.test(m.text()))) erros.push(m.text()); });
   pg.on('request', r => { if (!r.url().startsWith(url) && !/^(data|blob):/.test(r.url())) erros.push(`pediu algo de fora: ${r.url()}`); });
-  if (dono) await pg.addInitScript(() => localStorage.setItem('mopalu-conta', '{"id":"TESTE","chave":"x","dono":1}'));
+  if (dono) await pg.addInitScript(b => localStorage.setItem('mopalu-conta', JSON.stringify({id: 'TESTE', chave: 'x', dono: 1, bicho: b})), bicho);
   await pg.goto(url + (lab ? '/#lab' : '/'));
   await pg.waitForFunction(l => (l ? window.__mopalu : document.querySelector('#cast button')), lab);
   await pg.evaluate(l => MopaluLang.set(l), lingua);

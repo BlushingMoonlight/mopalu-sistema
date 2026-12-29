@@ -127,7 +127,7 @@ O Dependabot só abre PR de segurança. O que se liga à mão num repositório n
 
 ## Padrões
 
-Este projeto segue os "Padrões da operação", um documento do Jean (ver o bloco no topo do `CLAUDE.md`).
+Este projeto segue os "Padrões da operação", um documento do dono (ver o bloco no topo do `CLAUDE.md`).
 
 ## Direitos
 

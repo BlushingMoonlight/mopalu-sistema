@@ -26,7 +26,7 @@ O Mopalu é um bichinho virtual com uma cidade para passear. Um repositório só
 - **Obra original (DEC-002):** nenhum nome, desenho, som, tela ou texto de marca de terceiro, nem para comparar. O
   `scripts/verificar.mjs` barra os nomes da lista dele; o resto é do revisor.
 - **O que o jogo é (DEC-003):** só setas, A e B; sem manual, sem batalha, sem castigo na cidade, sem e-mail nem senha. Mudança que
-  fere isso é decisão do Jean.
+  fere isso é decisão do dono.
 - **Todo texto do jogo nasce em português** e entra nos 8 arquivos de `idiomas/`, na mesma posição. Depois rode
   `node scripts/textos.mjs`, que monta o `jogo/textos.js`.
 - **Jogo salvo não se perde:** campo novo tem valor padrão no `Z()` do `jogo/praca.js`; o teste apaga cada campo e confere.

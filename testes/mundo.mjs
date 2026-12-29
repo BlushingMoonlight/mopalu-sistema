@@ -205,6 +205,43 @@ const casos = {
     assert.deepEqual(r, {o: 'A cobertura é sua!', cob: 1, baixo: 'banho,estudio,escada,sala,fora', piano: true, cima: 'quarto2,banho2,escada2,quarto,fora2', f: [], sem: [undefined, 0, false]}); await j.fechar();
     const k = await abreCidade(abre); assert.deepEqual(await k.jogo(({P, T}) => { T.shut(); P.NOV.lista(); T.menu.opts[0][1](); return [P.REDE.dono, T.menu.opts.some(o => o[0] === 'A cobertura duplex')]; }), [false, false]); return k;
   },
+  async 'modo criativo: três dias fora, moeda sem fim, nome fixo e fêmea na geração seguinte'({abre}) {
+    // Volta de três dias com o jogo fechado: o dono está inteiro; a conta comum, não.
+    const volta = async (j, f) => { await j.cidade(); await j.jogo(({P, S}) => { P.REDE.leave(); S.pz.bichos = [{id: 1, k: 'gato', c: 0, n: 'MIA', fo: 0, ca: 0, ac: 0, ga: 0}]; Object.assign(S.P, {hu: 1, ha: 1, poop: 3, ph: 2, me: 2}); }); return j.jogo(({D, S}) => { const o = JSON.parse(JSON.stringify(S)); o.at = Date.now() - 3 * 864e5; D.adopt(o); const n = D.S, p = n.P; return {st: n.st, p: p && [p.hu, p.ha, p.tr, p.sick, p.tooth, p.poop, p.pre, p.ph, p.me, p.ills, p.sleep, Object.keys(p.call).length], pts: n.pts, passou: n.t - o.t >= 3 * 864e5 - 6e4, f: D.C[p.f].st}; }); };
+    const k = await abre(), rk = await volta(k); assert.ok(rk.st !== 'on' || rk.p[0] < 6 || rk.p[5] > 0, 'conta comum: ' + JSON.stringify(rk)); await k.fechar();
+    const j = await abre({dono: true, bicho: 'AMORA'}), rj = await volta(j); assert.deepEqual(rj, {st: 'on', p: [6, 5, 10, 0, 0, 0, 0, 0, 0, 0, false, 0], pts: 3000, passou: true, f: 'adult'});
+    const r = await j.jogo(({D, P, T, S: _}) => {
+      const S = D.S, r = {}, dia = n => { for (let i = 0; i < n * 1440; i++) { S.t += 6e4; D.minute(); } }; D.bulk(true);
+      r.nome = [S.P.name, S.P.g]; S.pts = 0;
+      // O aparelho: compra o mais caro sem saldo, mesmo sem moeda.
+      D.buy('i', 'tCH'); D.clearQ(); r.compra = [S.items.tCH, S.pts];
+      // O idoso de idade avançada não morre; a casamenteira traz um bebê fêmea, também entre dois idosos.
+      D.enter('oM'); S.P.g = 'M'; dia(40); r.idoso = [S.st, S.P.f, S.P.g, S.P.name]; D.marry({f: 'oF', n: 'PAR', luck: 3}); r.bebe = S.next.g; S.next.g = 'M'; dia(2); r.gen = [S.gen, S.P.g, S.st]; D.bulk(false); return r;
+    });
+    assert.deepEqual(r, {nome: ['AMORA', 'F'], compra: [1, 0], idoso: ['on', 'oF', 'F', 'AMORA'], bebe: 'F', gen: [2, 'F', 'name']});
+    // A geração nova recebe o nome sozinha, sem a tela de escolher.
+    await j.pg.evaluate(() => __mopalu.clearQ()); await j.pg.waitForFunction(() => __mopalu.S.st === 'on' && __mopalu.S.P.name === 'AMORA', null, {timeout: 15000}); assert.equal(await j.pg.evaluate(() => document.querySelector('#nome').open), false);
+    // O ovo que começa do zero e o macho que ainda não tinha sido reconhecido.
+    assert.deepEqual(await j.jogo(({D}) => { const S = D.S; D.bulk(true); S.P = null; S.g = 'M'; S.st = 'egg'; S.egg = 1; S.t += 6e4; D.minute(); D.bulk(false); return [S.P.f, S.P.g]; }), ['bbF', 'F']);
+    // Os avisos do Android: nenhum de cuidado em dois dias.
+    await j.jogo(({D}) => { D.S.P.name = 'AMORA'; D.S.st = 'on'; D.enter('s1'); D.clearQ(); }); await j.pg.click('#out'); await j.pg.waitForFunction(() => __mopalu.ui.mode === 'praca');
+    const c = await j.jogo(({D, P, T}) => {
+      const S = D.S, z = S.pz, r = {}, corre = s => { for (let i = 0; i < s * 20; i++) T.tick(.05); }; T.shut(); T.scene = null; z.lar = {t: 'ap', n: 2, i: 3}; P.CASA.meus(); S.pts = 0; z.po = 90; z.eco.cv = 200; z.bichos = [{id: 1, k: 'gato', c: 0, n: 'MIA', fo: 0, ca: 0, ac: 0, ga: 0}]; corre(2.5);
+      r.casa = [z.po, z.eco.cv, z.bichos[0].fo === z.bichos[0].ca && z.bichos[0].fo > 0]; T.shut(); P.NOV.obras(); T.menu.opts.find(o => o[0] === 'Sala de banho')[1](); const p0 = S.pts; r.diz = T.menu.lines?.join(' ') ?? JSON.stringify(T.menu).slice(0, 400); T.menu.opts.find(o => o[0] === 'Começar a obra')[1](); r.obra = [z.obra?.k, S.pts === p0]; T.shut();
+      // Comer de barriga cheia, vinte vezes, também doce: nunca recusa nem dá cárie.
+      r.come = 0; for (let i = 0; i < 20; i++) { P.CUI.menu(); T.menu.opts.find(o => o[0] === 'Comer')[1](); const c = T.my.eat; T.menu.opts[i % 2][1](); if (T.my.eat && T.my.eat !== c) r.come++; T.shut(); } r.come = [r.come, S.P.tooth];
+      T.place(T.my, 40, 60); P.TEMPO.comeca('furacao'); for (let i = 0; P.TEMPO.st && i < 2600; i++) { T.shut(); T.tick(.05); } r.tempo = [P.TEMPO.st, P.TEMPO.coracoes, S.P.sick]; T.shut();
+      // O servidor diz que não é mais: volta a pagar, com o saldo de verdade e os medidores cheios.
+      P.REDE._.R.predio({a: 28, d: [], c: 0, ab: 1, eu: 0}); S.pts = 0; r.sem = [P.REDE.dono, P.REDE.bicho, S.pts, S.P.hu, S.P.ha, S.P.name]; P.LAR.aumentar(); T.menu.opts[0][1](); r.recusa = !z.comodo; T.shut(); P.REDE._.R.predio({a: 28, d: [], c: 0, ab: 1, eu: 1, bi: 'AMORA'}); r.com = [P.REDE.dono, P.REDE.bicho]; return r;
+    });
+    assert.match(c.diz, /∞/); delete c.diz; assert.deepEqual(c, {casa: [0, 0, true], obra: ['spa', true], come: [20, 0], tempo: [0, 5, 0], sem: [false, '', 0, 6, 5, 'AMORA'], recusa: true, com: [true, 'AMORA']});
+    // O ∞ nas telas, nas duas larguras e nos 8 idiomas: nada cortado, e nenhum texto sem tradução por causa dele.
+    await j.jogo(({D, T}) => { D.S.owner = 'DUDU'; T.shut(); T.scene = null; });
+    for (const w of [360, 412]) for (const l of ['pt', 'en', 'es', 'fr', 'de', 'it', 'nl', 'pl']) { await j.pg.setViewportSize({width: w, height: w === 360 ? 740 : 870}); await j.pg.evaluate(l => MopaluLang.set(l), l);
+      for (const [n, f] of [['menu', ({P}) => P.mainMenu()], ['hoje', ({P}) => P.ECO.hoje()], ['ajuda', ({P}) => P.ECO.contrata(() => {})], ['ficha', ({P}) => P.PAINEL.ficha()]]) { await j.jogo(({T}) => { T.shut(); T.scene = null; }); await j.jogo(f); await j.pg.waitForTimeout(120); if (['pt', 'de', 'pl'].includes(l)) await j.foto(`dono-${n}-${l}-${w}`); }
+      assert.match(await j.pg.evaluate(() => MopaluTr('Você tem ∞ moedas.')), l === 'pt' ? /tem ∞/ : /^(?!Você).*∞/); }
+    await j.pg.evaluate(() => MopaluLang.set('pt')); await j.jogo(({D, T}) => { T.shut(); D.PZ.REDE.leave(); D.clearQ(); D.openIcon(1); D.ui.i = 4; }); await j.pg.waitForTimeout(150); await j.foto('dono-visor'); return j;
+  },
   async 'obra de um dia para o outro, coleção da estação, salas da chave e cuidador'({abre}) {
     const j = await abreCidade(abre);
     const r = await j.jogo(({P, T, S}) => {

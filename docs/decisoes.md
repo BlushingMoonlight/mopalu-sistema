@@ -3,24 +3,33 @@
 Toda decisão local do Mopalu, da mais nova para a mais antiga. O próximo número entra **no topo**; decisão que muda outra marca a
 antiga como "substituída por DEC-NNN". Em assunto transversal, o ADR dos "Padrões da operação" vence a DEC.
 
-Próximo número livre: **DEC-036**.
+Próximo número livre: **DEC-037**.
+
+## DEC-036 — O dono joga no modo criativo, e o bichinho dele tem nome e sexo fixos
+
+29/12/2026. Pedido do dono: na conta dele tudo fica no máximo e a moeda não acaba, enquanto os outros jogam normal. Vale pela marca da DEC-035, sem menu
+([`fluxo/criativo.md`](fluxo/criativo.md)). As escolhas: ele não precisa dormir, porque energia no máximo é não ter sono; o destino conta como cuidado perfeito; e ele não morre.
+No jogo, a velhice só leva por erro de cuidado, então o idoso fica até ele querer casá-lo, que é como a geração passa. A moeda é infinita só para gastar: quem não desconta é o
+servidor, pela conta, e o saldo de verdade fica guardado para o dia em que a marca sair. Quem recebe dele recebe o normal, com os limites de todos, e não
+há caminho novo para dar moeda. A `DONO_BICHO` dá o nome, que fica reservado, e o sexo, sempre fêmea; vazia, nada é fixo. Muda a DEC-019 só nisto: esse nome é do dono mesmo que outra conta o tenha pego antes.
+Os dois nomes podem ser iguais. O nome da conta e o nome verdadeiro do dono não aparecem no jogo, na loja nem neste repositório, fora o bloco de padrões do `CLAUDE.md`.
 
 ## DEC-035 — Um aplicativo só, e as coisas de dono vêm da conta
 
-29/12/2026. Pedido do Jean: não importa em qual aparelho ele entre, com a conta de dono ele tem as coisas de dono, e o arquivo é o mesmo para todos. Quem diz é
+29/12/2026. Pedido do dono: não importa em qual aparelho ele entre, com a conta de dono ele tem as coisas de dono, e o arquivo é o mesmo para todos. Quem diz é
 o servidor, a cada entrada, pela variável `DONO`; o aparelho guarda a resposta junto da chave da conta, para valer sem conexão, e a perde com a conta. A marca só abre a
 cobertura e os atalhos no próprio aparelho, e o servidor nunca a recebe. Substitui a parte da DEC-029 que criava o aplicativo do dono.
 
 ## DEC-034 — No Dokploy, tudo sai do `docker-compose.yml`
 
-29/12/2026. O jogo, o banco e os volumes ficam num arquivo do repositório, e o orquestrador os cria pelo conector do Dokploy, sem o Jean clicar: pelo
+29/12/2026. O jogo, o banco e os volumes ficam num arquivo do repositório, e o orquestrador os cria pelo conector do Dokploy, sem o dono clicar: pelo
 conector, volume só existe pelo Compose. O banco fica numa rede só dele e do jogo, sem porta aberta nem saída para a internet. A senha e o nome do dono ficam só no
 Dokploy. A saúde do contêiner é o `/saude`, e não o `/api/estado`, para o banco parado não tirar do ar o jogo de quem joga sozinho. O Merge não publica
 sozinho: o orquestrador manda o Deploy. Muda a DEC-005 no jeito de montar; os limites do jogo são os mesmos.
 
 ## DEC-033 — O repositório se chama `mopalu-sistema`
 
-29/12/2026. Pedido do Jean: o mesmo padrão de nome dos outros projetos dele. O repositório nasceu de novo com esse nome, num commit só, e o antigo, que tinha o
+29/12/2026. Pedido do dono: o mesmo padrão de nome dos outros projetos dele. O repositório nasceu de novo com esse nome, num commit só, e o antigo, que tinha o
 nome provisório do jogo, sai. Continua um só, com o jogo, o servidor e o aplicativo (DEC-001). Nada do que já está no aparelho de quem joga muda: as
 chaves do jogo salvo, o id e a assinatura do aplicativo são os mesmos. No Dokploy os nomes são os do jogo, `mopalu` e `mopalu-`, não o do repositório.
 
@@ -30,12 +39,12 @@ chaves do jogo salvo, o id e a assinatura do aplicativo são os mesmos. No Dokpl
 destino S3, que pediria conta nova; e o repositório é público, então nada do banco passa pelo GitHub. São 9 dias, e não 14, mesmo com a cópia falhando, porque a cópia da máquina na
 Hostinger pode durar uns 20: a soma cabe nos 30 dias da `/privacidade.html`. Quem apaga a conta fica anotado, só pelo número e por 30 dias, e a lista vale em
 todo banco que o servidor abrir; se não der para anotar, a conta não é apagada e a pessoa vê que não deu. O banco e o `pg_dump` são os dois da versão 18,
-porque a volta entre versões diferentes falha. A falha chega por e-mail pelo GitHub Actions, que o Jean já recebe. A volta vai sempre para um banco novo, sem tocar no atual, e o `testes/copia.mjs` a
+porque a volta entre versões diferentes falha. A falha chega por e-mail pelo GitHub Actions, que o dono já recebe. A volta vai sempre para um banco novo, sem tocar no atual, e o `testes/copia.mjs` a
 prova em todo PR que mexe no jogo ou no servidor ([`dokploy.md`](dokploy.md#a-cópia-diária-do-banco)).
 
 ## DEC-031 — Juntar gente vale mais que mapa novo
 
-28/12/2026. Plano aprovado pelo Jean, depois de medir o mapa e comparar com o que faz um mapa dar certo. O mapa já é denso; o que faltava era as
+28/12/2026. Plano aprovado pelo dono, depois de medir o mapa e comparar com o que faz um mapa dar certo. O mapa já é denso; o que faltava era as
 pessoas se encontrarem. Por isso nada cresceu: o evento da praça ganhou um quarto horário, às 19h UTC, bom para a noite da Europa, os mesmos lugares para todos e
 uma meta que a turma soma, com prêmio igual para quem ajudou ([`fluxo/evento.md`](fluxo/evento.md)); a praça ganhou um marco; os moradores dela pedem
 mais coisas do leste; e os vazios do leste ganharam o que ver. São só quatro horários por dia porque mais espalharia as pessoas de novo. O celular
@@ -50,7 +59,7 @@ guardar documento de menor seria um risco maior que o do jogo. O que a lei pede 
 
 ## DEC-029 — Tudo à vista: a lista do que fazer e o aplicativo do dono
 
-26/12/2026. Pedido do Jean, que não achava no jogo o que já estava pronto. O Menu ganhou "O que fazer", que leva a cada coisa, e existe um aplicativo só do dono,
+26/12/2026. Pedido do dono, que não achava no jogo o que já estava pronto. O Menu ganhou "O que fazer", que leva a cada coisa, e existe um aplicativo só do dono,
 que abre a cobertura e os atalhos sem depender do servidor; a marca vem da montagem, e o servidor a ignora. Na mesma versão saíram as obras,
 a coleção da estação, as salas da chave, o mistério do mês, quem divide o aluguel se vendo lá dentro e os avisos da cidade com o jogo fechado.
 Estes são o Android perguntando ao servidor do jogo, de hora em hora: nenhum serviço de terceiro entra. Muda a DEC-027 no que ela diz do aviso de
@@ -58,78 +67,78 @@ fora: o convite continua só com o jogo aberto, porque de hora em hora chegaria 
 
 ## DEC-028 — Um mar ao sul, com barca de graça, e casas de aluguel contadas
 
-25/12/2026. Planos aprovados pelo Jean. O mundo ganha uma faixa de mar com o Porto do Mundo, seis ilhas e uma ilhota; o Porto do Mundo saiu junto com as
+25/12/2026. Planos aprovados pelo dono. O mundo ganha uma faixa de mar com o Porto do Mundo, seis ilhas e uma ilhota; o Porto do Mundo saiu junto com as
 ilhas, e não antes, porque a barca é a mesma. O porto mistura construções de muitos lugares, sem copiar nenhuma de verdade nem dizer que um país é assim.
 A barca não custa nada. A casa de aluguel é o gasto grande do jogo: quatro de cada tipo, no mínimo dez dias, fila justa e divisão com amigos em que
 ou todos pagam ou ninguém paga. No fim fica a lembrança, nunca uma vantagem que outro não possa ter. Os moradores das ilhas têm 19 conversas cada.
 
 ## DEC-027 — Feira pelo servidor, peça rara numerada e escrever só com 18 anos
 
-25/12/2026. Planos aprovados pelo Jean. Não há troca direta: tudo passa por uma banca, com 10% que saem da economia e preço máximo por nível. A peça
+25/12/2026. Planos aprovados pelo dono. Não há troca direta: tudo passa por uma banca, com 10% que saem da economia e preço máximo por nível. A peça
 rara nasce de um sorteio no servidor, tem número e o nome de quem achou, e pode ser vendida; as insígnias não. Os campeonatos são cinco e recomeçam
 no dia 1º. A conversa escrita só existe entre dois amigos com 18 anos ou mais, pela palavra deles, com filtro, bloqueio e denúncia; vem ligada
 e se desliga com `CHAT_LIVRE=nao`. Substitui a DEC-009. O convite só chega com o jogo aberto, porque aviso de fora exigiria um serviço de terceiro.
 
 ## DEC-026 — Bichos sem castigo, país por escolha e festas do mundo inteiro
 
-25/12/2026. Planos aprovados pelo Jean. O bicho é companhia: pede comida e carinho uma vez por dia e, sem ninguém, descansa no hotelzinho. O país é
+25/12/2026. Planos aprovados pelo dono. O bicho é companhia: pede comida e carinho uma vez por dia e, sem ninguém, descansa no hotelzinho. O país é
 opcional, sem cidade, e pode ser escondido. As festas são as que quase todo mundo conhece, mais uma por país, contada por um morador, sem religião
 como regra nem data que só um lugar entenda sem explicação.
 
 ## DEC-025 — Vontade de voltar, sem armadilha, e a moeda guardada no servidor
 
-25/12/2026. Planos aprovados pelo Jean. As metas são de hoje, da semana e de meses, e faltar nunca tira nada nem zera sequência; não há prêmio por
+25/12/2026. Planos aprovados pelo dono. As metas são de hoje, da semana e de meses, e faltar nunca tira nada nem zera sequência; não há prêmio por
 tempo de tela. A moeda é uma só e se chama moeda. Quem joga online tem o saldo no servidor, com teto do que entra por dia; o dono do jogo não tem
 teto. Quem já jogava antes dela recomeça com até 500 moedas, fica com tudo o que comprou e ganha a insígnia de Fundador. O segredo do volume segue dando
-moedas, por escolha do Jean. Moeda nunca se troca por dinheiro.
+moedas, por escolha do dono. Moeda nunca se troca por dinheiro.
 
 ## DEC-024 — Uma lista de amigos só, e cada morador com 40 conversas
 
-25/12/2026. Pedido do Jean. Moradores e jogadores ficam na mesma lista, igual na cidade e no aparelho; quem o aparelho encontrou de perto aparece
+25/12/2026. Pedido do dono. Moradores e jogadores ficam na mesma lista, igual na cidade e no aparelho; quem o aparelho encontrou de perto aparece
 nela. Cada um dos 36 moradores tem 40 falas em `jogo/falas.js`, com a condição em que cabem (hora, clima, estação, roupa, amizade); nenhuma volta
 antes de a lista acabar, e as histórias em capítulos vão na ordem. A volta depois de dias fora é recebida com carinho, nunca com cobrança.
 
 ## DEC-023 — Som por lugar, cuidados num toque e volta por teletransporte
 
-25/12/2026. Pedido do Jean. Cada lugar tem natureza e música próprias, geradas por código, com três volumes. O Select abre os cuidados, e a ficha
+25/12/2026. Pedido do dono. Cada lugar tem natureza e música próprias, geradas por código, com três volumes. O Select abre os cuidados, e a ficha
 fica dentro deles (muda a DEC-016); um coração no canto da tela diz como ele está. A volta para casa se chama teletransporte quântico, com efeito de
 um segundo. Cada bairro tem a sua arquitetura e o seu piso, desenhados aqui: sobrados na rua, linhas curvas na orla, pedra na vila.
 
 ## DEC-022 — Uma cidade só e um prédio só, com a cobertura do dono
 
-24/12/2026. Pedido do Jean: os 200 jogadores no mesmo mundo e no mesmo prédio. Substitui a DEC-007. São 28 andares de 8 portas, com 202 para
+24/12/2026. Pedido do dono: os 200 jogadores no mesmo mundo e no mesmo prédio. Substitui a DEC-007. São 28 andares de 8 portas, com 202 para
 jogadores; lotou, nasce outro andar embaixo da cobertura. A porta é uma por conta, no banco, com o nome do jogador à vista de todos. Quem fica 60 dias
-sem entrar solta a porta e não perde mais nada. A cobertura é um duplex só do Jean, sem preço nem sorteio: é da primeira conta que entra com o nome
+sem entrar solta a porta e não perde mais nada. A cobertura é um duplex só do dono, sem preço nem sorteio: é da primeira conta que entra com o nome
 da variável `DONO`, e fica com ela mesmo que troque de nome. O elevador particular vai ao terraço, que é dele e de uso de todos: ele abre e fecha.
 Para 200 pessoas caberem no celular, cada aparelho recebe só quem está perto, até 40. A Casa da rua continua sendo de cada um: cada jogador vê a sua.
 O fluxo: [`fluxo/predio.md`](fluxo/predio.md).
 
 ## DEC-021 — O ícone é o rosto do bichinho
 
-23/12/2026. Pedido do Jean: sem o aparelho físico, que dava cara de jogo barato. O desenho é um só, em `scripts/icones.mjs`, e vira SVG, PNG,
+23/12/2026. Pedido do dono: sem o aparelho físico, que dava cara de jogo barato. O desenho é um só, em `scripts/icones.mjs`, e vira SVG, PNG,
 o vetor do Android e o banner da loja.
 
 ## DEC-020 — O tempo bravo pode fazer mal, com aviso
 
-23/12/2026. Pedido do Jean. Muda a DEC-003 num ponto: na cidade só o tempo bravo pune, e sempre depois de um aviso com tempo de achar um teto e
+23/12/2026. Pedido do dono. Muda a DEC-003 num ponto: na cidade só o tempo bravo pune, e sempre depois de um aviso com tempo de achar um teto e
 de uma seta até ele. Quem fica ao relento perde corações; sem nenhum, desmaia e acorda doente. Nunca morre na hora, e o desmaio não entra na
 conta das doenças da fase.
 
 ## DEC-019 — O nome do jogador e o do bichinho têm um dono só
 
-23/12/2026. Pedido do Jean. De 3 a 10 letras sem acento e números; cada tipo tem a sua lista, então um jogador e um bichinho podem ter o mesmo
+23/12/2026. Pedido do dono. De 3 a 10 letras sem acento e números; cada tipo tem a sua lista, então um jogador e um bichinho podem ter o mesmo
 nome. A reserva é da conta, no banco, ao entrar no online: antes disso não há conta de quem o nome possa ser. Trocar de nome, a geração
 nova e apagar a conta soltam o antigo. Nome curto ou com ponto, de antes desta regra, continua valendo se estiver livre.
 
 ## DEC-018 — O mundo cresce para o leste
 
-23/12/2026. Pedido do Jean: um mapa muito maior, com coisas para juntar, enigmas, mistérios, missões e lendas. O mapa antigo não muda de lugar;
+23/12/2026. Pedido do dono: um mapa muito maior, com coisas para juntar, enigmas, mistérios, missões e lendas. O mapa antigo não muda de lugar;
 o novo começa onde a rua acaba, e o chão é desenhado em pedaços. A distância se resolve com os marcos e o balão. Quem abre caminho é
 ferramenta ganha em missão, nunca comprada. Nenhuma missão tem prazo e nada do que se coleta estraga.
 
 ## DEC-017 — O catálogo de móveis é uma tabela, e tudo se vê antes de comprar
 
-23/12/2026. Pedido do Jean, depois de jogar. São oito linhas de móveis e peças avulsas, cada uma em várias cores: a peça é uma linha da tabela em
+23/12/2026. Pedido do dono, depois de jogar. São oito linhas de móveis e peças avulsas, cada uma em várias cores: a peça é uma linha da tabela em
 `jogo/moveis.js` e cada cor é um móvel com o próprio id, que não muda mais, porque o jogo salvo e as visitas dependem dele. Toda loja mostra a
 coisa desenhada; o móvel ainda pode ser experimentado em casa, e nada é cobrado se a pessoa desistir. A peça que liga ou regula a luz guarda o
 estado no jogo salvo. O lanche das máquinas é um por dia, para não virar fonte de comida sem fim.
@@ -138,14 +147,14 @@ estado no jogo salvo. O lanche das máquinas é um por dia, para não virar font
 
 Mudada pela DEC-023: o Select abre os cuidados, e a ficha fica dentro deles.
 
-23/12/2026. Pedido do Jean. A tela do aparelho mostra só ele, o botão Cidade e o do menu; idioma, som, pausa, ajuda e o fundo ficam na folha. Na
+23/12/2026. Pedido do dono. A tela do aparelho mostra só ele, o botão Cidade e o do menu; idioma, som, pausa, ajuda e o fundo ficam na folha. Na
 cidade, o Start abre o menu e o Select abre a ficha dele, onde ele estiver, menos no meio de um jogo. Falar e Frases são um botão só. O fundo
 da tela se compra com os pontos do jogo, os mesmos do resto; nenhum custa dinheiro.
 
 ## DEC-015 — O nome é Mopalu
 
-23/12/2026. Escolha do Jean. O nome provisório de antes lembrava uma doença em vários idiomas e já existia em outro aplicativo. A triagem nas
-lojas e na web não achou nada igual; a busca em base de marcas fica com o Jean, antes de divulgar. Vale para o jogo, o aplicativo (id
+23/12/2026. Escolha do dono. O nome provisório de antes lembrava uma doença em vários idiomas e já existia em outro aplicativo. A triagem nas
+lojas e na web não achou nada igual; a busca em base de marcas fica com o dono, antes de divulgar. Vale para o jogo, o aplicativo (id
 `io.github.blushingmoonlight.mopalu`) e o Dokploy; o nome do repositório é o da DEC-033.
 
 ## DEC-014 — O jogo salvo tem uma cópia no aplicativo
@@ -187,7 +196,7 @@ limitada por padrão em jogo que criança pode acessar. Regras e privacidade fic
 23/12/2026. Entre jogadores, a conversa é por 24 frases prontas e 6 carinhas, traduzidas em cada aparelho. O teclado livre, na praça e só
 entre amigos, está pronto e testado, e só liga com `CHAT_LIVRE=sim` no servidor. O filtro barra palavrão, contato e link, e vale no
 servidor, não no aparelho. Bloquear e denunciar funcionam desde o começo; três denúncias em um dia calam a conta por
-24 horas, e só pesa a de quem esteve com ela, tem conta há mais de um dia e está em outra rede, para ninguém calar os outros com contas falsas. Ligar o teclado é decisão do Jean.
+24 horas, e só pesa a de quem esteve com ela, tem conta há mais de um dia e está em outra rede, para ninguém calar os outros com contas falsas. Ligar o teclado é decisão do dono.
 
 ## DEC-008 — Na praça só vale o que os dois aceitam
 
@@ -222,7 +231,7 @@ banco guarda só o resumo dos dois. Quem está online manda uma cópia do jogo a
 
 ## DEC-003 — O que o jogo é
 
-Decisões do Jean, de dezembro de 2026, reunidas aqui:
+Decisões do dono, de dezembro de 2026, reunidas aqui:
 
 - só setas, A e B na cidade; intuitivo, sem manual;
 - sem batalha e sem castigo na cidade: a horta não murcha, os pedidos esperam (o tempo bravo é a exceção, DEC-020);
@@ -233,7 +242,7 @@ Decisões do Jean, de dezembro de 2026, reunidas aqui:
 
 ## DEC-002 — Obra original
 
-23/12/2026. Ordem do Jean: nada de clone. Nome, desenho, som e texto são feitos para este jogo; o gênero, o dos bichinhos
+23/12/2026. Ordem do dono: nada de clone. Nome, desenho, som e texto são feitos para este jogo; o gênero, o dos bichinhos
 virtuais, é conhecido. Nada daqui cita marca de terceiro; o `scripts/verificar.mjs` barra os nomes da lista dele.
 
 ## DEC-001 — Um repositório só, com o jogo e o servidor

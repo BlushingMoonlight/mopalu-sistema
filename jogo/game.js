@@ -45,7 +45,14 @@ let S=fresh(),snap=null;
 const D=()=>new Date(S.t),hm=()=>{const d=D();return d.getUTCHours()*60+d.getUTCMinutes()},md=()=>{const d=D();return(d.getUTCMonth()+1)*100+d.getUTCDate()};
 const stg=()=>C[S.P.f].st,grp=()=>{const c=C[S.P.f];return c.st==="adult"||c.st==="teen"||c.st==="kid"?c.grp:c.st},rate=()=>RT[C[S.P.f].st==="kid"?"kid":grp()];
 const note=t=>{const d=D();S.log.push(`${pad2(d.getUTCDate())}/${pad2(d.getUTCMonth()+1)} ${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())} ${t}`);if(S.log.length>40)S.log.shift()};
-const zz=()=>ZZ[grp()],bedAt=(m=hm())=>{const z=zz();return z&&(m>=z[1]*60||m<z[0]*60)},yawn=()=>{const z=zz();return z&&grp()!=="elder"&&!bedAt()&&hm()>=z[1]*60-30};
+const zz=()=>ZZ[grp()],bedAt=(m=hm())=>{const z=!dono()&&zz();return z&&(m>=z[1]*60||m<z[0]*60)},yawn=()=>{const z=!dono()&&zz();return z&&grp()!=="elder"&&!bedAt()&&hm()>=z[1]*60-30};
+/* ---------- a conta do dono: o modo criativo (docs/fluxo/criativo.md) ---------- */
+/* a marca e o nome do bichinho vêm do servidor e moram junto da chave da conta (rede.js); aqui só se pergunta */
+const dono=()=>PZ.REDE.dono,nomeFixo=()=>PZ.REDE.bicho,tenho=()=>dono()?"∞":S.pts,pode=v=>dono()||S.pts>=v,gasta=v=>{if(!dono())S.pts-=v},sexo=g=>nomeFixo()?"F":g;
+/* tudo no máximo, a cada quadro e a cada minuto do tempo que passou com o jogo fechado: ao perder a marca, ele já está bem cuidado */
+function enche(){const p=S.P,n=nomeFixo();if(n){if(S.g)S.g="F";if(S.next)S.next.g="F"}if(S.fam)S.fam.sick=S.fam.sickM=0;if(!p)return;
+ if(n){p.g="F";const a=p.f,f=a==="bbM"?"bbF":a==="oM"?"oF":a,m=PZ.T.my;if(f!==a){p.f=f;if(m?.f===a){m.f=f;if(m.col===PZ.T.colOf(a))m.col=PZ.T.colOf(f)}}if(S.st!=="name")p.name=n}
+ if(p.sleep){p.sleep=false;p.light=true}Object.assign(p,{hu:6,ha:5,tr:10,sick:0,sickM:0,tooth:0,sn:0,poop:0,pre:0,loss:0,emp:0,ph:0,me:0,ills:0,wt:Math.max(p.wt,MINW[stg()]+5)});if(Object.keys(p.call).length)p.call={}}
 let bulk=false,evq=[];const ev=(n,d)=>{evq.push([n,d]);if(evq.length>40)evq.shift()};
 const born=(f,o={})=>({f,g:S.g||one(["M","F"]),name:"",hu:0,ha:0,tr:0,wt:5,m:0,age:0,ageM:0,ph:0,me:0,ills:0,sick:0,tooth:0,sickM:0,poop:0,pre:0,loss:0,fT:5,gT:6,trT:180,trK:0,call:{},sleep:false,light:true,lit:0,litE:false,nap:0,sn:0,sd:0,emp:0,luck:S.luck,adG:"",single:0,...o});
 const saveSnap=()=>{const{log,...o}=S;snap=JSON.stringify(o);try{localStorage.setItem(KEY+"-snap",snap)}catch{}};
@@ -58,18 +65,19 @@ function nextForm(){const p=S.P,{ph,me}=p,c=C[p.f],mn=Math.min(ph,me),mx=Math.ma
   if(c.grp==="SA"&&mx<=1||c.grp==="SB"&&me<=1&&ph===0||c.grp==="NA"&&mx===0)return pick("adult","serio");
   if(me>=k&&ph>=k)return pick("adult","teimoso");if(me>=k&&ph<=z)return pick("adult","travesso");if(ph>=k&&me<=z)return pick("adult","fragil");return pick("adult","normal")}
  if(c.st==="adult")return p.g==="M"?"oM":"oF"}
-function sicken(why){const p=S.P;if(p.sick)return;p.sick=1+rnd(2);p.sickM=0;p.ills++;p.call.sick=0;note("Adoeceu ("+why+")");if(p.ills>=4)return die("4 doenças na mesma fase");ev("call")}
-function err(k,t){const p=S.P;if(p.f==="bbM"||p.f==="bbF")return;p[k]++;note((k==="ph"?"Erro físico: ":"Erro mental: ")+t);if(stg()==="elder"&&p.ph+p.me>=5)return die("velhice");if(Math.random()<rate()[2])sicken("depois do erro")}
-function die(why){if(S.st!=="on")return;const p=S.P;S.st="dying";S.dy=20;S.why=why;S.hist.unshift({f:p.f,n:p.name,a:p.age});S.hist.length=Math.min(3,S.hist.length);note("Morreu: "+why);ev("die")}
+function sicken(why){const p=S.P;if(p.sick||dono())return;p.sick=1+rnd(2);p.sickM=0;p.ills++;p.call.sick=0;note("Adoeceu ("+why+")");if(p.ills>=4)return die("4 doenças na mesma fase");ev("call")}
+function err(k,t){const p=S.P;if(p.f==="bbM"||p.f==="bbF"||dono())return;p[k]++;note((k==="ph"?"Erro físico: ":"Erro mental: ")+t);if(stg()==="elder"&&p.ph+p.me>=5)return die("velhice");if(Math.random()<rate()[2])sicken("depois do erro")}
+function die(why){if(S.st!=="on"||dono())return;const p=S.P;S.st="dying";S.dy=20;S.why=why;S.hist.unshift({f:p.f,n:p.name,a:p.age});S.hist.length=Math.min(3,S.hist.length);note("Morreu: "+why);ev("die")}
 const calling=()=>S.P&&S.st==="on"&&Object.keys(S.P.call).length>0;
 function minute(){
- if(S.st==="egg"){if(--S.egg<=0){S.st="name";S.g=S.g||one(["M","F"]);S.P=born(S.g==="M"?"bbM":"bbF");note("Nasceu");ev("born")}return}
- if(S.fam){const F=S.fam;F.m++;if(F.sick)F.sickM++;else if([40,520,1010].includes(F.m)&&!F.sick){F.sick=1;note("Bebê doente");ev("call")}
+ if(S.st==="egg"){if(--S.egg<=0){S.st="name";S.g=sexo(S.g||one(["M","F"]));S.P=born(S.g==="M"?"bbM":"bbF");note("Nasceu");ev("born")}return}
+ if(dono())enche();if(S.fam){const F=S.fam;F.m++;if(F.sick)F.sickM++;else if(!dono()&&[40,520,1010].includes(F.m)&&!F.sick){F.sick=1;note("Bebê doente");ev("call")}
   if(F.m>=1440&&hm()===0)leave();return}
  if(S.st!=="on")return;
  const p=S.P,s=stg(),bb=s==="baby",m=hm();
  if(++p.ageM>=1440){p.ageM=0;p.age=Math.min(99,p.age+1)}
  if(++p.m>=LEN[s]&&!p.sleep){const f=nextForm(),o=p.f;enter(f);note("Virou "+C[f].n);ev("evo",o);return}
+ if(!dono()){
  if(p.sleep){
   if(bedAt(m))p.early=0;if(bb?--p.nap<=0:!bedAt(m)&&!p.early){p.sleep=false;p.light=true;p.call={...p.call};delete p.call.light;p.lit=0;note("Acordou");if(!bulk)saveSnap();ev("poke");return}
   if(p.light&&!bb&&!p.litE&&++p.lit>=60){p.litE=true;delete p.call.light;err("me","luz acesa")}
@@ -84,7 +92,7 @@ function minute(){
  if(--p.fT<=0){p.fT=rate()[0];if(p.hu>0){p.hu--;if(++p.loss>=2){p.loss=0;p.pre=10;ev("rest")}}if(p.hu===0&&p.call.hu==null){p.call.hu=0;note("Chamou: fome");ev("call")}}
  if(--p.gT<=0){p.gT=rate()[1];if(p.ha>0)p.ha--;if(p.ha===0&&p.call.ha==null){p.call.ha=0;note("Chamou: tristeza");ev("call")}}
  if(p.pre>0&&--p.pre===0){p.poop=Math.min(8,p.poop+1);note("Fez cocô");ev("poke");if(p.poop===8&&!p.sick){sicken("sujeira");if(S.st!=="on")return}}
- if((s==="kid"||s==="teen")&&--p.trT<=0){p.trT=180;const k=p.trK++%2?"praise":"scold";p.call[k]=0;note(k==="scold"?"Chamou sem motivo":"Quer elogio");ev("call")}
+ if((s==="kid"||s==="teen")&&--p.trT<=0){p.trT=180;const k=p.trK++%2?"praise":"scold";p.call[k]=0;note(k==="scold"?"Chamou sem motivo":"Quer elogio");ev("call")}}
  if(s==="adult"&&!S.mm&&p.m>=4320&&[630,900,1140].includes(m)&&!p.sick){S.mm=10;note("Casamenteira chegou");ev("mm")}
  if(S.mm&&--S.mm<=0){S.mm=0;note("Casamenteira foi embora");ev("poke")}
  const q=dateScene();if(q)ev("date",q)}
@@ -94,7 +102,7 @@ function heal(){for(const k of["hu","ha"])if(S.P[k])delete S.P.call[k]}
 const MIX=(a,b)=>{const[x,y]=[a,b].map(g=>["serio","normal","travesso","fragil","teimoso"].indexOf(g)).sort((a,b)=>a-b);if(x===0)return y<=1?"goodA":"goodB";if(x===1)return y<=2?"goodB":"badA";if(x===2)return y<=3?"badA":"badB";return"badB"};
 const LUCK=(a,b)=>{const[x,y]=[Math.max(a,b),Math.min(a,b)];return{11:2,21:2,22:2,31:2,32:3,33:3,41:3,42:3,51:3,43:4,52:4,53:4,44:5,54:5,55:5}[x*10+y]||2};
 function marry(mate,arr){const p=S.P,el=stg()==="elder"&&C[mate.f].st==="elder";S.par.unshift({f:p.f,n:p.name,m:mate.f,mn:mate.n||""});S.par.length=Math.min(3,S.par.length);S.mm=0;
- S.next={g:el?"M":one(["M","F"]),luck:arr?1:LUCK(p.luck,mate.luck||3),grp:MIX(p.adG||"normal",C[mate.f].grp||mate.ad||"normal"),x:el};S.fam={m:0,sick:0,sickM:0,done:0};p.call={};p.sick=p.tooth=0;p.poop=0;note("Casou com "+(mate.n||C[mate.f].n));if(!bulk)saveSnap();save()}
+ S.next={g:sexo(el?"M":one(["M","F"])),luck:arr?1:LUCK(p.luck,mate.luck||3),grp:MIX(p.adG||"normal",C[mate.f].grp||mate.ad||"normal"),x:el};S.fam={m:0,sick:0,sickM:0,done:0};p.call={};p.sick=p.tooth=0;p.poop=0;note("Casou com "+(mate.n||C[mate.f].n));if(!bulk)saveSnap();save()}
 function leave(){const n=S.next;S.fam=null;S.souv[7]=1;if(S.gen>1)S.souv[8]=S.souv[31]=1;S.gen=Math.min(99,S.gen+1);S.g=n.g;S.luck=n.luck;S.grp=n.grp;S.next=null;S.P=born(n.x?"x":n.g==="M"?"bbM":"bbF",n.x?{wt:30,hu:3,ha:3}:{});S.st="name";note("Geração "+S.gen);ev("newgen")}
 /* tempo */
 const running=()=>!["off","dead","set"].includes(S.st)&&ui.mode!=="set";
@@ -144,10 +152,10 @@ function status(){const p=S.P,h=(n,y)=>{for(let i=0;i<4;i++)t8(i<n?"heart":"holl
  if(i===1){ctext("TRAINING",5);frame(0,14,32,9);for(let k=0;k<p.tr;k++)box(2+k*3-(k>4?0:0),16,2,5)}
  if(i===2){text(p.age,1,2);text("YR",20,2);text(p.wt,1,10);text("LB",20,10);text("NAME",1,18);text(p.name,1,25)}
  if(i===3){text("GENDER",1,1);text(p.g==="M"?"BOY":"GIRL",8,8);text("GEN.",1,17);text(S.gen+"G",12,24)}
- if(i===4){ctext("POINT",6);ctext(S.pts+"P",16)}
+ if(i===4){ctext("POINT",6);ctext(tenho()+"P",16)}
  if(i===5){text("USER",1,3);text("NAME",1,10);ctext(S.owner||"?",20)}})}
 /* efeito de uma comida, igual em casa e na praça */
-function feed(f,k,own){const p=S.P;if(k?p.sick||p.tooth:!petsOK()||p.hu>=6)return null;if(own)take("f",f);const lv=FK[(C[p.f].n.length*7+C[p.f].n.charCodeAt(0))%41],ht=FK[(C[p.f].n.length*5+C[p.f].n.charCodeAt(1)*3+1)%41];
+function feed(f,k,own){const p=S.P;if(k?p.sick||p.tooth:!petsOK()||p.hu>=6&&!dono())return null;if(own)take("f",f);const lv=FK[(C[p.f].n.length*7+C[p.f].n.charCodeAt(0))%41],ht=FK[(C[p.f].n.length*5+C[p.f].n.charCodeAt(1)*3+1)%41];
  if(k){p.ha=Math.min(5,p.ha+1);p.wt=Math.min(99,p.wt+2);if(["kid","teen"].includes(stg())&&++p.sn>=15&&!p.tooth){p.tooth=1;p.sickM=0;p.call.sick=0;note("Cárie");if(ui.mode==="praca")ev("call")}}else{p.hu=Math.min(6,p.hu+1);p.wt=Math.min(99,p.wt+1)}
  let r=0;const tst=stg()!=="secret";if(own&&tst&&(f===lv||f==="steak")){p.ha=5;r=1}else if(own&&tst&&f===ht){p.ha=0;r=-1}heal();return r}
 const wc=()=>{const p=S.P;if(p.pre<=0)return false;p.pre=0;p.ha=Math.min(5,p.ha+2);heal();note("Banheiro a tempo");save();return true};
@@ -171,7 +179,7 @@ function players(){const l=PZ.AMI.jogadores().map(a=>[a.id,{n:a.n,f:a.f,g:a.g,fr
  pages(l.length,i=>{const f=l[i][1];ctext(f.n,1);if(v===2)[...lvl(f.fr,f.g!==S.P.g)].forEach((c,j)=>c==="h"?t8("heart",j*8,14):face(j*8,14));else{if(C[f.f])pet(f.f,"ok",k5(T),8,v?8:12);if(v===1)ctext(f.g==="M"?"BOY":"GIRL",25)}},{back:friends,key:k=>{if(k==="A"&&v&&S.friends[l[ui.i][0]]){del(ui.i);return true}},pick:()=>{v=(v+1)%3}})}
 function present(){if(S.gift)return ask(["UNWRAP?"],()=>{const[k,i]=S.gift;if(give(k,i)){S.gift=null;save();notebook()}else msg(["LIST","FULL"],notebook)},notebook);
  menu(["FOOD","ITEM"],k=>{const o=k?S.items:S.foods,l=Object.keys(o);if(!l.length)return msg(["EMPTY"],present);pages(l.length,i=>{const c=cat(k?"i":"f",l[i]);card(c.art,8,2);names(c.n)},{back:present,pick:i=>{const kk=k?"i":"f",it=l[i],fin=w=>ask(["SURE?"],()=>{take(kk,it);if(!w)S.gift=[kk,it];save();w?msg(["BYE BYE"],notebook):play(2000,t=>card("gift",8,8-k5(t)),{end:notebook,snd:SOM.good})},present);menu(["YES","NO"],q=>q?present():fin(0),present,{title:["WRAP?"],alt:()=>menu(["YES","NO"],q=>q?present():fin(1),present,{title:["THROW?"],cur:1}),cur:0})}})},notebook)}
-function donate(){pages(2,i=>{ctext(i?"KING":"POINT",6);ctext((i?S.don:S.pts)+"P",15)},{back:notebook,pick:()=>ask(["DONATE?"],()=>go("digits",{title:"HOW MUCH?",n:5,s:[0,0,0,0,0],i:0,back:notebook,cb:s=>{const v=+s.join("");if(!v||v>S.pts)return msg(["SORRY!"],notebook);S.pts-=v;S.don+=v;const K=[[5000,14],[12000,15],[30000,16]];let got=null;K.forEach(([n,id],j)=>{if(S.don>=n&&S.king<=j){S.king=j+1;S.souv[id]=1;got=id}});if(got===16&&!S.items.royal)S.items.royal=1;save();
+function donate(){pages(2,i=>{ctext(i?"KING":"POINT",6);ctext((i?S.don:tenho())+"P",15)},{back:notebook,pick:()=>ask(["DONATE?"],()=>go("digits",{title:"HOW MUCH?",n:5,s:[0,0,0,0,0],i:0,back:notebook,cb:s=>{const v=+s.join("");if(!v||!pode(v))return msg(["SORRY!"],notebook);gasta(v);S.don+=v;const K=[[5000,14],[12000,15],[30000,16]];let got=null;K.forEach(([n,id],j)=>{if(S.don>=n&&S.king<=j){S.king=j+1;S.souv[id]=1;got=id}});if(got===16&&!S.items.royal)S.items.royal=1;save();
   play(2600,t=>{card("royal",8,1);ctext("THANKS!",20);if(k5(t))frame(1,17,30,11)},{end:()=>got!=null?play(2500,()=>{card(SOUV[got][1],8,3);ctext("NO."+pad2(got+1),23)},{end:notebook,snd:SOM.good}):notebook(),snd:SOM.good})}}),notebook)})}
 function family(){menu(["HISTORY","PARENT"],i=>{const l=i?S.par:S.hist;if(!l.length)return msg(["EMPTY"],family);pages(l.length,j=>{const a=l[j];if(i){pet(a.f,"ok",0,0,1);pet(a.m,"ok",0,16,1,1);t8("heart",12,20)}else{pet(a.f,"zz",0,8,0);text(a.n,1,18);text(a.a+"YR",1,24)}},{back:family})},notebook)}
 function activity(){menu(["GAME","ITEM","SHOP","PASS-WORD","SOUVENIR"],i=>[games,items,shopIn,password,souvenirs][i](),home,{key:"act"})}
@@ -181,9 +189,9 @@ const daily=()=>{let h=(Math.floor(S.t/864e5)*48271+977)>>>0;return Array.from({
 function password(){go("digits",{ic:4,title:"",n:10,s:Array(10).fill(0),i:0,back:activity,cb:s=>{const v=s.join(""),d=daily();if(v!==d||S.pass===d)return msg(["SORRY!"],activity);S.pass=d;const G=["mystery","pen","chicken","lolly","candy","crepe","waffle","choco"],f=G.find(q=>["mystery","pen"].includes(q)&&!S.items[q])||G[2+(+d[3])%6],k=ITEM[f]?"i":"f",ok=give(k,f),so=SITE.filter(q=>!S.souv[q]),sv=so.length?so[+d[5]%so.length]:-1;if(sv>=0)S.souv[sv]=1;S.pts=Math.min(99999,S.pts+200);save();seq([[2600,()=>{if(ok)card(cat(k,f).art,8,1);ctext("+200P",21)},{snd:SOM.good}],...(sv<0?[]:[[2600,()=>{card(SOUV[sv][1],8,3);ctext("NO."+pad2(sv+1),23)},{snd:SOM.good}]])],activity)}})}
 /* loja */
 function shopIn(){const o=shop();let taps=[];const v=t=>{frame(1,1,30,17);pet("n5","ok",k5(t),8,3);box(0,18,32,1);chk(0,19,32,11)};
- const inn=()=>pages(4,i=>{const c=cat(...o[i]);text(S.pts+"P",0,0);text(i+1,28,0);card(c.art,8,6);text(c.p+"P",32-tw(c.p+"P"),24)},{ic:4,back:activity,pick:i=>buy(...o[i])});
+ const inn=()=>pages(4,i=>{const c=cat(...o[i]);text(tenho()+"P",0,0);text(i+1,28,0);card(c.art,8,6);text(c.p+"P",32-tw(c.p+"P"),24)},{ic:4,back:activity,pick:i=>buy(...o[i])});
  pages(1,()=>v(T),{ic:4,back:activity,key:k=>{if(k!=="A"){taps=[];return}taps.push(T);taps=taps.slice(-3);if(taps.length===3&&taps[2]-taps[0]<1200)secret();return true},pick:inn})}
-function buy(k,i,free,then=activity){const c=cat(k,i);if(!free&&S.pts<c.p)return play(2200,()=>{pet("n5","mad",0,8,8);ctext("SORRY!",1)},{end:then,snd:SOM.no});if(!give(k,i))return msg(["SORRY!","LIST","FULL"],then);if(!free)S.pts-=c.p;save();play(2400,t=>{card(c.art,8,3-k5(t));names(c.n)},{end:then,snd:SOM.coin})}
+function buy(k,i,free,then=activity){const c=cat(k,i);if(!free&&!pode(c.p))return play(2200,()=>{pet("n5","mad",0,8,8);ctext("SORRY!",1)},{end:then,snd:SOM.no});if(!give(k,i))return msg(["SORRY!","LIST","FULL"],then);if(!free)gasta(c.p);save();play(2400,t=>{card(c.art,8,3-k5(t));names(c.n)},{end:then,snd:SOM.coin})}
 function secret(){play(900,()=>{pet("n5","open",0,8,8);t8("spark",0,2);t8("spark",24,2)},{snd:SOM.good,end:()=>go("code",{ic:4,s:""})})}
 function useCode(s){const c=CODE[s];if(!c)return msg(["SORRY!"],activity);const used=S.codes[s];S.codes[s]=1;if(!used&&Object.keys(S.codes).length===7&&!S.items.owl)return buy("i","owl",true);buy(c[0],c[1],!used)}
 /* itens */
@@ -214,7 +222,7 @@ mem(r){return[r<3?5:r<6?10:r<9?30:r<12?70:r<15?120:r<18?180:r<20?280:400,1,r>=6?
 sprint(r){return[[5,10,30,50,70,110,150,220,500][r],r?2:1,r>=4?1:0,false,null]}};
 function conta(kind,n,x){const p=S.P,[pts,loss,hap,full,fix]=PREMIO[kind](n,x);p.wt=Math.max(MINW[stg()],p.wt-loss);if(full)p.ha=5;else p.ha=Math.min(5,p.ha+hap);if(fix)p[fix]=Math.max(0,p[fix]-1);heal();S.pts=Math.min(99999,S.pts+pts);save();return pts}
 function prize(kind,n,x){const pts=conta(kind,n,x),ok=kind==="get"?n>2:n>0;
- seq([...(kind==="mem"?[[2000,()=>{ctext("OK",3);pet(me(),"mad",0,8,14)},{snd:SOM.bad}]]:[]),[1500,t=>card("bag",8,Math.min(12,Math.floor(t/90)*2-12))],[3000,t=>{card("bag",8,1);if(Math.floor(t/500)%2===0)ctext("+"+pts+"P",20)},{snd:SOM.coin}],[2500,()=>{ctext("POINT",6);ctext(S.pts+"P",15)}],[2500,t=>{ctext(ok?"GOOD":"OK",3);pet(me(),ok?"joy":"mad",0,8,14-(ok&&k5(t)?3:0));if(ok&&k5(t))t8("sun",24,8)},{snd:ok?SOM.good:SOM.bad}]],games)}
+ seq([...(kind==="mem"?[[2000,()=>{ctext("OK",3);pet(me(),"mad",0,8,14)},{snd:SOM.bad}]]:[]),[1500,t=>card("bag",8,Math.min(12,Math.floor(t/90)*2-12))],[3000,t=>{card("bag",8,1);if(Math.floor(t/500)%2===0)ctext("+"+pts+"P",20)},{snd:SOM.coin}],[2500,()=>{ctext("POINT",6);ctext(tenho()+"P",15)}],[2500,t=>{ctext(ok?"GOOD":"OK",3);pet(me(),ok?"joy":"mad",0,8,14-(ok&&k5(t)?3:0));if(ok&&k5(t))t8("sun",24,8)},{snd:ok?SOM.good:SOM.bad}]],games)}
 const arrow=(d,x,y,fill)=>{const a={L:"...#|..##|.###|####|.###|..##|...#",R:"#...|##..|###.|####|###.|##..|#...",U:"...#...|..###..|.#####.|#######"}[d].split("|");a.forEach((r,j)=>[...r].forEach((c,i)=>{if(c!=="#")return;const e=!fill&&a[j-1]?.[i]==="#"&&a[j+1]?.[i]==="#"&&r[i-1]==="#"&&r[i+1]==="#";if(!e)px(x+i,y+j)}))};
 const G={
 get(){let n=0,col=1,c=rnd(3),st=0,kind="note",last=T,cnt=0;const step=()=>cnt<6?1500:cnt<12?1100:cnt<30?760:cnt<55?600:480;
@@ -386,7 +394,7 @@ function events(){while(evq.length)queue.push(evq.shift());if(queue.length>12)qu
   if(["poke","call","rest","yawn","mm"].includes(n)){if(ui.mode!=="main"||sc){sc=null;home()}if(n==="call"||n==="mm"){tune(SOM.call);if(!bulk)navigator.vibrate?.([120,80,120])}}}}
 let erros=0;function loop(){requestAnimationFrame(loop);try{passo()}catch(e){if(erros++<5){console.error(e);PZ.REDE.falha(e)}}}
 function passo(){T=performance.now();const now=Date.now(),d=Math.max(0,now-last);last=now;
- if(running()){const f=speed>1&&d<3000;if(!(f&&(sc||S.st==="name"||ui.mode==="play")))advance(d*(f?speed:1));if(evq.length)save()}
+ if(dono())enche();if(running()){const f=speed>1&&d<3000;if(!(f&&(sc||S.st==="name"||ui.mode==="play")))advance(d*(f?speed:1));if(evq.length)save()}
  events();netTick();if(ui.mode==="play"&&!sc)ui.tick?.();
  if(sc&&T-sc.t0>=sc.dur){const e=sc.end;sc=null;e&&e()}
  if(!sc&&S.st==="name"&&ui.mode==="main")askName();
@@ -399,10 +407,10 @@ Object.assign(PT,{bread:"Pão",pudding:"Pudim",cereal:"Cereal",cone:"Casquinha",
 const MUS=window.MopaluMusica(()=>ac,()=>S.sound,k=>PZ.SOM.nivel(k));/* a folha: o menu do aparelho, por cima do jogo, com uma página para cada assunto */
 const folha=(()=>{const d=$("folha"),T={menu:"Menu"};let pg="menu",certo=null;for(const b of d.querySelectorAll("[data-p]"))T[b.dataset.p]=b.querySelector("span").textContent;
  const botao=(t,cl)=>{const b=document.createElement("button");b.className=cl||"";if(t){const s=document.createElement("span");s.textContent=t;b.append(s)}return b};
- function pinta(){if(!d.open)return;$("ft").textContent=TR(T[pg]);$("fv").style.visibility=pg==="menu"?"hidden":"";$("idv").textContent=window.MopaluLang.name();$("nomes").hidden=S.st==="off";$("njv").textContent=S.owner||"";$("npv").textContent=S.P?.name||"";$("npb").hidden=!S.P?.name;$("fuv").textContent=TR(FU.acha(S.pz?.fu).n);
+ function pinta(){if(!d.open)return;$("ft").textContent=TR(T[pg]);$("fv").style.visibility=pg==="menu"?"hidden":"";$("idv").textContent=window.MopaluLang.name();$("nomes").hidden=S.st==="off";$("njv").textContent=S.owner||"";$("npv").textContent=S.P?.name||"";$("npb").hidden=!S.P?.name||!!nomeFixo();$("fuv").textContent=TR(FU.acha(S.pz?.fu).n);
   if(pg==="idioma")$("idiomas").replaceChildren(...window.MopaluLang.list().map(([k,n])=>{const b=botao(n,"linha");b.setAttribute("aria-current",k===LG());b.onclick=()=>{window.MopaluLang.set(k);pinta()};return b}));
-  if(pg==="fundos"){$("saldo").textContent=TR(`Você tem ${S.pts} moedas.`);$("fundos").replaceChildren(...FU.L.map(f=>{const b=botao(""),v=document.createElement("div"),n=document.createElement("span"),p=document.createElement("b"),tem=fundo.tem(f.id),usa=(S.pz?.fu||"ceu")===f.id;v.className="ver";v.style.background=f.bg||"#7fd0f2";if(!f.bg)v.style.cssText+=";--sun:#fff;--h1:#4b8df0;--h2:#23306b";v.innerHTML=`<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${f.d()}<rect x="118" y="225" width="164" height="212" rx="52" fill="#ff7a35"/><rect x="138" y="244" width="124" height="126" rx="16" fill="#fff3dc"/><rect x="150" y="256" width="100" height="102" rx="4" fill="#e4ecd6"/></svg>`;
-    n.textContent=TR(f.n);p.textContent=TR(usa?"Em uso":tem?"Usar":certo===f.id?S.pts<f.p?`Faltam ${f.p-S.pts} moedas`:"Toque para comprar":`${f.p} moedas`);b.setAttribute("aria-pressed",usa);b.append(v,n,p);b.onclick=()=>{wake();if(tem)fundo.usa(f.id);else if(certo===f.id&&fundo.compra(f.id))certo=null;else{certo=f.id;tune(SOM.key)}pinta()};return b}))}}
+  if(pg==="fundos"){$("saldo").textContent=TR(`Você tem ${tenho()} moedas.`);$("fundos").replaceChildren(...FU.L.map(f=>{const b=botao(""),v=document.createElement("div"),n=document.createElement("span"),p=document.createElement("b"),tem=fundo.tem(f.id),usa=(S.pz?.fu||"ceu")===f.id;v.className="ver";v.style.background=f.bg||"#7fd0f2";if(!f.bg)v.style.cssText+=";--sun:#fff;--h1:#4b8df0;--h2:#23306b";v.innerHTML=`<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${f.d()}<rect x="118" y="225" width="164" height="212" rx="52" fill="#ff7a35"/><rect x="138" y="244" width="124" height="126" rx="16" fill="#fff3dc"/><rect x="150" y="256" width="100" height="102" rx="4" fill="#e4ecd6"/></svg>`;
+    n.textContent=TR(f.n);p.textContent=TR(usa?"Em uso":tem?"Usar":certo===f.id?!pode(f.p)?`Faltam ${f.p-S.pts} moedas`:"Toque para comprar":`${f.p} moedas`);b.setAttribute("aria-pressed",usa);b.append(v,n,p);b.onclick=()=>{wake();if(tem)fundo.usa(f.id);else if(certo===f.id&&fundo.compra(f.id))certo=null;else{certo=f.id;tune(SOM.key)}pinta()};return b}))}}
  function vai(p){pg=p;certo=null;for(const q of d.querySelectorAll("[data-pg]"))q.hidden=q.dataset.pg!==p;d.querySelector(".pgs").scrollTop=0;pinta()}
  const fecha=()=>d.open&&d.close(),volta=()=>pg==="menu"?fecha():vai("menu");
  d.addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b)vai(b.dataset.p);else if(e.target===d)fecha()});d.addEventListener("cancel",e=>{if(pg!=="menu"){e.preventDefault();vai("menu")}});
@@ -411,7 +419,7 @@ const folha=(()=>{const d=$("folha"),T={menu:"Menu"};let pg="menu",certo=null;fo
  return{pinta,fecha,volta,get aberta(){return d.open}}})();
 /* o fundo da tela: o que está à mostra, e o que a pessoa só está olhando */
 const FU=window.MopaluFundos;let verF=null,naTela="ceu";const fundoNaTela=()=>{const q=FU.acha(verF??S.pz?.fu).id;if(q!==naTela){naTela=q;FU.usa(q)}};
-const fundo={tem:id=>PZ.Z().fus.includes(id),ver(id){verF=id},usa(id){PZ.Z().fu=id;verF=null;save()},compra(id){const f=FU.acha(id),z=PZ.Z();if(z.fus.includes(id)||S.pts<f.p)return false;S.pts-=f.p;z.fus.push(id);tune(SOM.coin);this.usa(id);return true}};
+const fundo={tem:id=>PZ.Z().fus.includes(id),ver(id){verF=id},usa(id){PZ.Z().fu=id;verF=null;save()},compra(id){const f=FU.acha(id),z=PZ.Z();if(z.fus.includes(id)||!pode(f.p))return false;gasta(f.p);z.fus.push(id);tune(SOM.coin);this.usa(id);return true}};
 /* cuidados usados pela cidade: mesma conta dos ícones do aparelho */
 const cuida={vis:()=>vis(),jogo:()=>JSON.stringify(S),troca(j){try{const o=JSON.parse(j);if(o?.v!==1)return false;adopt(o);return true}catch{return false}},sono:()=>!!yawn(),bebe:()=>!!S.P&&stg()==="baby",fase:()=>S.P?stg():"",
 /* jogos clássicos: devolve o motivo quando ele não pode jogar */
@@ -424,7 +432,7 @@ limpa(){const n=S.P.poop;S.P.poop=0;save();return n},
 disciplina(i){const p=S.P,k=i?"praise":"scold";if(p.call[k]!=null){delete p.call[k];p.tr=Math.min(10,p.tr+1);p.ha=clamp(p.ha+(i?1:-1),0,5);note(i?"Elogio certo":"Castigo certo");save();return true}if(!i){p.ha=Math.max(0,p.ha-1);save()}return false},
 serve:i=>!!ITEM[i]&&i!=="potion"&&i!=="chest"&&ITEM[i].art!=="ticket",
 brinca(i){const p=S.P;if(!petsOK()||p.sleep||ADULT.has(i)&&!["adult","elder","secret"].includes(stg()))return false;if(ITEM[i].once)take("i",i);p.ha=Math.min(5,p.ha+1);heal();save();return true}};
-const PZ=window.makePraca({cuida,mus:MUS,ac:()=>ac,som(){wake();S.sound=!S.sound;if(S.sound)tune(SOM.good);else hush();MUS.sync();sync();save()},feed,wc,SNK,DEF:()=>DEF[stg()],digita:(...a)=>digita(...a),fundo,escreve:()=>openType(1),S:()=>S,C,pose,t16,T8,tune,hush,SOM,shop,cat,give,take,FOOD,ITEM,PT,heal,save,home});
+const PZ=window.makePraca({tenho,pode,gasta,cuida,mus:MUS,ac:()=>ac,som(){wake();S.sound=!S.sound;if(S.sound)tune(SOM.good);else hush();MUS.sync();sync();save()},feed,wc,SNK,DEF:()=>DEF[stg()],digita:(...a)=>digita(...a),fundo,escreve:()=>openType(1),S:()=>S,C,pose,t16,T8,tune,hush,SOM,shop,cat,give,take,FOOD,ITEM,PT,heal,save,home});
 /* ---------- salvar ---------- */
 let slot=1;try{slot=localStorage.getItem("mopalu-slot")==="2"?2:1}catch{}
 let KEY="mopalu-v1-"+slot,base=null;const DEV=Math.random().toString(36).slice(2);let cloud=null,dirty=false,isNew=true,lastC=0;
@@ -449,7 +457,7 @@ function tip(){let t=T<hU?ht:"";const p=S.P,m=ui.mode;
  if(!t&&m==="praca")t=PZ.tip();if(!t)t=S.paused?"Em pausa: ele não cresce, só o relógio anda.":m==="set"?(ui.bd?"Seu aniversário: A muda, B troca dia e mês, C confirma.":"A muda, B avança, C confirma."):m==="name"?"Aperte B para escrever o nome.":S.st==="off"?"Aperte B para acertar a data e a hora.":sc?shown:m==="clock"?"A troca 12 e 24 horas, B volta, A + C acerta.":m==="wait"?(NET.room?"Procurando outro Mopalu com esta página aberta…":"Sem rede aqui. Use o vizinho de teste, na bancada."):m==="code"?"Digite o código secreto com os botões.":m==="digits"?"A muda o número, B avança, C volta.":m==="play"?"Valendo!":m==="menu"||m==="pages"?"A troca, B confirma, C volta.":S.st==="egg"?"O ovo choca em 1 minuto.":S.st==="dying"?"Ele está indo embora…":S.st==="dead"?"Ele virou estrela. A + C traz um ovo novo.":S.fam?(S.fam.sick?"O bebê adoeceu. Dê remédio.":"Nasceu o bebê! O adulto cuida dele até a meia-noite de amanhã."):ui.ic?`${ICN[ui.ic]}: aperte B para abrir.`:S.mm?"A casamenteira chegou! Aperte qualquer botão.":!p?"":p.sleep?(p.light?"Dormiu com a luz acesa. Apague na lua.":"Dormindo. Boa noite."):p.sick?"Está doente. Dê remédio.":p.tooth?"Está com cárie. Dê remédio.":p.call.hu!=null?"Está com fome.":p.call.ha!=null?"Está triste. Dê um lanche ou jogue.":p.call.scold!=null?"Chamou sem motivo: use TIME OUT no apito.":p.call.praise!=null?"Quer um elogio: use PRAISE no apito.":p.pre?"Quer ir ao banheiro, rápido!":yawn()?"Está com sono. Apague a luz.":p.poop?"Tem sujeira. Use o banheiro.":!p.hu?"Está com fome.":!p.ha?"Está triste. Dê um lanche ou jogue.":"Tudo bem com ele. A escolhe um ícone.";
  if(t!==shown||tipL!==LG()){shown=t;tipL=LG();const e=$("hint");e.textContent=TR(t);e.style.fontSize="";if(ui.mode==="praca"){const r=(Math.min(innerWidth,576)-34)/e.scrollWidth;if(r<1)e.style.fontSize=Math.max(10.5,Math.floor(15*r*2)/2)+"px"}}if($("bench").open&&T-nT>500){nT=T;bench()}if($("pw").textContent!==daily().replace(/(.{5})/,"$1 "))$("pw").textContent=daily().replace(/(.{5})/,"$1 ")}
 let nT=0,lg="",tipL="";const LG=()=>window.MopaluLang?.get()||"pt",TR=s=>window.MopaluTr?window.MopaluTr(s):s;
-function bench(){const p=S.P,a=S.st==="on"&&p,d=D(),r=[["Data",pad2(d.getUTCDate())+"/"+pad2(d.getUTCMonth()+1)+" "+pad2(d.getUTCHours())+":"+pad2(d.getUTCMinutes())],["Forma",p?C[p.f].n:"Ovo"],["Fome",a?p.hu+"/6":"–"],["Felicidade",a?p.ha+"/5":"–"],["Treino",a?p.tr+"/10":"–"],["Peso",a?p.wt+" lb":"–"],["Erros físicos",p?.ph??0],["Erros mentais",p?.me??0],["Doenças na fase",p?.ills??0],["Muda em",a&&LEN[stg()]?Math.max(0,LEN[stg()]-p.m)+" min":"–"],["Geração",S.gen],["Moedas",S.pts]];
+function bench(){const p=S.P,a=S.st==="on"&&p,d=D(),r=[["Data",pad2(d.getUTCDate())+"/"+pad2(d.getUTCMonth()+1)+" "+pad2(d.getUTCHours())+":"+pad2(d.getUTCMinutes())],["Forma",p?C[p.f].n:"Ovo"],["Fome",a?p.hu+"/6":"–"],["Felicidade",a?p.ha+"/5":"–"],["Treino",a?p.tr+"/10":"–"],["Peso",a?p.wt+" lb":"–"],["Erros físicos",p?.ph??0],["Erros mentais",p?.me??0],["Doenças na fase",p?.ills??0],["Muda em",a&&LEN[stg()]?Math.max(0,LEN[stg()]-p.m)+" min":"–"],["Geração",S.gen],["Moedas",tenho()]];
  $("nums").replaceChildren(...r.map(([k,v])=>{const e=document.createElement("div"),b=document.createElement("b");b.textContent=v;e.append(k+" ",b);return e}));const l=S.log.join();if(l!==lg){lg=l;$("log").replaceChildren(...[...S.log].reverse().map(t=>{const i=document.createElement("li");i.textContent=t;return i}))}}
 function sync(){$("snd").setAttribute("aria-checked",S.sound);$("pau").setAttribute("aria-checked",S.paused);$("ovo").hidden=S.st!=="dead";$("pau").hidden=S.st!=="on";folha.pinta();document.querySelectorAll("#spd button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.s===speed));document.querySelectorAll("#slot button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.n===slot))}
 $("snd").onclick=()=>{wake();S.sound=!S.sound;if(S.sound)tune(SOM.good);else{hush();PZ.SOM.para()}MUS.sync();sync();save()};
@@ -499,7 +507,7 @@ window.MopaluLang?.start(sync);sync();loop();
 /* o aplicativo de Android (aparelho.js): simula os próximos minutos numa cópia, sem sorte e sem tocar no jogo de verdade */
 function simula(n,f){const g=[S,evq,bulk,Math.random];S=JSON.parse(JSON.stringify(S));S.t-=S.t%60000;evq=[];bulk=true;Math.random=()=>.999;try{for(let i=1;i<=n&&S.st==="on";i++){S.t+=60000;minute();const e=evq;evq=[];f(S,e,i)}}finally{[S,evq,bulk,Math.random]=g}}
 /* os nomes: um só dono para cada um. A tela (nome.js) escreve, e o servidor, quando há, diz se está livre. */
-window.MopaluNome=window.NomeMod({TR,S:()=>S,livre:(t,n)=>PZ.REDE.nomeLivre(t,n),grava(t,n){if(t==="j")S.owner=n;else S.P.name=n;save()},som:ok=>tune(ok?SOM.good:SOM.no)});
+window.MopaluNome=window.NomeMod({TR,S:()=>S,fixo:t=>t==="p"?nomeFixo():"",livre:(t,n)=>PZ.REDE.nomeLivre(t,n),grava(t,n){if(t==="j")S.owner=n;else S.P.name=n;save()},som:ok=>tune(ok?SOM.good:SOM.no)});
 /* o segredo do volume: 15 toques para baixo dão pontos; 20 enchem tudo, sem pontos */
 function truque(n){const diz=s=>{hint(s,4000);if(ui.mode==="praca")PZ.avisa(s)};wake();if(n===15){S.pts=Math.min(99999,S.pts+1000);tune(SOM.coin);save();return diz("Segredo! +1000 moedas.")}
  if(S.st!=="on"||!S.P)return diz("Isso só funciona com o bichinho vivo.");const p=S.P;Object.assign(p,{hu:6,ha:5,tr:10,sick:0,sickM:0,tooth:0,poop:0,pre:0,wt:Math.max(p.wt,MINW[stg()]+5)});p.call=p.call.light!=null?{light:p.call.light}:{};if(S.fam)S.fam.sick=S.fam.sickM=0;PZ.TEMPO.cura();note("Segredo do volume");tune(SOM.evo);save();diz("Segredo! Todas as barras no máximo.")}

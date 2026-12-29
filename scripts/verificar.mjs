@@ -41,6 +41,9 @@ for (const f of js) {
     TemplateLiteral(n) { conferir(n.quasis.map((q, i) => q.value.cooked + (i < n.expressions.length ? `{${i}}` : '')).join('')); }});
 }
 
+// Quem compra pergunta e paga pelo api.pode, api.gasta e api.tenho (game.js): é lá que a conta do dono não gasta (docs/fluxo/criativo.md).
+for (const f of js) if (!['game.js', 'textos.js'].includes(f)) for (const [a] of ler(`jogo/${f}`).matchAll(/S\(\)\.pts\s*(?:-=|--|[<>])|\$\{S\(\)\.pts\}/g)) erros.push(`jogo/${f}: "${a}" não passa pela conta do dono: use api.pode, api.gasta ou api.tenho`);
+
 if (!ler('jogo/rede.js').includes(`VER="${JSON.parse(ler('package.json')).version}"`)) erros.push('a versão do jogo/rede.js não é a do package.json');
 
 // 3. O repositório é público: nenhuma marca de terceiro (docs/decisoes.md, DEC-002) e nenhum segredo.

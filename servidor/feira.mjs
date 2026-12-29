@@ -152,7 +152,7 @@ export function criarFeira({q, tx, cofre, on, ve, amigos, viuCasa, sorteia = () 
         if ((await f('SELECT 1 FROM negocio WHERE conta = $1 AND num = $2', [p.id, num])).length) return 'ok';
         const [n] = await f("SELECT count(*) FILTER (WHERE estado = 'aberto')::int AS a, count(*) FILTER (WHERE em > now() - interval '20 hours')::int AS h FROM negocio WHERE conta = $1 AND lado = 'pede'", [p.id]);
         if (n.a >= REGRA.pedidos || n.h >= REGRA.novos) return 'bancas';
-        if (!await cofre.muda(p.id, -preco, 'pedido', f)) return 'saldo';
+        if (!await cofre.muda(p.id, -preco, `pedido ${num}`, f)) return 'saldo';
         await f(`INSERT INTO negocio (conta, num, lado, tipo, item, qtd, preco, ate) VALUES ($1, $2, 'pede', $3, $4, $5, $6, now() + $7 * interval '1 day')`, [p.id, num, tipo, item ?? null, qtd, preco, REGRA.diasPede]); return 'ok';
       }));
       if (r !== 'ok') return nao(p, r); p.manda(['negocio', num, 1]); await cofre.mostra(p); await meus(p);
@@ -249,7 +249,9 @@ export function criarFeira({q, tx, cofre, on, ve, amigos, viuCasa, sorteia = () 
   /** Fecha negócios abertos e devolve o que estava guardado. */
   async function volta(f, onde, v) {
     const l = await f(`UPDATE negocio SET estado = CASE WHEN lado = 'pede' OR peca IS NOT NULL THEN 'fim' ELSE 'volta' END, outro = NULL, feito = now() WHERE estado = 'aberto' AND ${onde} RETURNING *`, v);
-    for (const n of l) if (n.lado === 'pede') await cofre.muda(n.conta, n.preco, 'devolução', f); return l;
+    // O pedido que o dono fez sem pagar não devolve nada, nem depois de a conta deixar de ser a do dono.
+    for (const n of l) if (n.lado === 'pede' && !(await f('SELECT 1 FROM extrato WHERE conta = $1 AND motivo = $2 AND delta = 0', [n.conta, `pedido ${n.num}`])).length) await cofre.muda(n.conta, n.preco, 'devolução', f);
+    return l;
   }
   /** Na casa que os outros veem, peça rara só aparece se for dele. */
   function semRaro(c, p) { if (c) for (const k in c.cs) c.cs[k].rm = c.cs[k].rm.filter(m => !Object.hasOwn(RAROS, m.i) || p?.raros?.has(m.i)); return c; }

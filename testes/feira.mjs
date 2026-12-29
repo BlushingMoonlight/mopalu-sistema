@@ -18,8 +18,8 @@ assert.equal((moveis.match(/"unico"\]/g) ?? []).length, Object.keys(RAROS).lengt
 
 const vazio = await bancoVazio(); if (!vazio) { console.log('Sem BANCO_TESTE, só as regras rodaram.'); process.exit(process.env.CI ? 1 : 0); }
 const banco = await abrirBanco(vazio.url); let sorte = [];
-const o = criarOnline(banco, {sorteia: () => sorte.length ? sorte.shift() : .999}), h = http.createServer((p, r) => o.api(p).then(([st, cab, c]) => { r.writeHead(st, cab); r.end(c); }));
-h.on('upgrade', o.sobe); await new Promise(ok => h.listen(0, ok)); const porta = h.address().port, dorme = ms => new Promise(ok => setTimeout(ok, ms)); let ip = 0;
+let o = criarOnline(banco, {dono: 'REI', bicho: 'AMORA', sorteia: () => sorte.length ? sorte.shift() : .999}), h = http.createServer((p, r) => o.api(p).then(([st, cab, c]) => { r.writeHead(st, cab); r.end(c); }));
+h.on('upgrade', (...a) => o.sobe(...a)); await new Promise(ok => h.listen(0, ok)); const porta = h.address().port, dorme = ms => new Promise(ok => setTimeout(ok, ms)); let ip = 0;
 const eu = o => ({n: 'TICO', j: 'JOANA', f: 's1', g: 'M', st: 'adult', w: {}, c: null, s: 3, nv: 5, a: 'normal', d: true, b: false, ...o});
 async function jogador(j, moedas = 1000, c) {
   c ??= await (await fetch(`http://127.0.0.1:${porta}/api/conta`, {method: 'POST', headers: {'x-forwarded-for': `10.0.0.${++ip}`}})).json();
@@ -121,6 +121,25 @@ await caso('quem divide o aluguel se vê lá dentro, e o aviso com o jogo fechad
   A.limpa(); B.limpa(); A.manda('alu'); assert.deepEqual(await A.espera('aluCom'), ['aluCom', []]); B.manda('alu'); assert.equal((await B.espera('aluCom'))[1][0][0], A.id); assert.equal((await A.espera('chegou'))[1], B.id); B.manda('casa', 50, 100, 0, 0); assert.equal((await A.espera('casa'))[1], B.id);
   A.manda('casaSai'); assert.equal((await B.espera('casaFim'))[1], A.id); A.limpa(); A.manda('alu'); assert.equal((await A.espera('aluCom'))[1][0][0], B.id, 'quem ficou continua lá'); A.manda('casaSai'); B.manda('casaSai');
   await banco.q('INSERT INTO carta (de, para, frase) VALUES ($1, $2, 1)', [A.id, B.id]); const r = await fetch(`http://127.0.0.1:${porta}/api/novo`, {headers: {Authorization: `Bearer ${B.c.id}.${B.c.chave}`}}), o1 = await r.json(); assert.deepEqual([o1.carta >= 1, Object.keys(o1).sort().join()], [true, 'amigo,carta,venda,vez']); assert.equal((await fetch(`http://127.0.0.1:${porta}/api/novo`)).status, 401);
+});
+await caso('o dono compra, pede e aluga sem gastar, e quem recebe dele recebe o normal, uma vez', async () => {
+  await calmo(); const D = await jogador('REI', 0), zero = async m => (await banco.q('SELECT delta FROM extrato WHERE conta = $1 AND motivo = $2', [D.id, m])).map(r => r.delta);
+  // Sem cofre nenhum, compra a coisa mais cara que o vendedor pode anunciar.
+  await banco.q('UPDATE cofre SET saldo = 100 WHERE conta = $1', [A.id]); await banco.q("UPDATE negocio SET em = now() - interval '2 days' WHERE conta = $1", [A.id]); const [{d}] = await banco.q('SELECT floor(extract(epoch FROM now() - criada) / 86400)::int AS d FROM conta WHERE id = $1', [A.id]), caro = precoMax(5, d, false);
+  A.manda('vende', 90, 'movel', 'sofa', caro); assert.deepEqual(await A.espera('negocio'), ['negocio', 90, 1]); const [n] = await banco.q('SELECT id FROM negocio WHERE conta = $1 AND num = 90', [A.id]); A.limpa();
+  D.manda('compra', Number(n.id)); assert.equal((await D.espera('comprou'))[1], Number(n.id)); D.manda('compra', Number(n.id)); assert.deepEqual(await D.espera('nao'), ['nao', 'vendido']); assert.equal(await A.saldo(), 100 + caro - Math.floor(caro * REGRA.taxa)); assert.equal(await D.saldo(), undefined); assert.deepEqual(await zero('compra'), [0]);
+  // O que ele junta entra no saldo guardado; o que o aparelho diz que gastou não sai.
+  D.limpa(); D.manda('cofre', 700, 1); assert.deepEqual(await D.espera('cofre'), ['cofre', 700, 1]); D.manda('cofre', -300, 2); assert.deepEqual(await D.espera('cofre'), ['cofre', 700, 2]);
+  // Pedido de ajuda: quem ajuda recebe uma vez; o que ele fecha sem ajuda não devolve o que não pagou.
+  await calmo(); const c0 = await C.saldo(); D.manda('pede', 1, 'limpa', null, 1, 300); await D.espera('negocio'); D.manda('pede', 2, 'rega', null, 1, 300); await D.espera('negocio'); D.manda('pede', 3, 'rega', null, 1, 300); await D.espera('negocio');
+  const l = (await banco.q("SELECT id, num FROM negocio WHERE conta = $1 AND lado = 'pede' ORDER BY num", [D.id])).map(r => Number(r.id)); C.limpa(); C.manda('pega', l[0]); await C.espera('pegou'); C.manda('ajudou', l[0]); await C.espera('ajudou'); C.manda('ajudou', l[0]); await C.espera('ajudou'); assert.equal(await C.saldo(), c0 + 300);
+  D.manda('fecha', l[1]); await dorme(150); assert.equal(await D.saldo(), 700); assert.equal((await banco.q('SELECT estado FROM negocio WHERE id = $1', [l[1]]))[0].estado, 'fim');
+  await banco.q('DELETE FROM aluguel'); await banco.q('DELETE FROM fila'); await calmo(); D.limpa(); D.manda('aluga', 'vidro', 30, []); assert.equal((await D.espera('alugou'))[1], 'vidro', '90.000 moedas'); assert.equal(await D.saldo(), 700);
+  // Os limites de quem vende valem para todos: nem para o dono comprar há preço acima do teto. Conta comum continua pagando.
+  A.manda('vende', 91, 'movel', 'sofa', caro + 1); assert.deepEqual(await A.espera('nao'), ['nao', 'preco']); A.limpa(); await banco.q('UPDATE cofre SET saldo = 100 WHERE conta = $1', [C.id]); A.manda('vende', 92, 'movel', 'sofa', caro); await A.espera('negocio'); const [m] = await banco.q('SELECT id FROM negocio WHERE conta = $1 AND num = 92', [A.id]); C.limpa(); C.manda('compra', Number(m.id)); assert.deepEqual(await C.espera('nao'), ['nao', 'saldo']);
+  // A DONO mudou: o saldo guardado vale, tudo volta a descontar, e o pedido que ele não pagou não vira moeda.
+  D.ws.close(); await dorme(150); const velho = o; o = criarOnline(banco, {dono: 'OUTRA', bicho: 'AMORA'}); await dorme(300); const E = await jogador('REI', 0, D.c); E.manda('fecha', l[2]); await dorme(150); assert.equal(await E.saldo(), 700); E.manda('pede', 9, 'rega', null, 1, 300); await E.espera('negocio'); assert.equal(await E.saldo(), 400); await calmo(); E.manda('pede', 10, 'rega', null, 1, 500); assert.deepEqual(await E.espera('nao'), ['nao', 'saldo']);
+  const [q9] = await banco.q('SELECT id FROM negocio WHERE conta = $1 AND num = 9', [D.id]); E.manda('fecha', Number(q9.id)); await dorme(150); assert.equal(await E.saldo(), 700, 'o que foi pago volta'); E.ws.close(); await dorme(100); o.fim(); o = velho;
 });
 await caso('apagar a conta solta a peça rara para o mundo', async () => {
   const [k] = await banco.q('SELECT item, dono FROM peca WHERE num = 1 AND item = $1', [Object.keys(RAROS)[0]]); await banco.q('DELETE FROM conta WHERE id = $1', [k.dono]); const [d] = await banco.q('SELECT dono FROM peca WHERE item = $1', [k.item]); assert.equal(d.dono, null);

@@ -144,6 +144,23 @@ await caso('um aplicativo só: as coisas de dono vêm da conta, em qualquer apar
     for (const j of [x, y, z]) await j.fechar();
   } finally { await s2.parar(); }
 });
+await caso('o modo criativo com o servidor: o nome, o sexo, a compra, a marca forjada e a DONO trocada', async () => {
+  let s3 = await ligar({DATABASE_URL: banco.url, DONO: 'DUDU', DONO_BICHO: 'AMORA'}); const porta = new URL(s3.url).port, troca = async (DONO, DONO_BICHO) => { await s3.parar(); s3 = await ligar({DATABASE_URL: banco.url, DONO, DONO_BICHO, PORT: porta}); };
+  const saldo = async j => (await banco.q('SELECT saldo FROM cofre WHERE conta = $1', [await id(j)]))[0]?.saldo;
+  try {
+    // Entrou com um macho de outro nome: ao reconhecer a conta, o jogo acerta os dois, e o resto fica.
+    const x = await novo('TICOTICO', 'M', 'DUDU', s3.url); await ate(x, '()=>__mopalu.PZ.REDE.dono&&__mopalu.S.P.name==="AMORA"&&__mopalu.S.P.g==="F"&&__mopalu.S.P.f==="s1"'); const ix = await id(x);
+    for (let k = 0; ; k++) { const [c] = await banco.q('SELECT eu FROM conta WHERE id = $1', [ix]), n = await banco.q("SELECT nome FROM nome WHERE tipo = 'p' AND conta = $1", [ix]); if (n[0].nome === 'AMORA') break; assert.ok(k < 80, JSON.stringify([c, n])); await x.pg.waitForTimeout(100); }
+    await ate(x, '()=>__mopalu.S.pz.cof?.s===3000&&!__mopalu.S.pz.cof.p'); await x.jogo(({T, S, P}) => { T.shut(); S.pz.cobV = 1; P.NOV.obras(); }); await toca(x, 'Sala de banho'); await toca(x, 'Começar a obra'); await x.pg.waitForTimeout(500); assert.deepEqual([await saldo(x), await x.jogo(({S}) => [S.pz.obra.k, S.pts])], [3000, ['spa', 3000]]);
+    // A marca forjada: sem conexão vale só ali; na entrada o servidor desmente, e nada entrou no cofre.
+    const y = await novo('ZIZI', 'M', 'ZIZAO', s3.url); await ate(y, '()=>__mopalu.S.pz.cof?.s===3000&&!__mopalu.S.pz.cof.p'); await y.jogo(({P}) => P.REDE.leave()); await y.pg.evaluate(() => { const c = JSON.parse(localStorage.getItem('mopalu-conta')); localStorage.setItem('mopalu-conta', JSON.stringify({...c, dono: 1, bicho: 'AMORA'})); }); await y.pg.reload(); await y.pg.waitForFunction(() => window.__mopalu?.S.P.name === 'AMORA'); await y.pg.click('#out');
+    await ate(y, "()=>document.querySelector('#nome').open&&!__mopalu.PZ.REDE.dono"); await y.pg.fill('#nmi', 'ZIZI'); await ate(y, "()=>!document.querySelector('#nmo').disabled"); await y.pg.click('#nmo'); await ate(y, '()=>__mopalu.PZ.REDE.on()&&__mopalu.S.pz.cof?.s!=null&&!__mopalu.S.pz.cof.p'); assert.equal(await saldo(y), 3000); assert.equal(await y.jogo(({D}) => D.PZ.REDE.dono), false); await y.fechar();
+    // A DONO trocada: o jogo volta ao normal com o saldo guardado, e o nome, que agora é do outro dono, é trocado. De volta, volta tudo.
+    await troca('OUTRA', 'AMORA'); await ate(x, "()=>document.querySelector('#nome').open&&!__mopalu.PZ.REDE.dono", null, 60000); await x.pg.fill('#nmi', 'LILA'); await ate(x, "()=>!document.querySelector('#nmo').disabled"); await x.pg.click('#nmo'); await ate(x, '()=>__mopalu.PZ.REDE.on()&&__mopalu.S.pz.cof?.s!=null', null, 40000);
+    const n = await x.jogo(({S}) => [S.pts, S.P.hu, S.P.ha, S.P.name]); assert.deepEqual(n, [3000, 6, 5, 'LILA']);
+    await troca('DUDU', 'AMORA'); await ate(x, '()=>__mopalu.PZ.REDE.on()&&__mopalu.PZ.REDE.dono&&__mopalu.S.P.name==="AMORA"', null, 60000); assert.deepEqual(x.erros.filter(e => !/WebSocket|Failed to load/.test(e)), []); await x.fechar();
+  } finally { await s3.parar(); }
+});
 await caso('opinião e página de privacidade nos 8 idiomas', async () => {
   await B.jogo(({P, T}) => { T.shut(); P.REDE.opina(); }); await B.pg.fill('#ty', 'Gostei do gato'); await B.pg.press('#ty', 'Enter'); await B.pg.waitForTimeout(400); assert.equal((await banco.q('SELECT texto FROM opiniao'))[0].texto, 'Gostei do gato');
   const pg = await B.pg.context().newPage(), er = []; pg.on('pageerror', e => er.push(e.message)); pg.on('console', m => m.type() === 'error' && er.push(m.text())); await pg.goto(s.url + '/privacidade.html'); for (const l of ['en', 'es', 'fr', 'de', 'it', 'nl', 'pl', 'pt']) { await pg.selectOption('#lang', l); assert.equal(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, l); if (l !== 'pt') assert.ok(!(await pg.textContent('main')).includes('bichinho'), l); }

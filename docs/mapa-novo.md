@@ -1,6 +1,6 @@
 # Como fazer um pedaço novo de mapa
 
-O Jean vai pedir mapa novo sempre. Estas são as regras, tiradas de uma pesquisa sobre mapas de jogo e de uma medida do nosso, em 28/12/2026
+O dono vai pedir mapa novo sempre. Estas são as regras, tiradas de uma pesquisa sobre mapas de jogo e de uma medida do nosso, em 28/12/2026
 (DEC-031). Os valores de tempo vêm quase todos de jogos em 3D e de relatos de quem faz jogo: são ponto de partida, não lei.
 
 ## Antes de desenhar

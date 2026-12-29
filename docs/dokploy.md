@@ -1,6 +1,6 @@
 # Pôr no ar pelo Dokploy
 
-Quem põe no ar é o orquestrador, pelo conector do Dokploy (v0.32.1), a partir do [`docker-compose.yml`](../docker-compose.yml) da raiz. O Jean não precisa clicar em
+Quem põe no ar é o orquestrador, pelo conector do Dokploy (v0.32.1), a partir do [`docker-compose.yml`](../docker-compose.yml) da raiz. O dono não precisa clicar em
 nada até a parte [O que sobra à mão](#o-que-sobra-à-mão). O endereço gerado e a senha do banco não vão para nenhum arquivo daqui.
 
 | No Compose | O que é |
@@ -19,7 +19,8 @@ O Dokploy põe o nome interno do serviço na frente dos volumes: apagar o servi�
    `https://github.com/BlushingMoonlight/mopalu-sistema.git`, a branch `main` e o Compose Path `./docker-compose.yml`. No conector, o caminho vai sem o
    `./` do começo: `docker-compose.yml`.
 3. Em **Environment**, põe as variáveis do [`.env.exemplo`](../.env.exemplo). `BANCO_SENHA` é uma senha nova, comprida, só com letras e números. `DONO` é o nome de
-   jogador do Jean no Mopalu, que dá a ele a cobertura do prédio: pergunte a ele.
+   jogador do dono no Mopalu, que dá a ele a cobertura do prédio e o [modo criativo](fluxo/criativo.md): pergunte a ele. `DONO_BICHO` é o nome do bichinho
+   dele, de 3 a 10 letras e números, que fica reservado; vazia, não há nome fixo.
 4. Gera o domínio e o cria no serviço `mopalu-jogo`, porta `3000`, com **HTTPS** e certificado **Let's Encrypt**. O domínio só vale depois de um Deploy.
 5. Manda o **Deploy** e acompanha até o fim. O banco se monta sozinho na primeira vez, e o jogo espera por ele.
 6. Confere: o jogo abre no endereço; `/api/estado` mostra `"online":true`; `/copia` mostra `em dia`.
@@ -31,12 +32,12 @@ A conversa escrita só existe entre amigos com 18 anos ou mais; para desligar, a
 
 ## O que sobra à mão
 
-Para o Jean, uma vez só:
+Para o dono, uma vez só:
 
 1. No GitHub, em **Settings › Secrets and variables › Actions**, toque em **New repository secret**: nome `ENDERECO` e, no valor, o endereço do jogo.
    É o que faz chegar um e-mail se a cópia do banco falhar.
 2. Espere o aplicativo final, feito com o endereço (veja [`aplicativo.md`](aplicativo.md)). Nele, com o mesmo nome de jogador da variável `DONO`, entre
-   no online (Menu › Online) **antes de passar o endereço a alguém**: a cobertura fica com a primeira conta que entra com o nome. Aparece "A cobertura é sua!", e os atalhos de dono abrem. Guarde o código em Minha conta: com ele, outro aparelho entra na mesma conta, com tudo de dono.
+   no online (Menu › Online) **antes de passar o endereço a alguém**: a cobertura fica com a primeira conta que entra com o nome. Aparece "A cobertura é sua!", os atalhos de dono abrem, as moedas viram ∞ e o bichinho fica com o nome da `DONO_BICHO`, qualquer que fosse o dele. Guarde o código em Minha conta: com ele, outro aparelho entra na mesma conta, com tudo de dono.
 
 ## A cópia diária do banco
 

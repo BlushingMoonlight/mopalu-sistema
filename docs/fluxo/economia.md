@@ -81,5 +81,5 @@ flowchart TD
   teto -- não --> corta[Entra até o teto] --> joga
 ```
 
-O teto é de 3.000 por dia, e guarda até 10 dias de folga para quem joga sem internet; o dono do jogo não tem teto. O número do acerto impede que ele
+O teto é de 3.000 por dia, e guarda até 10 dias de folga para quem joga sem internet; o dono do jogo não tem teto e não gasta ([`criativo.md`](criativo.md)). O número do acerto impede que ele
 valha duas vezes quando a conexão cai. Sem online, a moeda fica só no aparelho.

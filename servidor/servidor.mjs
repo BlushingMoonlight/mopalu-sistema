@@ -5,6 +5,7 @@
 //   PORT          a porta (o padrão é 3000)
 //   DATABASE_URL  o Postgres; sem ela, o jogo funciona inteiro e a parte online fica desligada
 //   DONO          o nome de jogador de quem é a cobertura do prédio (docs/dokploy.md)
+//   DONO_BICHO    o nome do bichinho dele, reservado; vazia, ele escolhe como todos
 //   COPIAS        a pasta das cópias do banco; o padrão é o volume ligado em /copias
 //   CHAT_LIVRE    "nao" desliga a conversa escrita entre amigos com 18 anos ou mais; na rua, sempre só frases prontas
 import http from 'node:http';
@@ -15,6 +16,7 @@ import crypto from 'node:crypto';
 import {abrirBanco} from './banco.mjs';
 import {criarOnline} from './online.mjs';
 import {criarCopias, pastaDasCopias} from './copia.mjs';
+import {nomeNao} from './regras.mjs';
 
 const RAIZ = path.resolve(import.meta.dirname, '..', 'jogo');
 const PORTA = Number(process.env.PORT ?? 3000);
@@ -35,6 +37,9 @@ arquivos.set('/', arquivos.get('/index.html'));
 /** O DONO escrito de qualquer jeito vira o nome como o jogo guarda (jogo/nome.js): sem acento, sem espaço, em maiúsculas. */
 const nomeDoJogo = s => s.normalize('NFD').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
 
+/** O nome do bichinho do dono, se der para usar: um nome que o jogo recusaria é ignorado, e o log avisa. */
+function bichoDoDono() { const n = nomeDoJogo(process.env.DONO_BICHO ?? ''); if (!n) return ''; if (nomeNao(n)) { console.error('DONO_BICHO não serve: de 3 a 10 letras e números, sem palavra feia.'); return ''; } return n; }
+
 // O banco pode demorar mais que o jogo para ligar: o jogo entra no ar na hora, e o online assim que o banco responder.
 let online = null, banco = null, copias = null, fechando = false;
 const PASTA = pastaDasCopias();
@@ -43,7 +48,7 @@ async function ligarOnline(espera = 1000) {
   try {
     banco = await abrirBanco(process.env.DATABASE_URL); if (PASTA) copias = criarCopias({url: process.env.DATABASE_URL, pasta: PASTA});
     await copias?.tira(banco.q);                                    // quem apagou a conta não volta com o banco que acabou de entrar
-    online = criarOnline(banco, {aoApagar: id => copias?.apagou(id), chat: process.env.CHAT_LIVRE !== 'nao', dono: nomeDoJogo(process.env.DONO ?? '')}); console.log('Parte online ligada.');
+    online = criarOnline(banco, {aoApagar: id => copias?.apagou(id), chat: process.env.CHAT_LIVRE !== 'nao', dono: nomeDoJogo(process.env.DONO ?? ''), bicho: bichoDoDono()}); console.log('Parte online ligada.');
     if (copias) copias.comeca(banco.q); else console.error('Sem a cópia diária do banco: falta o volume em /copias (docs/dokploy.md).');
   }
   catch (e) { console.error('Parte online esperando o banco:', e.message); banco?.fim().catch(() => {}); banco = null; setTimeout(ligarOnline, espera, Math.min(espera * 2, 60_000)).unref(); }
