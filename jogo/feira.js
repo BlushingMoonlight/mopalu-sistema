@@ -49,7 +49,7 @@ function pede(t,i,n,p){if(falta())return;if(!api.pode(p))return open("Pedir ajud
 function pegou(id,t,i,n,p){const z=Z();if(z.fei.a)return toast("Primeiro termine a ajuda de antes.");if(SERV[t]){X.scene=null;return X.EMP.servico(ok=>{if(ok){manda("ajudou",id)}else toast("Tudo bem. O pedido continua no quadro.")})}if((z.pan[i]||0)<n)return toast("Esse não está mais guardado.");C.add(i,-n);z.fei.a={id,i,n};api.save();manda("ajudou",id)}
 /* ---------- o que o servidor entrega ---------- */
 function entrega(l){const z=Z(),ok=[];let nome="";for(const[id,t,i,n,volta]of l){ok.push(id);if(z.fei.e.includes(id))continue;z.fei.e=[...z.fei.e,id].slice(-120);
-  if(t==="limpa"){z.po=0;z.aju.pano=day();toast("Um jogador limpou a sua casa!",5000);continue}if(t==="rega"){C.regaTudo();z.aju.agua=day();toast("Um jogador regou a sua horta!",5000);continue}
+  if(t==="limpa"){z.po=0;z.aju.pano=day();toast("Alguém limpou a sua casa!",5000);continue}if(t==="rega"){C.regaTudo();z.aju.agua=day();toast("Alguém regou a sua horta!",5000);continue}
   if(!existe(t,i))continue;t==="movel"?z.fur[i]=(z.fur[i]||0)+n:C.add(i,n);nome=nomeDe(t,i);if(!volta){api.tune(api.SOM.good);toast(`Chegou: ${nome}!`,4500)}else toast(`Voltou da feira: ${nome}.`,4500)}api.save();manda("recebi",ok)}
 const R={
  raros:poeRaros,achou(i,num,de){const f=FUI[i];if(!f)return;setTimeout(()=>{if(!X.on())return;api.tune(api.SOM.evo);emote(X.my,"star",5);diary(`achou uma peça rara: ${f.n}`);if(X.menu||X.scene)return toast(`Peça rara: ${f.n}! Nº ${num} de ${de}`,7000);open("Achou uma peça rara!",[f.n,de===1?"É a única que existe no mundo!":`Nº ${num} de ${de}`,"O seu nome fica nela para sempre."],[["Uau!",shut]],quadro("raro",i))},900)},
