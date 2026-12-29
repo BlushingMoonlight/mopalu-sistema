@@ -240,7 +240,11 @@ const casos = {
     for (const w of [360, 412]) for (const l of ['pt', 'en', 'es', 'fr', 'de', 'it', 'nl', 'pl']) { await j.pg.setViewportSize({width: w, height: w === 360 ? 740 : 870}); await j.pg.evaluate(l => MopaluLang.set(l), l);
       for (const [n, f] of [['menu', ({P}) => P.mainMenu()], ['hoje', ({P}) => P.ECO.hoje()], ['ajuda', ({P}) => P.ECO.contrata(() => {})], ['ficha', ({P}) => P.PAINEL.ficha()]]) { await j.jogo(({T}) => { T.shut(); T.scene = null; }); await j.jogo(f); await j.pg.waitForTimeout(120); if (['pt', 'de', 'pl'].includes(l)) await j.foto(`dono-${n}-${l}-${w}`); }
       assert.match(await j.pg.evaluate(() => MopaluTr('Você tem ∞ moedas.')), l === 'pt' ? /tem ∞/ : /^(?!Você).*∞/); }
-    await j.pg.evaluate(() => MopaluLang.set('pt')); await j.jogo(({D, T}) => { T.shut(); D.PZ.REDE.leave(); D.clearQ(); D.openIcon(1); D.ui.i = 4; }); await j.pg.waitForTimeout(150); await j.foto('dono-visor'); return j;
+    await j.pg.evaluate(() => MopaluLang.set('pt')); await j.jogo(({D, T}) => { T.shut(); D.PZ.REDE.leave(); D.clearQ(); D.openIcon(1); D.ui.i = 4; }); await j.pg.waitForTimeout(150); await j.foto('dono-visor');
+    // A obra de graça, doada depois de perder a marca, não vira moeda; a que foi paga, como no jogo salvo de antes, volta.
+    assert.deepEqual(await j.jogo(({P, S, T}) => { const z = S.pz, doa = o => { P.CASA.meus(); z.obra = o; S.pts = 0; P.REDE._.R.doou(1); T.shut(); return S.pts; }; z.obra = null; z.obras = {}; P.NOV.obras(); T.menu.opts.find(o => o[0] === 'Sala de banho')[1](); T.menu.opts.find(o => o[0] === 'Começar a obra')[1](); const o = z.obra; P.REDE._.R.predio({a: 28, d: [], c: 0, ab: 1, eu: 0}); z.lar = {t: 'casa'}; const a = doa(o); z.lar = {t: 'casa'}; return [o.g, a, doa({k: 'spa', d: 1})]; }), [1, 0, 20000]);
+    // A forma secreta que vem de dois idosos também nasce com o desenho do sexo dela.
+    assert.deepEqual(await j.jogo(({D, P, T}) => ['F', 'M'].map(g => { const S = D.S; S.P = D.born('x', {name: 'X', g}); S.st = 'on'; T.scene = null; P.vida('newgen'); for (let i = 0; i < 5 && !T.scene?.nasce; i++) T.tick(.05); const r = T.scene?.nasce; T.scene = null; return r; })), ['bbF', 'bbM']); return j;
   },
   async 'obra de um dia para o outro, coleção da estação, salas da chave e cuidador'({abre}) {
     const j = await abreCidade(abre);

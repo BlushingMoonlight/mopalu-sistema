@@ -39,6 +39,16 @@ Para o dono, uma vez só:
 2. Espere o aplicativo final, feito com o endereço (veja [`aplicativo.md`](aplicativo.md)). Nele, com o mesmo nome de jogador da variável `DONO`, entre
    no online (Menu › Online) **antes de passar o endereço a alguém**: a cobertura fica com a primeira conta que entra com o nome. Aparece "A cobertura é sua!", os atalhos de dono abrem, as moedas viram ∞ e o bichinho fica com o nome da `DONO_BICHO`, qualquer que fosse o dele. Guarde o código em Minha conta: com ele, outro aparelho entra na mesma conta, com tudo de dono.
 
+### Quem entra primeiro com o nome da `DONO` vira o dono
+
+E o dono tem a cobertura e moeda sem fim. Por isso, uma destas duas ordens:
+
+1. **O dono entra antes de todos.** O Deploy já vai com `DONO` e `DONO_BICHO`, e o endereço só é passado a alguém depois de aparecer "A cobertura é sua!".
+2. **O nome é reservado antes.** O primeiro Deploy vai com a `DONO` vazia. O dono entra no online com o nome de jogador dele, que fica reservado para a conta. Só então o orquestrador
+   preenche `DONO` e `DONO_BICHO`, faz outro Deploy, e o dono entra de novo. Quem tentar o nome no meio não entra. Serve quando o endereço já é conhecido.
+
+Na dúvida se alguém passou na frente, a consulta está em [`cuidar-da-cidade.md`](cuidar-da-cidade.md#a-conta-do-dono).
+
 ## A cópia diária do banco
 
 O próprio servidor do jogo faz uma cópia por dia, na primeira hora do dia (horário de Brasília), e guarda as dos últimos 9 dias no volume `mopalu-copias`,
