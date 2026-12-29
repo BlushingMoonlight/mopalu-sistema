@@ -11,8 +11,8 @@ const ate = async (j, f, a, ms = 12000) => { const fim = Date.now() + ms; for (;
 // Escolhe no menu aberto, como o jogador: pelo nome da opção.
 const toca = async (j, nome) => { await ate(j, `n=>__mopalu.PZ.T.menu?.opts.some(o=>o[0]===n)`, nome); await j.jogo(({T, P}, n) => { T.menu.cur = T.menu.opts.findIndex(o => o[0] === n); P.key('A'); }, nome); };
 const id = j => j.pg.evaluate(() => __mopalu.PZ.REDE._.conta.id);
-async function novo(nome, sexo, dono = 'J' + nome) {
-  const j = await abrir(nav, s.url); await j.cidade();
+async function novo(nome, sexo, dono = 'J' + nome, url = s.url) {
+  const j = await abrir(nav, url); await j.cidade();
   await j.jogo(({S}, [n, g, d]) => { S.P.name = n; S.owner = d; S.P.g = g; S.P.m = 2000; S.P.f = 's1'; S.P.sleep = false; }, [nome, sexo, dono]);
   await j.jogo(({P}) => P.mainMenu()); await ate(j, '()=>__mopalu.PZ.REDE.ha'); await toca(j, 'Online'); await toca(j, 'Entrar no online'); await toca(j, 'Continuar'); await toca(j, '18 anos ou mais'); await ate(j, '()=>__mopalu.PZ.REDE.on()'); await j.jogo(({T}) => T.shut()); return j;
 }
@@ -121,6 +121,28 @@ await caso('o código traz o bichinho para outro aparelho, e apagar apaga', asyn
   const c = await abrir(nav, s.url); await c.cidade(); await c.jogo(({P}) => P.mainMenu()); await ate(c, '()=>__mopalu.PZ.REDE.ha'); await toca(c, 'Online'); await toca(c, 'Já tenho um código'); await c.pg.fill('#ty', cod.toLowerCase()); await c.foto('online-digitar'); await c.pg.press('#ty', 'Enter'); await ate(c, '()=>__mopalu.PZ.T.menu?.title==="Conta recuperada!"'); await toca(c, 'Ficar com o daqui'); await toca(c, 'Não'); await toca(c, 'Decidir depois'); await c.pg.waitForTimeout(2500); assert.match((await banco.q('SELECT jogo FROM conta WHERE id = $1', [ida]))[0].jogo, /"name":"ANA"/, 'decidir depois não apaga o guardado'); await c.jogo(({P}) => P.REDE.menu()); await toca(c, 'Minha conta'); await toca(c, 'Já tenho um código'); await c.pg.fill('#ty', cod); await c.pg.press('#ty', 'Enter'); await toca(c, 'Trazer o guardado');
   await ate(c, '()=>__mopalu.S.P.name==="ANA"&&__mopalu.ui.mode==="main"'); await ate(A, '()=>!__mopalu.PZ.REDE.on()'); await c.pg.click('#out'); await ate(c, '()=>__mopalu.PZ.REDE.on()'); await ate(c, '()=>__mopalu.PZ.REDE._.amigos[0]?.ok');
   await c.jogo(({P, T}) => { T.shut(); P.REDE.menu(); }); await toca(c, 'Minha conta'); await toca(c, 'Apagar minha conta'); await toca(c, 'Apagar'); await ate(c, '()=>!__mopalu.PZ.REDE._.conta'); assert.equal((await banco.q('SELECT 1 FROM conta WHERE id = $1', [ida])).length, 0); assert.equal(await c.jogo(({S}) => S.P.name), 'ANA', 'o bichinho fica'); assert.deepEqual(c.erros, []); await c.fechar();
+});
+await caso('um aplicativo só: as coisas de dono vêm da conta, em qualquer aparelho, e saem com ela', async () => {
+  let s2 = await ligar({DATABASE_URL: banco.url, DONO: 'PATRAO'}); const porta = new URL(s2.url).port, troca = async DONO => { await s2.parar(); s2 = await ligar({DATABASE_URL: banco.url, DONO, PORT: porta}); };
+  // O que ele vê: a marca, a casa dele, a cobertura na lista e as salas da chave.
+  const ve = j => j.jogo(({P, T, S}) => { T.shut(); T.scene = null; P.NOV.lista(); const r = [P.REDE.dono, !!S.pz.lar?.cob]; T.menu.opts[0][1](); r.push(T.menu.opts.some(o => o[0] === 'A cobertura duplex')); P.NOV.salas(() => {}); T.menu.opts[0][1](); r.push(!T.menu || T.menu.opts.length > 1 || !!T.scene); T.shut(); T.scene = null; return r; });
+  const SIM = [true, true, true, true], NAO = [false, false, false, false], muda = async j => { await ate(j, '()=>__mopalu.PZ.T.menu?.title==="A cobertura é sua!"', null, 30000); await toca(j, 'Mudar para lá'); await j.jogo(({T}) => { T.shut(); T.scene = null; }); };
+  try {
+    const x = await novo('MEL', 'F', 'PATRAO', s2.url); await ate(x, '()=>__mopalu.PZ.REDE.dono&&__mopalu.S.pz.cobV===1'); await x.jogo(({P}) => P.LAR.oferta()); await muda(x); assert.deepEqual(await ve(x), SIM, 'a conta do dono');
+    // Quem não é o dono não vê nada, nem se escrever a marca no próprio aparelho.
+    const y = await novo('ZECA', 'M', 'ZECAO', s2.url); assert.deepEqual(await ve(y), NAO, 'conta comum'); await y.jogo(({P}) => P.REDE.leave()); await y.pg.evaluate(() => { const c = JSON.parse(localStorage.getItem('mopalu-conta')); localStorage.setItem('mopalu-conta', JSON.stringify({...c, dono: 1})); }); await y.pg.reload(); await y.pg.waitForFunction(() => window.__mopalu); await y.pg.click('#out'); await ate(y, '()=>__mopalu.PZ.REDE.on()&&!__mopalu.PZ.REDE.dono'); assert.deepEqual(await ve(y), NAO, 'o servidor desmente');
+    // Sem conexão vale a última resposta; "Sair do online" não é sair da conta.
+    await x.jogo(({P}) => P.REDE.menu()); await toca(x, 'Minha conta'); await toca(x, 'Ver o código'); await ate(x, '()=>__mopalu.PZ.T.menu?.cod'); const cod = await x.jogo(({T}) => T.menu.cod); await x.pg.waitForTimeout(400);
+    await x.jogo(({P, T, S}) => { P.REDE.leave(); S.pz.net = 0; T.tick(.05); }); assert.deepEqual(await ve(x), SIM, 'sem conexão'); await x.jogo(({P, S}) => { S.pz.net = 1; P.REDE.enter(); }); await ate(x, '()=>__mopalu.PZ.REDE.on()');
+    // Outro aparelho, com o código: as coisas de dono vão com a conta, e o de antes fica sem.
+    const z = await abrir(nav, s2.url); await z.cidade(); assert.deepEqual(await ve(z), NAO, 'aparelho novo, sem a conta'); await z.jogo(({P}) => P.mainMenu()); await ate(z, '()=>__mopalu.PZ.REDE.ha'); await toca(z, 'Online'); await toca(z, 'Já tenho um código'); await z.pg.fill('#ty', cod); await z.pg.press('#ty', 'Enter'); await toca(z, 'Trazer o guardado'); await ate(z, '()=>__mopalu.S.P.name==="MEL"&&__mopalu.ui.mode==="main"'); await z.pg.click('#out'); await ate(z, '()=>__mopalu.PZ.REDE.on()&&__mopalu.PZ.REDE.dono');
+    assert.deepEqual(await ve(z), SIM, 'o segundo aparelho'); await ate(x, '()=>!__mopalu.PZ.REDE.dono&&!__mopalu.S.pz.lar.cob'); assert.deepEqual(await ve(x), NAO, 'o aparelho de antes');
+    // Trocar a DONO tira tudo; voltar atrás oferece de novo.
+    await troca('OUTRA'); await ate(z, '()=>__mopalu.PZ.REDE.on()&&!__mopalu.PZ.REDE.dono', null, 40000); assert.deepEqual(await ve(z), NAO, 'outra DONO'); await troca('PATRAO'); await muda(z); assert.deepEqual(await ve(z), SIM, 'a DONO de volta');
+    // Apagar a conta tira.
+    await z.jogo(({P}) => P.REDE.menu()); await toca(z, 'Minha conta'); await toca(z, 'Apagar minha conta'); await toca(z, 'Apagar'); await ate(z, '()=>!__mopalu.PZ.REDE._.conta&&!__mopalu.S.pz.lar.cob'); assert.deepEqual(await ve(z), NAO, 'sem a conta');
+    for (const j of [x, y, z]) await j.fechar();
+  } finally { await s2.parar(); }
 });
 await caso('opinião e página de privacidade nos 8 idiomas', async () => {
   await B.jogo(({P, T}) => { T.shut(); P.REDE.opina(); }); await B.pg.fill('#ty', 'Gostei do gato'); await B.pg.press('#ty', 'Enter'); await B.pg.waitForTimeout(400); assert.equal((await banco.q('SELECT texto FROM opiniao'))[0].texto, 'Gostei do gato');

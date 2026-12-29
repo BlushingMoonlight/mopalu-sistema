@@ -110,7 +110,6 @@ class Tela : ComponentActivity() {
         // Numa WebView antiga demais para isto, o jogo abre do mesmo jeito, só sem a cópia e sem os avisos.
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             if (SERVIDOR.isNotEmpty()) WebViewCompat.addDocumentStartJavaScript(w, "window.MOPALU_SERVIDOR=${JSONObject.quote(SERVIDOR)}", setOf(ORIGEM))
-            if (BuildConfig.DONO) WebViewCompat.addDocumentStartJavaScript(w, "window.MOPALU_DONO=true", setOf(ORIGEM))
             copia.ler()?.let { WebViewCompat.addDocumentStartJavaScript(w, Copia.repor(it), setOf(ORIGEM)) }
         }
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {

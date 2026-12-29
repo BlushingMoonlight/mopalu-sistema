@@ -195,14 +195,14 @@ const casos = {
   async 'o dono sem servidor: a cobertura duplex, os atalhos, e nada disso para os outros'({abre}) {
     const j = await abre({dono: true}); await j.cidade();
     const r = await j.jogo(({P, T, S}) => {
-      const z = S.pz, f = [], corre = s => { for (let i = 0; i < s * 20; i++) T.tick(.05); }; T.shut(); T.scene = null; z.cobV = 0; corre(2.5); const o = T.menu?.title; T.menu.opts[0][1](); T.menu.opts[0][1]();
+      const z = S.pz, f = [], corre = s => { for (let i = 0; i < s * 20; i++) T.tick(.05); }; T.shut(); T.scene = null; P.LAR.oferta(); const o = T.menu?.title; T.menu.opts[0][1](); T.menu.opts[0][1]();
       const r = {o, cob: z.lar.cob, baixo: T.scene.KS.join(), piano: z.cs.sala.rm.some(m => m.i === 'cauda1')}; T.scene.troca(); r.cima = T.scene.KS.join(); T.scene = null;
       // Todo atalho leva a algum lugar, sem erro e sem prender.
       P.NOV.lista(); const g = T.menu.opts.length - 1; for (let i = 0; i < g; i++) { P.NOV.lista(); T.menu.opts[i][1](); const n = T.menu.opts.length - 1; for (let k = 0; k < n; k++) { T.shut(); T.scene = null; P.NOV.lista(); T.menu.opts[i][1](); const nome = T.menu.opts[k][0]; T.menu.opts[k][1](); corre(.2); if (!T.menu && !T.scene && !P.MUNDO.fora() && i > 2) f.push(nome); } }
-      // Entrou no online antes de o servidor saber quem é o dono: vai para um apartamento, e a cobertura volta a ser oferecida depois.
-      T.shut(); T.scene = null; r.f = f; z.cobV = 1; P.REDE._.R.predio({a: 28, d: [], c: 0, ab: 1, eu: 0}); r.sem = [z.lar.cob, z.cobV]; return r;
+      // O servidor diz que não é o dono: vai para um apartamento, perde os atalhos, e a cobertura volta a ser oferecida se um dia for.
+      T.shut(); T.scene = null; r.f = f; z.cobV = 1; P.REDE._.R.predio({a: 28, d: [], c: 0, ab: 1, eu: 0}); r.sem = [z.lar.cob, z.cobV, P.REDE.dono]; return r;
     });
-    assert.deepEqual(r, {o: 'A cobertura é sua!', cob: 1, baixo: 'banho,estudio,escada,sala,fora', piano: true, cima: 'quarto2,banho2,escada2,quarto,fora2', f: [], sem: [undefined, 0]}); await j.fechar();
+    assert.deepEqual(r, {o: 'A cobertura é sua!', cob: 1, baixo: 'banho,estudio,escada,sala,fora', piano: true, cima: 'quarto2,banho2,escada2,quarto,fora2', f: [], sem: [undefined, 0, false]}); await j.fechar();
     const k = await abreCidade(abre); assert.deepEqual(await k.jogo(({P, T}) => { T.shut(); P.NOV.lista(); T.menu.opts[0][1](); return [P.REDE.dono, T.menu.opts.some(o => o[0] === 'A cobertura duplex')]; }), [false, false]); return k;
   },
   async 'obra de um dia para o outro, coleção da estação, salas da chave e cuidador'({abre}) {
@@ -227,7 +227,7 @@ const casos = {
     await j.pg.evaluate(() => MopaluLang.set('pt')); return j;
   },
   async 'o prédio sem internet, a cobertura e nenhum móvel perdido'({abre}) {
-    const j = await abreCidade(abre);
+    const j = await abre({dono: true}); await j.cidade();
     const r = await j.jogo(({P, S, T}) => {
       const z = S.pz, soma = () => Object.values(z.fur).reduce((a, b) => a + b, 0), postos = () => Object.values(z.cs).reduce((n, c) => n + c.rm.length, 0), v = {};
       z.lar = {t: 'ap', n: 3, i: 2}; P.CASA.meus(); const antes = soma(); v.vagas = P.PREDIO.vagas().length; v.andares = P.PREDIO.andares();

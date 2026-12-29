@@ -3,8 +3,8 @@
 window.NovidadesMod=function(X,C){
 "use strict";
 const{api,S,Z,R,g,h,D,Q,VW,VH,open,shut,toast,hash,icon,diary,emote}=X,tr=s=>X.tr(s),V=()=>X.menuOff();
-/* no aplicativo do dono do jogo (android/assinatura.properties, dono=1), tudo abre direto, para ele conferir */
-const DONO=!!window.MOPALU_DONO;
+/* com a conta do dono do jogo (rede.js), tudo abre direto, para ele conferir */
+const dono=()=>X.REDE.dono;
 /* ---------- obras ---------- */
 const OB=[["jogos","Sala de jogos",5000,"Fliperama, dardos e mesa de xadrez."],["estufa","Jardim de inverno",10000,"Plantas, fonte e rede, com teto de vidro."],["spa","Sala de banho",20000,"Piscina, espreguiçadeira e luz baixa."]],OI=Object.fromEntries(OB.map(o=>[o[0],o]));
 function obras(volta=shut){const z=Z(),b=()=>obras(volta);if(!z.lar)return open("Obras",["Primeiro arranje uma casa."],[["Voltar",volta]]);
@@ -24,7 +24,7 @@ function estacao(volta=shut){const e=est(),[n,its,mv]=CE[e.s],l=tres(),falta=l.f
 const SF={bar:["Camarote do bar","soda",4,3,["dj0","globo0","estante","arsofa1","arpufe5","caixa1","microfone0","faixa2"],["varal1","banqueta2","banqueta3"]],peixe:["Convés da peixaria","fish",1,1,["aquagig0","prmesa7","prpoltrona7","naviom0","redei","prestante0"],["sombra1","piscina0"]],flor:["Estufa secreta","flower",16,13,["flsofa2","fonte0","bonsai0","samambaia0","roseira1","girassol0","flpe2"],["rede2","flamingo0"]],carta:["Sótão do correio","ticket",7,1,["repoltrona1","rejantar0","reestante0","globom0","pendulo0","persa1","repe3"],["vasos"]],porta:["Salão dos moradores","key",6,0,["clsofa1","xadrez0","piano0","clcentro1","clpe3","persa0","cuco0"],["mesinha","espregui"]],museu:["Reserva do museu","chest",20,6,["telesc0","pedral0","estestante0","globom0","espoltrona5","bola0","quadro"],["cacto0"]]};
 function sala(id){const f=SF[id],z=Z(),d=X.dia1();if(!f)return;V();if(z.sal[id]!==d){z.sal[id]=d;const it=C.presentes[Math.floor(hash(d,id.length,id.charCodeAt(0))*C.presentes.length)];C.add(it);X.glad(0);setTimeout(()=>{if(X.on())toast(`Alguém deixou para ele: ${tr(it)}!`,5000)},900);api.save()}
  X.CASA.room({id:"@alu",n:tr(f[0]),f:X.my.f,j:1,vazio:1,casa:X.ILHAS.monta("s_"+id,{sala:f[4],fora:f[5]},f[2],f[3])},null)}
-const salas=volta=>open("Salas dos funcionários",["A chave vem no nível 3 de cada emprego."],[...Object.keys(SF).map(id=>{const n=X.EMP.nv(Z().car[id]);return[SF[id][0],()=>n>=3||DONO?sala(id):open(SF[id][0],[`Emprego: ${X.EMP.nome(id)}`,`Agora ele está no nível ${n}.`],[["Voltar",()=>salas(volta)]]),0,n>=3?"aberta":`nível ${n}`]}),["Voltar",volta]]);
+const salas=volta=>open("Salas dos funcionários",["A chave vem no nível 3 de cada emprego."],[...Object.keys(SF).map(id=>{const n=X.EMP.nv(Z().car[id]);return[SF[id][0],()=>n>=3||dono()?sala(id):open(SF[id][0],[`Emprego: ${X.EMP.nome(id)}`,`Agora ele está no nível ${n}.`],[["Voltar",()=>salas(volta)]]),0,n>=3?"aberta":`nível ${n}`]}),["Voltar",volta]]);
 /* ---------- o mistério do mês ---------- */
 let esp=0;const falta=()=>{if(X.REDE.on())return false;open("O mistério do mês",["Só com o online ligado e a conexão boa."],[["Voltar",shut]]);return true};
 function misterio(){if(falta())return;esp=1;open("O mistério do mês",["Só um instante…"],[["Voltar",shut]],{mis:1});X.REDE.manda("misterio")}
@@ -34,15 +34,15 @@ const RM={misterio(j,item,meu,resta){if(!esp||!X.menu?.mis)return;esp=0;open("O 
  cavou(p,l,resta){toast(`${PERTO[p]||""} ${tr("Procure mais")} ${tr(LADO[l]||"")}. ${tr(resta?`Cavadas de hoje: ${resta}`:"Amanhã tem mais.")}`,7000)},
  desvendou(pri,item){X.ECO.da("misterio");api.tune(api.SOM.evo);emote(X.my,"star",6);diary("resolveu o mistério do mês");open("Achou!",[pri?"Foi o primeiro do mundo este mês!":"O mistério do mês está resolvido.","+200 moedas",...(item&&C.FUI[item]?[`Ganhou: ${C.FUI[item].n}`]:[])],[["Oba!",shut]],item&&C.FUI[item]?{art:y=>X.LOJA.peca(item,320,y+130,3.2),ah:150}:undefined);X.ECO.ganha(200)}};
 /* ---------- a lista ---------- */
-const vai=(p,s)=>()=>{V();X.scene=null;if(DONO&&!X.my.boat)X.MUNDO.leva(p[0],p[1],s);else X.LAR.guia(p)};
+const vai=(p,s)=>()=>{V();X.scene=null;if(dono()&&!X.my.boat)X.MUNDO.leva(p[0],p[1],s);else X.LAR.guia(p)};
 const aluga=id=>{const o=X.MUNDO.T.porId["alu_"+id];return[X.ILHAS.AL[id][0],vai([o.x+1,o.y+(o.h||3)]),0,X.ILHAS.AL[id][1]+" ●"]};
 function lista(){const r=()=>lista(),G=[["Casa e prédio",()=>[...(X.REDE.dono?[["A cobertura duplex",()=>Z().lar?.cob?(V(),X.PREDIO.ride(0,98)):X.LAR.oferta(),0,"sua"]]:[]),["O terraço do prédio",()=>X.PREDIO.paraTerraco(0)],["Obras na casa",()=>obras(r)],["Catálogo de móveis",()=>X.LOJA.catalogo(r)],["Horta na parede",()=>Z().lar?X.LAR.visit():X.LAR.guia([32,20]),0,"na sacada"],["Enfeitar a porta",()=>X.DAT.enfeita(r)]]],
  ["Bichos e coleções",()=>[["Casa dos bichos",()=>X.BIC.loja()],["Coleção da estação",()=>estacao(r),0,`${est().a.length} de 6`],["Passaporte",()=>X.DAT.passaporte(r)],["Festas do mundo",()=>X.DAT.calendario(r)],["Insígnias",()=>X.ECO.insignias()]]],
  ["Trabalho e moedas",()=>[["Tarefas de hoje",()=>X.ECO.hoje()],["Empregos",()=>X.EMP.menu(r)],["Salas dos funcionários",()=>salas(r)],["Contratar ajuda",()=>X.ECO.contrata(r)],["Feira dos jogadores",()=>X.FEI.menu()],["O mistério do mês",misterio]]],
- ["Terras do leste",()=>[...X.MUNDO.T.MARCOS.filter(m=>DONO||(Z().mu?.ma||[]).includes(m[0])).map(([,n,x,y])=>[n,vai([x,y+1])]),["Entrada das terras do leste",vai([44,36])]]],
- ["Mar do sul",()=>[["A barca, no Porto quebrado",vai(X.ILHAS.PORTO)],...window.Historias.ILHAS.filter(i=>DONO||X.ILHAS.esteve(i.id)).map(i=>[i.n,()=>{V();X.scene=null;DONO?X.MUNDO.leva(i.p[0],i.p[1],i.n):X.ILHAS.longe(i.p)}])]],
+ ["Terras do leste",()=>[...X.MUNDO.T.MARCOS.filter(m=>dono()||(Z().mu?.ma||[]).includes(m[0])).map(([,n,x,y])=>[n,vai([x,y+1])]),["Entrada das terras do leste",vai([44,36])]]],
+ ["Mar do sul",()=>[["A barca, no Porto quebrado",vai(X.ILHAS.PORTO)],...window.Historias.ILHAS.filter(i=>dono()||X.ILHAS.esteve(i.id)).map(i=>[i.n,()=>{V();X.scene=null;dono()?X.MUNDO.leva(i.p[0],i.p[1],i.n):X.ILHAS.longe(i.p)}])]],
  ["Casas de aluguel",()=>X.ILHAS.ALK.map(aluga)]];
- open("O que fazer",DONO?["Toque para ir direto. Só o dono vai de um salto."]:["Toque para ver ou para ele ir andando."],[...G.map(([n,f])=>[n,()=>open(n,[],[...f(),["Voltar",r]])]),["Voltar",()=>X.principal()]])}
+ open("O que fazer",dono()?["Toque para ir direto. Só o dono vai de um salto."]:["Toque para ver ou para ele ir andando."],[...G.map(([n,f])=>[n,()=>open(n,[],[...f(),["Voltar",r]])]),["Voltar",()=>X.principal()]])}
 /* ---------- o laço ---------- */
-let tk=0;function tick(d){colhe();if((tk-=d)>0)return;tk=1;const z=Z();if(X.menu||X.scene)return;if(obraPronta())return;if(DONO&&!X.REDE.on()&&z.wel&&!z.lar?.cob&&!z.cobV){z.cobV=1;api.save();X.LAR.oferta()}}
-return{R:RM,DONO,lista,obras,OB,estacao,est,tres,CE,coisas,salas,sala,SF,misterio,tick,negou(){if(esp&&X.menu?.mis)V();esp=0}}};
+let tk=0;function tick(d){colhe();if((tk-=d)>0)return;tk=1;const z=Z();if(X.menu||X.scene)return;obraPronta()}
+return{R:RM,lista,obras,OB,estacao,est,tres,CE,coisas,salas,sala,SF,misterio,tick,negou(){if(esp&&X.menu?.mis)V();esp=0}}};

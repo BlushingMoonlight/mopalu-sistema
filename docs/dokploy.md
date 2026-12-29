@@ -36,7 +36,7 @@ Para o Jean, uma vez só:
 1. No GitHub, em **Settings › Secrets and variables › Actions**, toque em **New repository secret**: nome `ENDERECO` e, no valor, o endereço do jogo.
    É o que faz chegar um e-mail se a cópia do banco falhar.
 2. Espere o aplicativo final, feito com o endereço (veja [`aplicativo.md`](aplicativo.md)). Nele, com o mesmo nome de jogador da variável `DONO`, entre
-   no online (Menu › Online) **antes de passar o endereço a alguém**: a cobertura fica com a primeira conta que entra com o nome. Aparece "A cobertura é sua!". Guarde o código em Minha conta.
+   no online (Menu › Online) **antes de passar o endereço a alguém**: a cobertura fica com a primeira conta que entra com o nome. Aparece "A cobertura é sua!", e os atalhos de dono abrem. Guarde o código em Minha conta: com ele, outro aparelho entra na mesma conta, com tudo de dono.
 
 ## A cópia diária do banco
 
