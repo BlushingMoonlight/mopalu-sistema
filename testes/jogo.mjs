@@ -260,8 +260,19 @@ const casos = {
     assert.equal(await j.pg.textContent('#nmt'), 'Seu nome de jogador'); await j.pg.fill('#nmi', 'Jô 27'); await j.pg.click('#nmo'); await j.pg.waitForFunction(() => __mopalu.S.st === 'egg'); assert.equal(await j.jogo(({S}) => S.owner), 'JO27');
     await j.jogo(({D}) => { for (let i = 0; i < 3; i++) D.minute(); }); await j.pg.waitForFunction(() => document.querySelector('#nome').open, null, {timeout: 20000}); assert.equal(await j.pg.textContent('#nmt'), 'Nome do bichinho');
     await j.pg.fill('#nmi', 'CAPITAO77'); await j.pg.click('#nmo'); await j.pg.waitForFunction(() => __mopalu.S.st === 'on'); assert.equal(await j.jogo(({S}) => S.P.name), 'CAPITAO77');
+    // Quem acabou de nascer está com fome, e a dica diz isso, com ou sem o chamado; de barriga cheia, diz que está triste; depois, tudo bem.
+    for (const [hu, ha, diz] of [[0, 0, 'Está com fome.'], [4, 0, 'Está triste. Dê um lanche ou jogue.'], [4, 4, 'Tudo bem com ele. A escolhe um ícone.']]) { await j.jogo(({S}, [a, b]) => { S.P.hu = a; S.P.ha = b; S.P.call = {}; }, [hu, ha]); await j.pg.waitForFunction(q => document.querySelector('#hint').textContent === q, diz); }
     await j.pg.click('#mn'); await j.pg.click('#nomes'); await j.foto('nomes'); await j.pg.click('#njb'); await j.pg.fill('#nmi', 'jean'); await j.pg.click('#nmo'); assert.equal(await j.pg.textContent('#njv'), 'JEAN');
     return j;
+  },
+  async 'a dica do relógio e o campo de opinião cabem numa linha nos 8 idiomas'({abre}) {
+    const j = await abre(), ruins = [], linhas = () => j.pg.evaluate(() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('#hint')); return new Set([...r.getClientRects()].map(q => Math.round(q.top))).size; });
+    const L = ['pt', 'en', 'es', 'fr', 'de', 'it', 'nl', 'pl'];
+    for (const tela of ['antes', 'relogio']) { if (tela === 'relogio') await j.pg.keyboard.press('b'); for (const w of [360, 412]) { await j.pg.setViewportSize({width: w, height: 760}); for (const l of L) { await j.pg.evaluate(q => MopaluLang.set(q), l); await j.pg.waitForTimeout(80); await j.foto(`dica-${tela}-${w}-${l}`); if (await linhas() !== 1) ruins.push(`${tela} ${w} ${l}`); } } }
+    await j.pg.evaluate(() => MopaluLang.set('pt')); await j.pg.keyboard.press('c'); await j.pg.waitForTimeout(120); await j.pg.keyboard.press('c'); await j.pg.waitForSelector('#nome[open]'); await j.pg.fill('#nmi', 'LOBO'); await j.pg.click('#nmo'); await j.cidade();
+    for (const w of [360, 412]) { await j.pg.setViewportSize({width: w, height: 760}); for (const l of L) { await j.pg.evaluate(q => { MopaluLang.set(q); __mopalu.PZ.REDE.opina(); }, l); await j.pg.waitForTimeout(80); await j.foto(`opiniao-${w}-${l}`);
+      if (await j.pg.evaluate(() => { const e = document.querySelector('#ty'), c = getComputedStyle(e), h = document.createElement('canvas').getContext('2d'); h.font = c.font; return h.measureText(e.placeholder).width > e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight); })) ruins.push(`opinião ${w} ${l}`); await j.pg.click('#tyx'); } }
+    assert.deepEqual(ruins, []); return j;
   },
   async 'o tempo bravo: aviso, abrigo, corações e o desmaio'({abre}) {
     const j = await abre(); await j.cidade();
