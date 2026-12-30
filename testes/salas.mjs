@@ -1,7 +1,8 @@
 // As salas (docs/fluxo/salas.md) no jogo de verdade: toda porta abre uma sala, tudo nela fica ao alcance de quem anda, sair volta à frente do
 // lugar, e a compra de um bicho e de um móvel vale depois de salvar e recarregar. Uso: node testes/salas.mjs   (SO, NAVEGADOR e CAPTURAS: testes/apoio.mjs)
 import assert from 'node:assert/strict';
-import {abrir, ligar, navegador} from './apoio.mjs';
+import {abrir, navegador} from './apoio.mjs';
+import {servirJogo} from './arquivos.mjs';
 
 // Dentro da página: as portas, e a caminhada por dentro (a mesma colisão do jogo) até a coisa de nome `v`; devolve o que ele não alcança.
 const POR = `window.__portas = P => [...PracaMapa.O, ...P.MUNDO.T.O].filter(o => o.door && P.SALAS.chave(o));
@@ -12,7 +13,7 @@ const casos = {
     const r = await j.jogo(({P, T, S}) => {
       const ruins = [], nomes = [], corre = s => { for (let i = 0; i < s * 20; i++) T.tick(.05); };
       for (const o of window.__portas(P)) {
-        P.lab.h = o.id === 'caverna' ? 20 : 14; S.pz.dig.l = []; T.scene = null; T.shut(); T.place(T.my, ...o.door); T.my.dir = [0, -1]; P.key('A'); const s = T.scene; nomes.push(o.id);
+        P.lab.h = o.id === 'caverna' ? 20 : 14; T.scene = null; T.shut(); T.place(T.my, ...o.door); T.my.dir = [0, -1]; P.key('A'); const s = T.scene; nomes.push(o.id);
         if (!s?.sala || T.menu || s.lug) { ruins.push([o.id, 'não entrou', T.menu?.title]); continue; }
         corre(.2); P.frame?.(.05); const falta = window.__anda(T); if (falta.length) ruins.push([o.id, falta]);
         if (s.mapa.hit(s.mapa.px, 142)) ruins.push([o.id, 'porta tapada']);
@@ -61,13 +62,33 @@ const casos = {
     }), {fechada: [null, 'Fechada. Abre das 8 às 21 h.'], pedras: [null, 'Caverna'], jogo: 'sprint', depois: ['jogos', true], corrida: [null, 'function'], corrida2: 'jogos', volta: [null, true, 22], luneta: null, farol: 'farol', turno: 'carta', correio: 'correio', casa: true, naoVolta: null, filme: [true, true], levantou: false, rua: null, guia: null});
     return j;
   },
+  async 'nada nasce na soleira, e a porta vem antes do que está no chão'({abre}) {
+    const j = await abre(); await j.cidade();
+    assert.deepEqual(await j.jogo(({P, T, S}) => {
+      const sol = new Set(PracaMapa.O.filter(o => o.door).map(o => o.door.join())), r = {ruins: 0, n: 0}; for (let i = 0; i < 400; i++) { S.pz.dig.d = 0; P.MAIS.tick(0); r.n += S.pz.dig.l.length > 5; r.ruins += S.pz.dig.l.filter(q => sol.has(q[0] + ',' + q[1])).length; }
+      T.place(T.my, 24, 42); S.pz.dig.l = [[24, 42, 0]]; P.key('A'); r.sala = T.scene?.sala; return r;
+    }), {ruins: 0, n: 400, sala: 'bichos'}); return j;
+  },
+  async 'quem atende fala o idioma de quem joga'({abre}) {
+    const j = await abre(); await j.cidade(); await j.pg.evaluate(POR);
+    const r = await j.jogo(({P, T}) => { const pr = CanvasRenderingContext2D.prototype, ft = pr.fillText, o = window.__portas(P).find(o => o.id === 'cafe'), r = {}; for (const l of ['pt', 'de', 'pl']) { MopaluLang.set(l); T.scene = null; T.shut(); P.SALAS.entra(o); const v = []; pr.fillText = function (s) { v.push(s); }; T.scene.over(); pr.fillText = ft; r[l] = v.join(' ').includes(MopaluTr('Entre, está quentinho!')); r[l + 'f'] = MopaluTr('Entre, está quentinho!'); } MopaluLang.set('pt'); return r; });
+    assert.deepEqual(r, {pt: true, ptf: 'Entre, está quentinho!', de: true, def: 'Komm rein, hier ist es warm!', pl: true, plf: 'Wejdź, tu jest ciepło!'}); return j;
+  },
+  async 'o bebê não entra no parque nem pelo caminho guiado, e às 21 h a loja se despede'({abre}) {
+    const j = await abre(); await j.cidade(); await j.pg.evaluate(POR);
+    assert.deepEqual(await j.jogo(({D, P, T, S}) => {
+      const r = {}, corre = s => { for (let i = 0; i < s * 20; i++) T.tick(.05); }, on = () => T.scene?.sala || null, p = S.P;
+      S.P = D.born('bbM', {name: 'NENE', hu: 4, ha: 4}); T.place(T.my, 36, 27); T.my.dir = [0, -1]; P.key('A'); r.mao = on(); P.LAR.guia([36, 27]); corre(1); r.guia = [on(), T.my.x, T.my.y]; T.place(T.my, 6, 20); P.LAR.guia([6, 20]); corre(1); r.loja = on(); S.P = p;
+      const s = T.scene; window.__anda(T, 'Roupas'); P.key('A'); r.menu = T.menu?.title; P.lab.h = 21.1; corre(.2); r.fechou = [on(), T.menu, T.my.x, T.my.y]; corre(1); r.fica = on(); P.lab.h = 14; return r;
+    }), {mao: null, guia: [null, 36, 27], loja: 'loja', menu: 'Roupas', fechou: [null, null, 6, 20], fica: null}); return j;
+  },
   async 'o nome de cada coisa cabe na tela nos 8 idiomas'({abre}) {
     const j = await abre(); await j.cidade(); await j.pg.evaluate(POR);
     assert.deepEqual(await j.jogo(({P, T}) => { const l = new Set(['Pode olhar à vontade!', 'Chegue perto das coisas e aperte A. A porta fica embaixo.']), c = document.createElement('canvas').getContext('2d'), r = []; for (const o of window.__portas(P)) { P.SALAS.entra(o); l.add(T.scene.nome); for (const p of T.scene.mapa.ac) l.add(p.v); } T.scene = null; P.SALAS.enter(); c.font = '600 32px "Jersey 15"'; for (const k of ['pt', 'en', 'es', 'fr', 'de', 'it', 'nl', 'pl']) { MopaluLang.set(k); for (const s of l) if (!s.includes('.') && c.measureText(MopaluTr(s)).width > 560) r.push([k, s]); } MopaluLang.set('pt'); return r; }), []);
     return j;
   },
 };
-const so = process.env.SO, s = await ligar(), nav = await navegador(); let ruins = 0;
+const so = process.env.SO, s = await servirJogo(), nav = await navegador(); let ruins = 0;
 for (const [nome, caso] of Object.entries(casos)) {
   if (so && !nome.includes(so)) continue;
   const t = Date.now(); let j;
