@@ -10,6 +10,8 @@ Próximo número livre: **DEC-044**. A DEC-042 é das salas dentro das lojas, qu
 30/12/2026. Pedido do dono: ninguém joga sem baixar. O servidor deixa de entregar o jogo: ficam o online, a `/saude`, a `/copia` e a `/privacidade.html` com o que ela carrega, porque a loja pede a página e quem
 apagou o aplicativo precisa dela para apagar a conta. A raiz e todo o resto respondem 404, sem página de aviso. A imagem do servidor leva só esses arquivos. Saem o manifesto, os ícones do navegador
 e o que o jogo fazia para achar o servidor sem o aplicativo.
+Sai também o modo de dois aparelhos com a mesma página aberta, com a cópia fora do aparelho que só ele usava. No aplicativo ele nunca existiu: no ícone das ondas, GAME, PRESENT e VISIT esperavam 45 segundos e sempre
+falhavam. Agora o ícone leva direto à cidade, onde os outros jogadores estão. O jogo salvo não perde nada: os amigos, a poção e o presente embrulhado continuam nele, e o presente se desembrulha no caderno.
 O online só aceita página do endereço de dentro do aplicativo; a de privacidade só pode apagar a conta. Isso fecha a porta do navegador, não a de um programa feito para imitar o aplicativo: contra ele valem as conferências de sempre (`regras.mjs`).
 O aplicativo já leva o jogo inteiro e nunca buscou arquivo dele no servidor: a versão 1.3.3 segue igual, sem instalar de novo. Os testes abrem o jogo por um servidor de arquivos deles, em `testes/`.
 **A consequência:** quem não tem Android não joga. E quem jogava no navegador só leva o bichinho para o aplicativo com o código de recuperação que já tenha guardado. Muda a DEC-001 e a DEC-006 no que dizem de o servidor entregar o jogo.

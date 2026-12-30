@@ -10,7 +10,7 @@ flowchart TD
   salvo -- não --> hora[Acertar data, hora e aniversário] --> jogador[Nome do jogador] --> ovo[Ovo]
   salvo -- sim --> passou[Conta o tempo que passou] --> aparelho
   ovo --> nome[Nasce e ganha nome] --> aparelho[Aparelho]
-  aparelho <-->|botão Cidade e botão Casa| cidade[Cidade]
+  aparelho <-->|botão Cidade, ou o ícone das ondas, e botão Casa| cidade[Cidade]
   aparelho --> cuidar[Comer, banheiro, remédio, luz, disciplina]
   aparelho --> jogos[Seis jogos, loja, senha do dia]
   cidade --> praca[Praça e rua]
@@ -199,9 +199,7 @@ todas as barras vão ao máximo. Segurar o botão conta um toque só, e o volume
 ## O que sai do aparelho
 
 Sozinho: só os números de uso e as falhas, sem dizer de quem (dá para desligar), e a opinião que a pessoa escreve. Online: o que está em
-[`online.md`](online.md). A lista para quem joga é a `/privacidade.html`. O jogo também
-sabe guardar uma cópia e juntar dois aparelhos quando roda dentro do Claude, onde ele é testado; no aplicativo isso não existe, e a
-parte "Conectar dois aparelhos" fica escondida.
+[`online.md`](online.md). A lista para quem joga é a `/privacidade.html`.
 
 A pergunta com o jogo fechado leva só a chave da conta. O aplicativo só fala com o servidor do jogo, e montado sem o endereço dele nada sai. A cópia do jogo salvo entra no backup do
 próprio Android, na conta de quem joga, se a pessoa usa esse backup. Ela vai sem a chave da conta do online e entra na
