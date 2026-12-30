@@ -23,7 +23,7 @@ const eu = (o = {}) => ({n: 'TICO', j: 'JOANA', f: 's1', g: 'M', st: 'adult', w:
 assert.equal(bicho({...eu(), f: '<b>'}), null); assert.equal(bicho({...eu(), n: 'tico'}), null); assert.deepEqual(bicho({...eu(), w: {hat: '<i>', x: 'a'}, z: 1}).w, {});
 assert.deepEqual((({p, dp, bi}) => [p, dp, bi])(bicho(eu({p: 'br', dp: '12345', bi: 'cao3'}))), ['br', '12345', 'cao3']); assert.deepEqual((({p, dp, bi}) => [p, dp, bi])(bicho(eu({p: 'Curitiba', dp: '<b>', bi: 'leao1'}))), ['', '', '']);
 const CASA = {ap: false, n: 0, cs: {quarto: {wall: 1, floor: 0, rm: [{i: 'casal', x: 1, y: 1}]}, sala: {wall: 6, floor: 1, rm: [{i: 'sofa', x: 1, y: 0}]}}, fishN: {'Carpa dourada': 1}, bugN: {}};
-assert.deepEqual(casa(CASA), CASA); assert.equal(casa({cs: {sala: CASA.cs.sala}}), null); assert.equal(casa({cs: {...CASA.cs, sala: {wall: 1, floor: 1, rm: Array(99).fill({i: 'a', x: 0, y: 0})}}}), null);
+assert.deepEqual(casa(CASA), CASA); /* a cortina fechada passa; qualquer outra coisa no campo vira só isso */ assert.deepEqual(casa({...CASA, cs: {...CASA.cs, sala: {...CASA.cs.sala, co: 'x'}}}).cs.sala, {...CASA.cs.sala, co: 1}); assert.equal(casa({cs: {sala: CASA.cs.sala}}), null); assert.equal(casa({cs: {...CASA.cs, sala: {wall: 1, floor: 1, rm: Array(99).fill({i: 'a', x: 0, y: 0})}}}), null);
 
 assert.deepEqual(casa({...CASA, bi: [['gato', 1, 2], ['leao', 1, 1], ['cao', 99, 0], 'x']}).bi, [['gato', 1, 2]]);
 { let n = 0; for (let a = 1; a <= ANDARES; a++) for (let i = 0; i < PORTAS; i++) n += portaBoa(a, i, ANDARES); assert.equal(n, 202); }

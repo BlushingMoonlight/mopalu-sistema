@@ -66,7 +66,7 @@ export function casa(o) {
     const q = o.cs[k];
     if (!q) continue;
     if (!inteiro(q.wall, 0, 60) || !inteiro(q.floor, 0, 60) || !Array.isArray(q.rm) || q.rm.length > 60) return null;
-    cs[k] = {wall: q.wall, floor: q.floor, rm: []};
+    cs[k] = {wall: q.wall, floor: q.floor, ...(q.co ? {co: 1} : {}), rm: []};
     for (const m of q.rm) { if (!curto(m?.i) || !inteiro(m.x, 0, 14) || !inteiro(m.y, -1, 6)) return null; cs[k].rm.push({i: m.i, x: m.x, y: m.y}); }
   }
   if (!cs.sala || !cs.quarto) return null;

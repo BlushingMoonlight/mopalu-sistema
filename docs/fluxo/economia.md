@@ -62,6 +62,36 @@ flowchart LR
 
 A conta nunca acumula: enquanto há uma por pagar, não chega outra. Ninguém perde casa, móvel ou bicho por dívida.
 
+## Os preços, em dias de jogo
+
+O que entra num dia, pelas regras de hoje:
+
+| De onde | Comum: 20 a 30 minutos | Dedicado: 1 hora ou mais |
+| --- | --- | --- |
+| As 3 tarefas do dia | 160 | 160 |
+| Dois turnos de trabalho | 155 (nível 1, 70% de acerto) | 250 (nível 4 ou 5, 90%) |
+| Pedidos dos moradores, 60 a 90 cada | 75 (um) | 300 (os quatro) |
+| Pesca e rede, perto de 12 por captura | 60 (5) | 300 (25) |
+| Praia, horta, árvore, jogos, evento e leste | 80 | 300 |
+| Conta da semana, comida e sementes | menos 30 | menos 60 |
+| **Fica, arredondado** | **500** | **1.250** |
+
+É conta de mesa, com os números do código, e não medida de jogadores de verdade. O teto do servidor (3.000 por dia) fica bem acima.
+
+| Faixa | Preço | Comum | Dedicado | Exemplos |
+| --- | --- | --- | --- | --- |
+| Do dia | até 500 | no mesmo dia | no mesmo dia | Skate na parede 140, Cortina de janela 180, Neon de raio 260 |
+| Peça boa | 500 a 2.500 | 1 a 5 dias | 1 ou 2 dias | Mesa de mármore 900, Toca-discos de luxo 1.650, Sofá modular 2.400 |
+| Peça de luxo | 2.500 a 7.200 | 5 a 15 dias | 2 a 6 dias | Closet iluminado 2.600, Aquário gigante 4.200, Lareira de vidro 7.200 |
+| Conjunto | 2.200 a 10.000, somando | 5 a 20 dias | 2 a 8 dias | Uma linha inteira, com as 17 peças: 2.000 a 3.400. Sofá, mesa, tapete, arco, neon e skates da cobertura: 6.570 |
+| Item de desejo | 15.000 a 30.000 | 1 a 2 meses | 12 a 24 dias | Mini rampa 15.000, Boneco de arte 16.000, Estátua dourada 18.000, Banheira de borda infinita 22.000, Planetário 30.000 |
+
+As obras seguem a mesma régua: 5.000, 10.000 e 20.000. Montar a cobertura inteira, peça por peça, passa de 200.000: é para a vida toda.
+
+Na DEC-041 a conferência achou um buraco só: o catálogo parava em 8.000, então nenhum móvel levava mais de 16 dias. Subiram o Planetário (de 8.000) e a Estátua dourada da Coleção de luxo (de
+6.500), e as peças da cobertura encheram o resto. Os outros preços não mudaram. Quem já tinha as duas continua com elas, sem pagar nem receber. Não abre venda cara: na feira, o preço de um móvel comum tem
+o teto do nível de quem vende (200 mais 200 por nível), que não olha o catálogo.
+
 ## Nível e insígnias
 
 Toda moeda ganha conta para o nível, e nada tira. Cada nível novo dá um prêmio pequeno. As insígnias são de quem conquistou: não se compram, não

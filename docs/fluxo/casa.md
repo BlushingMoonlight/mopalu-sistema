@@ -1,6 +1,6 @@
 # Fluxo: a casa viva
 
-Os bichos, a horta da parede, a porta enfeitada, o país e as festas (DEC-026). Nada aqui tem prazo que castigue.
+Os bichos, a horta da parede, a janela com cortina, a cobertura, a porta enfeitada, o país e as festas (DEC-026 e DEC-041). Nada aqui tem prazo que castigue.
 
 ## Os bichos
 
@@ -22,6 +22,39 @@ Um de cada tipo, com acessório. Nenhum adoece, foge ou morre. Quem visita a cas
 ## A horta da parede
 
 Seis vasos na parede da sacada, com as mesmas sementes e regras da horta da praça. A água da sacada vale para os dois.
+
+## A janela e a cortina
+
+```mermaid
+flowchart LR
+  perto[Chegar perto da janela e apertar A] --> muda{A cortina está aberta?}
+  menu[Menu da casa, Cortinas: o cômodo onde ele está] --> muda
+  muda -- sim --> fecha[Fecha: esconde a vista e o sol] --> guarda[(Fica no cômodo, no jogo salvo)]
+  muda -- não --> abre[Abre: a cidade, com a hora e o tempo de agora] --> guarda
+  guarda --> visita[Quem visita vê como o dono deixou]
+  compra[Cortina de janela, no catálogo: 10 cores] -->|posta na janela| veste[A janela inteira fica nessa cor]
+```
+
+Vale em toda casa. O menu serve para a janela que tem móvel na frente. Sem nada guardado, a cortina está aberta. Quem só visita não mexe nela.
+
+## A cobertura
+
+```mermaid
+flowchart TD
+  muda[O dono se muda para a cobertura] --> nova[Vem mobiliada, uma vez só]
+  antiga[Já morava nela com a decoração antiga] --> mexeu{Mexeu no cômodo?}
+  mexeu -- não --> troca[O cômodo passa para a decoração nova, sozinho]
+  mexeu -- sim --> fica[Fica como ele deixou; as peças novas vão para os guardados]
+  troca --> guarda[As peças antigas ficam guardadas]
+  menu[Menu da casa, Decoração de fábrica] --> volta[Volta a decoração que veio, só com as peças que ainda são dele]
+  catalogo[Catálogo, Estilo cobertura] -->|qualquer jogador| casa[Vai em qualquer casa]
+```
+
+Tudo o que está nela se compra no catálogo. As paredes e os pisos dela também entraram em Parede e piso, de graça como os outros. O que é do prédio não se vende: o
+vidro do teto ao rodapé, o rodapé e o filete de luz, a parede e o piso da cozinha, a escada, o elevador particular, a horta e as divisórias. A sala e a cozinha contam como dois cômodos na hora de
+ver se ele mexeu. No hall da escada cabe móvel só embaixo, longe da escada e do elevador.
+
+Cada peça usa o que os móveis já faziam: sentar, deitar, ligar, regular a luz, tocar, lanchar, trocar de roupa. A novidade é a mini rampa: ele anda de skate sete segundos e desce sozinho.
 
 ## O país, o passaporte e a porta
 
