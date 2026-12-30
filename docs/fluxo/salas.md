@@ -47,7 +47,7 @@ O caminho de cada coisa, contando só os toques no A depois da porta. A caminhad
 | Praia | Farol | A escada até o topo e o quadro da maré |
 | Montanha | Café e observatório | O balcão com os cinco pratos e a lareira; a luneta e o mapa do céu |
 | Leste | Casa das Lembranças | Uma estante para cada coleção, com o que já foi doado; o balcão; a mesa do turno |
-| Leste | Ferraria, celeiro, moinho, cabana e farol velho | O que cada uma guarda, com a frase que era da porta. O moinho gira e dá as moedas do dia |
+| Leste | Ferraria, celeiro, moinho, cabana e farol velho | O que cada uma guarda, com a frase que era da porta. O moinho gira e dá as moedas do dia. Na ferraria, no moinho e no farol velho há mais duas ou três coisas para olhar, só com uma frase |
 | Ilhas | As dez casas do canal | Um morador, a bandeira e os móveis do país |
 | Ilhas | Casa de chá, iglu, cúpula e as três palafitas | O chá, o chocolate quente, a luneta e a casa de pescador |
 
@@ -68,3 +68,6 @@ Os bichos andam, dormem e olham para quem chega perto. A cor escolhida em "Outra
 São as dos interiores de antes: o tempo bravo não o alcança, Start abre o menu do lugar, os cuidados funcionam, o bebê acompanha e dorme no carrinho, e os outros jogadores não o veem. Quem chega
 pelo mapa para em frente à porta; quem vai pelos Primeiros passos, pelo "O que fazer" ou por uma tarefa, na cidade, chega já entrando. Nada novo é salvo. A sala guarda onde ele estava só para a volta de um jogo, da luneta ou do turno; ir para casa,
 seguir para outro lugar ou a soneca do bebê esquecem isso.
+
+A porta tem a vez dela: nenhum achado do dia nasce na soleira, e em cima dela o A abre a sala antes de pegar o que está no chão ou falar com quem passa. O bebê não entra no parque, nem à mão nem pelo caminho
+guiado. Às 21 h a loja se despede e ele volta para a rua, com o que já comprou. Numa sala larga, quando a porta sai da tela, uma seta diz para que lado ela ficou.
