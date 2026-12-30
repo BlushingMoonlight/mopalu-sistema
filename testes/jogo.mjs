@@ -197,6 +197,21 @@ const casos = {
     await j.jogo(({T, P}) => { P.key('A'); P.nav([1, 0]); P.nav([0, 1]); }); await j.pg.waitForTimeout(150); await j.foto('catalogo-peca');
     return j;
   },
+  async 'na compra, nenhuma peça do catálogo tapa o texto nem sai da área dela'({abre}) {
+    const j = await abre(); await j.cidade();
+    const r = await j.jogo(({P, T, S}) => {
+      S.pz.lar = {t: 'ap', n: 2, i: 3}; P.CASA.meus(); T.shut(); T.scene = null; const pr = CanvasRenderingContext2D.prototype, ft = pr.fillText; let g; pr.fillText = function () { g = this; }; P.PAINEL.letra('x', 9, 9); pr.fillText = ft; const out = g.canvas, ruins = []; let n = 0;
+      // O desenho sozinho, numa folha limpa, a 200 do alto: tem de ficar entre o fim do texto e o primeiro botão, e dentro da janela.
+      const mede = nome => { const m = T.menu; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, out.width, out.height); m.art(200); const d = new Uint32Array(g.getImageData(0, 0, out.width, out.height).data.buffer); let a = 1e9, b = -1, e = 1e9, c = -1; for (let i = 0; i < d.length; i++) if (d[i] >>> 24 > 40) { const y = i / out.width | 0, x = i % out.width; if (a > y) a = y; b = y; if (x < e) e = x; if (x > c) c = x; } n++; if (b < 0 || a < 200 || b >= 200 + m.ah || e < 36 || c > 604) ruins.push(`${nome}: ${a - 200} a ${b - 200} de ${m.ah}, ${e} a ${c}`); };
+      P.MAIS.furni(); const cats = T.menu.opts.length;
+      for (let k = 0; k < cats; k++) { T.shut(); P.MAIS.furni(); T.menu.opts[k][1](); const pecas = T.menu.opts.length - 1; for (let i = 0; i < pecas; i++) for (let e = 0; e < 4; e++) { T.shut(); S.pts = 99999; P.MAIS.furni(); T.menu.opts[k][1](); const nome = T.menu.opts[i][0]; T.menu.opts[i][1](); for (let q = 0; q < e; q++) T.menu.nav([0, 1]); P.key('A'); mede(`${nome} (${e})`); if (!e) { T.menu.opts[0][1](); if (T.menu.title !== 'Comprou!') ruins.push(nome + ' não comprou'); else mede(nome + ', comprada'); } } }
+      return {n, ruins};
+    });
+    assert.deepEqual(r.ruins, []); assert.ok(r.n > 1000, `mediu ${r.n}`);
+    // A janela inteira cabe na tela, nos 8 idiomas: a posição dela só encosta em 8 quando não cabe.
+    const alto = await j.pg.evaluate(async () => { const quadro = () => new Promise(ok => setTimeout(ok, 150)), D = __mopalu, P = D.PZ, T = P.T, l = []; for (const q of ['pt', 'en', 'es', 'fr', 'de', 'it', 'nl', 'pl']) { MopaluLang.set(q); T.shut(); D.S.pts = 99999; P.MAIS.furni(); T.menu.opts.at(-1)[1](); T.menu.opts[1][1](); P.key('A'); await quadro(); if (!(T.menu.box > 8)) l.push(q); T.menu.opts[0][1](); await quadro(); if (!(T.menu.box > 8)) l.push(q + ' comprou'); } MopaluLang.set('pt'); return l; });
+    assert.deepEqual(alto, []); return j;
+  },
   async 'os 8 idiomas'({abre}) {
     const j = await abre();
     await j.cidade();

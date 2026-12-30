@@ -3,7 +3,17 @@
 Toda decisão local do Mopalu, da mais nova para a mais antiga. O próximo número entra **no topo**; decisão que muda outra marca a
 antiga como "substituída por DEC-NNN". Em assunto transversal, o ADR dos "Padrões da operação" vence a DEC.
 
-Próximo número livre: **DEC-041**.
+Próximo número livre: **DEC-042**.
+
+## DEC-041 — A cobertura jovem, tudo dela à venda, cortina em toda janela e preço de desejo
+
+30/12/2026. Pedido do dono: o apartamento dele luxuoso, mais jovem e mais cheio, com neon e coisas de skate; tudo o que está nele à venda para qualquer um; cortina que sempre abre e fecha; e os preços conferidos.
+A direção é uma só: base escura de pedra, nogueira e latão, a cidade à noite no vidro, e poucos acentos vivos. Entraram 32 peças na categoria Estilo cobertura, todas desenhadas para o jogo, sem marca nem personagem de
+ninguém (DEC-002). A palavra do neon é "Oba". De noite a cobertura fica à meia-luz, e o neon ilumina na cor dele.
+A decoração nova é a de fábrica: quem nunca mexeu num cômodo passa para ela sozinho, e quem mexeu fica com o que fez, com as peças novas nos guardados. O menu "Decoração de fábrica" não faz peça nascer, para não
+virar fonte de móvel para vender. A cortina mora no cômodo, não na peça: por isso toda janela tem, a casa doada leva, e a cor é que se compra. A luz dos móveis passou a acender também na sacada, em toda casa.
+Nos preços faltavam os itens de desejo, que levam de 1 a 2 meses para quem joga pouco; a conta e a tabela estão no [`fluxo/economia.md`](fluxo/economia.md#os-preços-em-dias-de-jogo).
+O servidor confere só a forma da casa, não a lista de móveis: mudou só para deixar passar a cortina fechada. O aplicativo antigo deixa de mostrar a peça que não conhece, e a visita segue normal.
 
 ## DEC-040 — O online é sempre ligado
 

@@ -56,7 +56,7 @@ cobertura para sempre, mesmo que troque de nome. A conta pode ser mais velha que
 variável tira a cobertura de quem estava com ela. Acento, espaço e minúscula na `DONO` não atrapalham. Ninguém compra nem ganha a cobertura. Sem conexão, o
 aparelho dele continua com a cobertura ([`novidades.md`](novidades.md#a-conta-do-dono)).
 
-A cobertura já vem mobiliada, uma vez só, com janelas largas para a cidade. Em cima cabem também a Sala de banho e, embaixo, o Jardim de inverno e a Sala
+A cobertura já vem mobiliada, uma vez só, com vidro do teto ao rodapé ([`casa.md`](casa.md#a-cobertura)). Em cima cabem também a Sala de banho e, embaixo, o Jardim de inverno e a Sala
 de jogos, quando a obra fica pronta.
 
 ## Uma cidade só
