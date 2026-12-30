@@ -70,4 +70,4 @@ pelo mapa para em frente à porta; quem vai pelos Primeiros passos, pelo "O que 
 seguir para outro lugar ou a soneca do bebê esquecem isso.
 
 A porta tem a vez dela: nenhum achado do dia nasce na soleira, e em cima dela o A abre a sala antes de pegar o que está no chão ou falar com quem passa. O bebê não entra no parque, nem à mão nem pelo caminho
-guiado. Às 21 h a loja se despede e ele volta para a rua, com o que já comprou. Numa sala larga, quando a porta sai da tela, uma seta diz para que lado ela ficou.
+guiado. Às 21 h a loja se despede e ele volta para a rua, com o que já comprou: fecha só o menu dela, e um convite do online que esteja na tela continua. Numa sala larga, quando a porta sai da tela, uma seta diz para que lado ela ficou, e outra, na beirada, avisa que há mais sala para lá, até ele ter visto.

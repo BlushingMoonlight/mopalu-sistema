@@ -3,7 +3,15 @@
 Toda decisão local do Mopalu, da mais nova para a mais antiga. O próximo número entra **no topo**; decisão que muda outra marca a
 antiga como "substituída por DEC-NNN". Em assunto transversal, o ADR dos "Padrões da operação" vence a DEC.
 
-Próximo número livre: **DEC-044**.
+Próximo número livre: **DEC-046** (a 044 é do acabamento do aparelho e dos menus).
+
+## DEC-045 — O acabamento do mapa: dois chãos se encontram em curva, e nada fica em cima de nada
+
+30/12/2026. Pedido do dono: um ajuste fino em tudo, para o olho mais apurado achar certinho. Mesma cara, mesmas regras e mesmos lugares. O que passa a valer para todo pedaço de mapa: o canto entre dois chãos é uma curva de
+degraus, feita uma vez pelo `mapa.js` (`cantos`), com a borda que o quadro já tem; a borda do mapa e a passagem para outra terra não são margem; o deque é uma peça só; árvore e enfeite sólido não nascem na frente do que
+se vem ver, nem atrás do toldo de uma banca; o que tem lâmpada acende de noite também na costa e nas ilhas (`ACESA`, no `mundo.js`); no inverno neva nos telhados do leste, e nas ilhas do sul só na Gelada. Redondo e
+girado saem em ponto inteiro (`disco` e `girado`), nunca com borda macia. Nas salas, tudo o que está no chão tem sombra, o aviso fica no alto da parede, a seta na beirada diz que há mais para aquele lado, e a loja, às 21 h, fecha só o que é dela.
+Saíram do lugar, por estarem em cima de outra coisa: três postes, duas placas, um banco, uma moita, um varal, a abertura da cerca do trigal, que não estava na trilha, e a ponte coberta, que estava ao lado do rio. Nenhum lugar deixou de ser alcançado.
 
 ## DEC-043 — Só se joga pelo aplicativo
 

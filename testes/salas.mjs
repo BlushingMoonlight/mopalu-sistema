@@ -87,6 +87,14 @@ const casos = {
       const s = T.scene; window.__anda(T, 'Roupas'); P.key('A'); r.menu = T.menu?.title; P.lab.h = 21.1; corre(.2); r.fechou = [on(), T.menu, T.my.x, T.my.y]; corre(1); r.fica = on(); P.lab.h = 14; return r;
     }), {mao: null, guia: [null, 36, 27], loja: 'loja', menu: 'Roupas', fechou: [null, null, 6, 20], fica: null}); return j;
   },
+  async 'às 21 h a loja fecha só o que é dela: o convite do online continua na tela'({abre}) {
+    const j = await abre(); await j.cidade(); await j.pg.evaluate(POR);
+    assert.deepEqual(await j.jogo(({P, T}) => {
+      const corre = s => { for (let i = 0; i < s * 20; i++) T.tick(.05); }, loja = () => { P.lab.h = 14; T.scene = null; T.shut(); T.place(T.my, 6, 20); T.my.dir = [0, -1]; P.key('A'); corre(.1); }, r = {};
+      loja(); T.open('Convite', ['Vem?'], [['Agora não', T.shut]]); P.lab.h = 21.1; corre(.2); r.convite = [T.scene, T.menu?.title];
+      loja(); window.__anda(T, 'Balcão'); P.key('A'); P.key('A'); r.dentro = T.menu?.title; P.lab.h = 21.1; corre(.2); r.loja = [T.scene, T.menu]; return r;
+    }), {convite: [null, 'Convite'], dentro: 'Comidas e itens', loja: [null, null]}); return j;
+  },
   async 'o nome de cada coisa cabe na tela nos 8 idiomas'({abre}) {
     const j = await abre(); await j.cidade(); await j.pg.evaluate(POR);
     assert.deepEqual(await j.jogo(({P, T}) => { const l = new Set(['Pode olhar à vontade!', 'Chegue perto das coisas e aperte A. A porta fica embaixo.']), c = document.createElement('canvas').getContext('2d'), r = []; for (const o of window.__portas(P)) { P.SALAS.entra(o); l.add(T.scene.nome); for (const p of T.scene.mapa.ac) l.add(p.v); } T.scene = null; P.SALAS.enter(); c.font = '600 32px "Jersey 15"'; for (const k of ['pt', 'en', 'es', 'fr', 'de', 'it', 'nl', 'pl']) { MopaluLang.set(k); for (const s of l) if (!s.includes('.') && c.measureText(MopaluTr(s)).width > 560) r.push([k, s]); } MopaluLang.set('pt'); return r; }), []);
