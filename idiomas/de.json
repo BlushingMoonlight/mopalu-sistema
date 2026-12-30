@@ -2059,7 +2059,7 @@
  "Ein Bauer fehlt. Die Katze weiß bestimmt etwas.",
  "Phase",
  "Party",
- "Karte",
+ "Steckbrief",
  "Flamingo",
  "Spielhalle",
  "Wald",
@@ -5739,5 +5739,6 @@
  "Ein Rad schiebt das andere, und beide mahlen den Weizen.",
  "Schiffsbriefe mit verwischter Tinte.",
  "Das Lampenglas bewahrt noch ein wenig Licht.",
- "Der Laden hat zu. Bis morgen!"
+ "Der Laden hat zu. Bis morgen!",
+ "braucht Pflege"
 ]

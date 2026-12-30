@@ -10,8 +10,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2,summary{font-family:Grandstander,"Trebuchet MS",sans-serif;line-height:1.1;margin:0}
 button{font:600 15px/1.2 Figtree,system-ui,sans-serif;color:inherit;min-height:44px;cursor:pointer;touch-action:manipulation}
-:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.pill{background:var(--card);border:2px solid var(--ink);border-radius:22px;padding:8px 14px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}.pz .hero :focus-visible{outline-color:#fff}
+.pill{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:8px 14px}
 .pill[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -26,7 +26,7 @@ h1{font-size:34px;font-weight:800;color:var(--tit)}
 .dev>svg.shell{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .lcd{position:absolute;left:21%;top:18%;width:58%;height:51.5%;display:flex;flex-direction:column;border-radius:4%;overflow:hidden;background:#dfe3c4}
 .ics{flex:1;display:grid;grid-template-columns:repeat(5,1fr);place-items:center;background:#f3cdb9}
-.ics svg{width:22px;height:22px;fill:#25323a;stroke:#25323a;stroke-width:0;opacity:.1}
+.ics svg{width:22px;height:22px;fill:#25323a;stroke:#25323a;stroke-width:0;opacity:.2}
 .ics svg.on{opacity:.92}
 #scr{display:block;width:100%;aspect-ratio:32/30;image-rendering:auto}
 .key{position:absolute;width:15.4%;aspect-ratio:1;min-height:0;padding:0;border:0;border-radius:50%;background:radial-gradient(circle at 36% 28%,#8fb0ff,#2c5be8 55%,#1a3aa8);box-shadow:0 4px 0 #132a7c,0 7px 10px #0004;touch-action:none}
@@ -34,7 +34,7 @@ h1{font-size:34px;font-weight:800;color:var(--tit)}
 .key.dn{transform:translateY(3px);box-shadow:0 1px 0 #132a7c}
 #ka{left:22.6%;top:77.5%}#kb{left:42.3%;top:80.5%}#kc{left:62%;top:77.5%}
 .lab{position:absolute;font:700 13px Figtree,sans-serif;color:#6b230a;width:15.4%;text-align:center;top:73.4%}
-#hint{margin:0;max-width:36em;text-align:center;text-wrap:balance;font-weight:600;min-height:3.6em;display:grid;place-items:center;background:var(--card);border-radius:16px;padding:8px 16px}
+#hint{margin:0;max-width:36em;text-align:center;text-wrap:balance;font-weight:600;min-height:3.6em;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;column-gap:.28em;background:var(--card);border-radius:16px;padding:8px 16px}
 #stage{display:none}
 .d3 #stage{display:block;width:100%;max-width:760px;flex:1 1 0;min-height:min(420px,104vw);touch-action:none;cursor:grab;margin:-4px 0 0}#stage canvas{display:block;position:absolute;inset:0;touch-action:none;user-select:none;-webkit-user-select:none}
 .d3 #stage:active{cursor:grabbing}
@@ -49,8 +49,8 @@ h1{font-size:34px;font-weight:800;color:var(--tit)}
 .ab{position:relative;width:166px;height:132px}.ab button{position:absolute;width:76px;height:76px;border-radius:50%;border:0;padding:0;font:800 27px Grandstander,sans-serif;color:#fff;background:#ff7a35;box-shadow:0 5px 0 #a33c0b;touch-action:none}#gA{right:0;top:0}#gB{left:0;bottom:4px;background:#2c5be8;box-shadow:0 5px 0 #132a7c}.ab button.dn{transform:translateY(4px);box-shadow:0 1px 0 #0006}
 .pb{grid-column:1/-1;display:grid;grid-template-columns:1fr auto auto 1fr;gap:14px;align-items:start;color:#fff}.pb .pill{border:0;padding:0 8px;font-size:15px;border-radius:14px;color:var(--ink);white-space:nowrap}
 .ss{background:none;border:0;padding:0;min-width:74px;min-height:52px;color:#fff;font:700 13px/1 Figtree,sans-serif;text-align:center}.ss i{display:block;width:62px;height:19px;margin:6px auto 9px;border-radius:12px;background:#1a2350;border:2px solid #7f90d8;box-shadow:0 3px 0 #0b1030;transform:rotate(-16deg)}.ss:active i{transform:rotate(-16deg) translateY(2px);box-shadow:0 1px 0 #0b1030}
-#tyf{display:none;width:100%;max-width:560px;gap:8px}#ty{flex:1;min-height:48px;font:600 17px Figtree,sans-serif;border:2px solid var(--ink);border-radius:22px;padding:6px 16px;background:var(--card);color:var(--ink)}
-.pz #hint{white-space:nowrap}
+#tyf{display:none;width:100%;max-width:560px;gap:8px}#tyf .pill{border:0}#ty{flex:1;min-height:48px;font:600 17px Figtree,sans-serif;border:2px solid var(--line);border-radius:14px;padding:6px 14px;background:var(--card);color:var(--ink)}#ty:focus{outline:0;border-color:#2c5be8}#ty::placeholder{color:inherit;opacity:.7}
+.pz #hint{white-space:nowrap;flex-wrap:nowrap}
 @media (max-height:700px) and (max-width:500px){.d3.pz #stage{min-height:92vw}.pz .hero{gap:6px;padding-bottom:10px}.pz #hint{padding:3px 12px}.pz #pzc{row-gap:6px}}
 @media (max-width:380px){.pz #pzc{column-gap:6px}.pb{gap:6px}.ab{width:158px}}
 .pz:not(.d3){overflow-x:hidden}.pz:not(.d3):not(.typing) .dev{--w:min(156vw,780px,calc((100svh - 330px)*1.12));width:var(--w);max-width:none;min-width:0;margin:0 calc(50% - var(--w)/2) calc(var(--w)*-.35);clip-path:inset(-20% 0 27.5% 0)}@media (max-height:700px){.typing:not(.d3) .dev{width:min(80vw,calc((100svh - 300px)*.79));min-width:0}}
@@ -76,13 +76,13 @@ h1{font-size:34px;font-weight:800;color:var(--tit)}
 <form id="tyf" autocomplete="off"><input id="ty" maxlength="60" enterkeyhint="send" placeholder="Fale na praça" aria-label="Mensagem para a praça"><button class="pill">Enviar</button><button type="button" class="pill" id="tyx">Fechar</button></form>
 </section>
 <style>
-#folha{width:min(100vw,460px);max-width:none;height:min(100dvh,820px);max-height:none;margin:auto;padding:0;border:0;border-radius:22px;overflow:hidden;background:light-dark(#f1f4fb,#121a3a);color:var(--ink)}#folha[open]{display:flex;flex-direction:column}#folha::backdrop{background:#0a1033b3}
+#folha{width:min(100vw,460px);max-width:none;height:min(100dvh - 32px,820px);max-height:none;margin:auto;padding:0;border:0;border-radius:22px;overflow:hidden;background:light-dark(#f1f4fb,#121a3a);color:var(--ink)}#folha[open]{display:flex;flex-direction:column}#folha::backdrop{background:#0a1033b3}
 @media (max-width:520px){#folha{width:100vw;height:auto;max-height:88dvh;margin:auto 0 0;border-radius:22px 22px 0 0}}
 #folha header{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:4px;padding:10px 12px;background:#1b2550;color:#fff}#folha h2{font-size:21px;font-weight:700;text-align:center}#folha header button{background:none;border:0;padding:0;border-radius:12px;display:grid;place-items:center}#folha header svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#folha header :focus-visible{outline-color:#fff;outline-offset:-3px}
 .pgs{overflow:auto;padding:16px 14px max(24px,env(safe-area-inset-bottom));flex:1}.pg{display:grid;gap:14px}.pg[hidden]{display:none}.pg p{margin:0}
 #nome{width:min(92vw,400px);margin:12vh auto auto;padding:0;border:0;border-radius:22px;background:var(--card);color:var(--ink)}#nome::backdrop{background:#0b1030b0}#nmf{display:grid;gap:12px;padding:22px}#nmt{font-size:23px;font-weight:700}#nmd{margin:0;line-height:1.4}#nmi{width:100%;box-sizing:border-box;padding:13px 14px;border:2px solid var(--line);border-radius:14px;background:light-dark(#fff,#0d1430);color:inherit;font:700 26px/1.2 Grandstander,sans-serif;letter-spacing:.06em;text-transform:uppercase}#nmi:focus{outline:0;border-color:#2c5be8}
 #nma{margin:0;min-height:1.4em;font-size:15px}#nma[data-k=livre]{color:light-dark(#1d7a47,#7fe0a8);font-weight:700}#nma[data-k=dono],#nma[data-k=feia]{color:light-dark(#b3261e,#ffab9f);font-weight:700}#nmc{margin:0;font-size:15px;line-height:1.4;opacity:.85}#nmf button{min-height:50px;border:0;border-radius:14px;font:700 18px/1 Grandstander,sans-serif}#nmo{background:#2c5be8;color:#fff}#nmo:disabled{opacity:.45}#nms{background:none;color:inherit}
-.grupo{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}.linha{width:100%;display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 14px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-size:16px}.linha[hidden]{display:none}.grupo .linha:last-child{border-bottom:0}.linha span{flex:1}.linha svg{flex:none;width:22px;height:22px;fill:none;stroke:light-dark(#2c5be8,#9db4ff);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.linha .seta{width:16px;height:16px;stroke:#8f9bbd}.linha b{font-weight:500;opacity:.72;white-space:nowrap}.linha:active{background:light-dark(#e9eefa,#26346d)}
+.grupo{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}.linha{width:100%;display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 16px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;font-size:16px}.linha[hidden]{display:none}.grupo .linha:last-child{border-bottom:0}.linha span{flex:1}.linha svg{flex:none;width:22px;height:22px;fill:none;stroke:light-dark(#2c5be8,#9db4ff);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.linha .seta{width:16px;height:16px;stroke:#8f9bbd}.linha b{font-weight:500;opacity:.72;white-space:nowrap}.linha:active{background:light-dark(#e9eefa,#26346d)}
 .cx{flex:none;width:46px;height:27px;border-radius:14px;background:light-dark(#aeb9d6,#4a5891);position:relative;transition:background .15s}.cx::after{content:"";position:absolute;left:3px;top:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:transform .15s}[aria-checked=true] .cx{background:#2f9e62}[aria-checked=true] .cx::after{transform:translateX(19px)}
 .linha[aria-current=true]::after{content:"";width:9px;height:16px;border:solid #2f9e62;border-width:0 3px 3px 0;transform:rotate(42deg);margin:0 8px 6px 0}
 .cartao{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px}
@@ -106,9 +106,9 @@ details{background:var(--card);border:1px solid var(--line);border-radius:16px;p
 <div class="nums" id="nums"></div><b>Diário</b><ol id="log" reversed></ol></div></details>
 </div>
 <div class="pg" data-pg="fundos" hidden><p id="saldo"></p><div id="fundos"></div></div>
-<div class="pg" data-pg="nomes" hidden><div class="grupo"><button class="linha" id="njb"><span>Seu nome de jogador</span><b id="njv" class="notranslate"></b></button><button class="linha" id="npb"><span>Nome do bichinho</span><b id="npv" class="notranslate"></b></button></div><div class="cartao"><p>De 3 a 10 letras e números. Cada nome tem um dono só: a reserva é feita na chegada à cidade.</p></div></div>
+<div class="pg" data-pg="nomes" hidden><div class="grupo"><button class="linha" id="njb"><span>Seu nome de jogador</span><b id="njv" class="notranslate"></b><svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button class="linha" id="npb"><span>Nome do bichinho</span><b id="npv" class="notranslate"></b><svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="cartao"><p>De 3 a 10 letras e números. Cada nome tem um dono só: a reserva é feita na chegada à cidade.</p></div></div>
 <div class="pg" data-pg="idioma" hidden><div class="grupo" id="idiomas"></div></div>
-<div class="pg" data-pg="avisos" hidden><div class="cartao"><p>O celular avisa quando ele estiver com fome, triste, doente, com sono ou quando crescer. São no máximo três avisos por saída, nunca das 22h às 8h.</p><div class="row"><button class="pill" id="avb" aria-pressed="false"></button></div></div></div>
+<div class="pg" data-pg="avisos" hidden><div class="grupo"><button class="linha" id="avb" role="switch" aria-checked="false"><span>Avisos</span><i class="cx"></i></button></div><div class="cartao"><p>O celular avisa quando ele estiver com fome, triste, doente, com sono ou quando crescer. São no máximo três avisos por saída, nunca das 22h às 8h.</p></div></div>
 <div class="pg" data-pg="senha" hidden><div class="cartao"><p>Digite em PASS-WORD, no ícone do dado. Vale um presente, uma lembrança e 200 moedas, e muda à meia-noite.</p><b id="pw" style="font:800 30px/1.1 Grandstander,sans-serif;font-variant-numeric:tabular-nums"></b></div></div>
 <div class="pg" data-pg="ajuda" hidden><div class="cartao"><dl>
 <dt>A</dt><dd>Passa para o próximo ícone ou opção.</dd><dt>B</dt><dd>Confirma. Sem ícone aceso, mostra o relógio.</dd><dt>C</dt><dd>Volta.</dd><dt>A + C</dt><dd>Abre o som. No relógio, acerta data e hora. Depois do fim, traz um ovo novo.</dd><dt>A + B</dt><dd>Pausa e volta.</dd>

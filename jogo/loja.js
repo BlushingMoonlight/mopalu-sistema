@@ -6,7 +6,7 @@ const TAG={sit:"Dá para sentar",lie:"Dá para deitar",dim:"Luz com regulagem",l
 const ras=mk(120,96),rx=ras.getContext("2d");
 /* desenha um móvel com os pés em y, s vezes maior */
 function peca(id,x,y,s,e){const f=FUI[id],w=f.w*20;rx.clearRect(0,0,120,96);drawF(rx,id,20,60,e);h.imageSmoothingEnabled=false;h.drawImage(ras,x-(20+w/2)*s,y-78*s,120*s,96*s)}
-const alto=f=>f.l===1?8:f.l===2?-14:0;
+const alto=f=>f.l===1?8:0;
 /* ---------- a vitrine: quadros com desenho, e embaixo o que é a coisa escolhida ---------- */
 function vitrine(t,l,back,o={}){if(!l.length)return open(t,o.vazio?[o.vazio]:[],[["Voltar",back]]);const n=l.length,CO=4,RH=134,LI=3;let top=0;open(t,[],[...l.map(q=>[q.n,q.a,0,q.p||""]),["Voltar",back]],{tela(){const m=X.menu,i=Math.min(m.cur,n-1),r=Math.floor(i/CO);if(r<top)top=r;if(r>=top+LI)top=r-LI+1;caixa(0,0,640,HP,"#f4f6fc");caixa(0,0,640,64,AZ);letra(t,24,33,{z:36,c:"#fff",w:360,p:600});letra(`${api.tenho()} ●`,616,33,{z:32,c:"#ffd45c",w:190,al:"right",p:600});
   for(let k=top*CO;k<Math.min(n,(top+LI)*CO);k++){const q=l[k],x=16+k%CO*153,y=74+(Math.floor(k/CO)-top)*RH,u=k===i;placa(x,y,148,RH-8,u?"#e4ecff":"#fff",u?VI:"#d5dcee");if(u){caixa(x,y,148,5,VI);caixa(x,y+RH-13,148,5,VI);caixa(x,y,5,RH-8,VI);caixa(x+143,y,5,RH-8,VI)}h.save();h.beginPath();h.rect(x+5,y+5,138,RH-18);h.clip();q.d(x+74,y+RH-34,2);h.restore();if(q.p)caixa(x+(q.p.length>7?34:50),y+RH-38,q.p.length>7?106:90,24,u?"#e4ecff":"#fff"),letra(q.p,x+138,y+RH-23,{z:23,w:128,al:"right",c:q.tem?"#1f7a48":AZ})}

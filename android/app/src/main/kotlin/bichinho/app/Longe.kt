@@ -69,7 +69,7 @@ class Longe : JobService() {
         val abrir = PendingIntent.getActivity(this, 0, Intent(this, Tela::class.java), PendingIntent.FLAG_IMMUTABLE)
         try {
             avisos.notify(NUMERO, NotificationCompat.Builder(this, Avisos.CANAL).setSmallIcon(R.drawable.aviso).setColor(getColor(R.color.laranja))
-                .setContentTitle(getString(R.string.nome)).setContentText(texto).setContentIntent(abrir).setAutoCancel(true).build())
+                .setContentTitle(getString(R.string.nome)).setContentText(texto).setStyle(NotificationCompat.BigTextStyle().bigText(texto)).setContentIntent(abrir).setAutoCancel(true).build())
         } catch (e: SecurityException) { return }
         a.edit { putString("antes", agora.toString()).putString("dia", hoje).putInt("feitos", feitos + 1) }
     }

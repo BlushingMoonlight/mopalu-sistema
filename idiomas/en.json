@@ -2059,7 +2059,7 @@
  "A pawn is missing. The cat must know.",
  "Stage",
  "Party",
- "Card",
+ "Profile",
  "Flamingo",
  "Arcade",
  "Forest",
@@ -5739,5 +5739,6 @@
  "One wheel pushes the other, and together they grind the wheat.",
  "Letters from ships, with smudged ink.",
  "The lamp's glass still holds a little light.",
- "The shop has closed. See you tomorrow!"
+ "The shop has closed. See you tomorrow!",
+ "time for care"
 ]

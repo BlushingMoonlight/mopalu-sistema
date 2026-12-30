@@ -70,7 +70,7 @@ class Avisos(private val contexto: Context) {
         canal(contexto)
         val abrir = PendingIntent.getActivity(contexto, 0, Intent(contexto, Tela::class.java), PendingIntent.FLAG_IMMUTABLE)
         val aviso = NotificationCompat.Builder(contexto, CANAL).setSmallIcon(R.drawable.aviso).setColor(contexto.getColor(R.color.laranja))
-            .setContentTitle(a.titulo).setContentText(a.texto).setContentIntent(abrir).setAutoCancel(true).build()
+            .setContentTitle(a.titulo).setContentText(a.texto).setStyle(NotificationCompat.BigTextStyle().bigText(a.texto)).setContentIntent(abrir).setAutoCancel(true).build()
         try {
             notificacoes.notify(i, aviso)
         } catch (e: SecurityException) {

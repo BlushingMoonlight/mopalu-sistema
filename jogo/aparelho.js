@@ -25,7 +25,9 @@ const planeja=()=>manda({t:"avisos",canal:TR("Avisos"),l:cel.avisos?preve():[]})
 const FL={vez:"Chegou a vez dele na casa de aluguel!",carta:"Chegou uma carta na cidade.",amigo:"Alguém quer fazer amizade com ele.",venda:"Vendeu na feira!"};
 function longe(){let k="";try{const c=JSON.parse(localStorage.getItem("mopalu-conta"));if(c?.id&&J.S().pz?.net)k=c.id+"."+c.chave}catch{}manda({t:"longe",chave:k,textos:Object.fromEntries(Object.entries(FL).filter(([a])=>a==="vez"||a==="venda"||J.S().pz?.faixa===18||J.S().pz?.resp?.ct).map(([a,b])=>[a,TR(b)]))})}
 const guarda=()=>{copia();planeja();longe()};
-function mostra(){const b=$("avb");b.textContent=TR(cel.avisos?"Avisos ligados":"Avisos desligados");b.setAttribute("aria-pressed",cel.avisos)}
+const mostra=()=>$("avb").setAttribute("aria-checked",cel.avisos);
+/* as barras do sistema seguem o fundo escolhido: em cima a cor do céu, embaixo a do morro; vazio, o céu azul, que muda com o claro e o escuro */
+const cores=(ceu,morro)=>manda({t:"cores",ceu,morro});
 /* a pergunta vem uma vez só, com ele já nascido e a tela parada */
 function pergunta(){const u=J.ui();if(cel.perguntou||J.folha.aberta||document.hidden||J.S().st!=="on"||!J.S().P?.name||u.mode!=="main"||u.ic||J.cena())return;cel.perguntou=true;
  manda({t:"perguntar",titulo:TR("Quer que o celular avise?"),texto:TR("O celular avisa quando ele estiver com fome, triste, doente, com sono ou quando crescer. São no máximo três avisos por saída, nunca das 22h às 8h."),sim:TR("Quero"),nao:TR("Agora não")})}
@@ -45,7 +47,7 @@ function voltar(){const u=J.ui(),m=u.mode,sair=TR("Aperte voltar de novo para sa
  return sair}
 /* o sinal de idade da loja: o jogo pede quando pergunta a idade e recebe em MopaluIdade(n): 12 (menor de 13), 13 (13 a 17), 18 (adulto) ou 0 (sem sinal) */
 window.MopaluPedeIdade=()=>manda({t:"idade"});
-window.MopaluAparelho={volume,preve:()=>preve(),voltar:()=>J?voltar():"",avisos:()=>cel.avisos,trocaAvisos:()=>manda({t:"ligar",v:!cel.avisos}),
-liga(api){J=api;N.onmessage=e=>{const m=JSON.parse(e.data);if("idade"in m){window.MopaluIdade?.(m.idade);return}cel=m;mostra();if(cel.avisos)planeja()};$("avisos").hidden=false;$("avb").onclick=this.trocaAvisos;mostra();manda({t:"oi"});
+window.MopaluAparelho={volume,cores,preve:()=>preve(),voltar:()=>J?voltar():"",avisos:()=>cel.avisos,trocaAvisos:()=>manda({t:"ligar",v:!cel.avisos}),
+liga(api){J=api;N.onmessage=e=>{const m=JSON.parse(e.data);if("idade"in m){window.MopaluIdade?.(m.idade);return}cel=m;mostra();if(cel.avisos)planeja()};$("avisos").hidden=false;$("avb").onclick=this.trocaAvisos;mostra();manda({t:"oi"});{const f=window.MopaluFundos.acha(J.S().pz?.fu);cores(f.bg,f.pe)}
  document.addEventListener("visibilitychange",()=>{if(document.hidden)guarda()});addEventListener("pagehide",guarda);
  setInterval(()=>{if(!document.hidden)guarda()},MIN);setInterval(()=>{mostra();pergunta()},2500);setTimeout(copia,3000)}}})();
