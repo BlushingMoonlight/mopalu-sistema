@@ -6,7 +6,7 @@ const N=176,C=44,NB=84,NH=204,NF=148,Q=16,g=new Uint8Array(N*NH),solid=new Uint8
 const put=(x,y,w,h,v)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(i>=0&&j>=0&&i<N&&j<NH)g[j*N+i]=v};
 const hash=(x,y,s=0)=>{let h=(x*374761393+y*668265263+s*1442695041)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
 put(3,36,41,2,1);put(21,26,2,11,1);put(13,16,18,12,2);put(3,21,10,2,1);put(31,21,10,2,1);
-put(4,20,8,1,1);put(4,27,8,1,1);put(10,20,2,8,1);put(33,20,8,1,1);put(33,27,8,1,1);put(32,20,2,8,1);
+put(4,20,8,1,1);put(4,27,8,1,1);put(10,20,2,8,1);put(31,20,10,1,1);put(33,27,8,1,1);put(32,20,2,8,1);
 put(21,8,2,8,1);put(17,8,5,2,1);put(22,9,4,1,1);
 for(let y=3;y<14;y++)for(let x=3;x<18;x++){const a=(x+.5-10)/6.6,b=(y+.5-8.5)/4.6;if(a*a+b*b<1)g[y*N+x]=3}
 put(13,8,4,2,4);
@@ -83,6 +83,10 @@ for(let y=2;y<64;y++)for(let x=0;x<C;x++){const v=at(x,MT+y);if(v!==0&&v!==12)co
 const PAL=[{g:"#8cc56a",g2:"#7ab559",g3:"#a5d683",t:["#2f7a43","#3f9455","#1f5a33"]},{g:"#c2b964",g2:"#aca451",g3:"#d3cb7d",t:["#c9702b","#e0953d","#94491d"]},{g:"#e6eff2",g2:"#cfdde4",g3:"#ffffff",t:["#4d8a74","#e9f4f6","#2f6353"]},{g:"#9bd07c",g2:"#86bf66",g3:"#b9e39c",t:["#ee9fb9","#f8c4d3","#c46f8e"]}];
 const D="#33291f";
 const mk=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h;return c};
+/* redondo e torto sem borda macia: o disco sai em linhas inteiras, e o desenho girado, ponto a ponto, guardado por ângulo */
+const disco=(x,a,b,rx,ry=rx)=>{a=Math.round(a);b=Math.round(b);const n=Math.max(1,Math.round(ry));for(let j=-n;j<n;j++){const w=Math.round(Math.sqrt(1-((j+.5)/n)**2)*rx);if(w>0)x.fillRect(a-w,b+j,w*2,1)}};
+const gir=new Map();function girado(k,ang,w,h,pinta){const q=Math.round(ang*16)/16,c=k+q;let r=gir.get(c);if(r)return r;const a=mk(w,h),x=a.getContext("2d");pinta((X,Y,W,H,f)=>{x.fillStyle=f;x.fillRect(X,Y,W,H)});const n=Math.ceil(Math.hypot(w,h)),S=x.getImageData(0,0,w,h).data,b=r=mk(n,n),y=b.getContext("2d"),I=y.createImageData(n,n),co=Math.cos(q),si=Math.sin(q);
+ for(let v=0;v<n;v++)for(let u=0;u<n;u++){const p=u+.5-n/2,t=v+.5-n/2,X=Math.floor(p*co+t*si+w/2),Y=Math.floor(t*co-p*si+h/2);if(X<0||Y<0||X>=w||Y>=h)continue;const s=(Y*w+X)*4,d=(v*n+u)*4;for(let i=0;i<4;i++)I.data[d+i]=S[s+i]}y.putImageData(I,0,0);gir.set(c,r);if(gir.size>80)gir.delete(gir.keys().next().value);return r}
 const spr={};
 function treeS(s,big){const k="t"+s+big;if(spr[k])return spr[k];const c=mk(20,28),x=c.getContext("2d"),R=(a,b,w,h,f)=>{x.fillStyle=f;x.fillRect(a,b,w,h)},[a,b,d]=PAL[s].t;
  R(8,20,5,7,D);R(9,20,3,6,"#8a5a34");R(5,2,10,1,D);R(3,3,14,1,D);R(2,4,16,3,D);R(1,7,18,10,D);R(2,17,16,2,D);R(4,19,12,2,D);
@@ -114,13 +118,15 @@ const MOLHA=new Set([3,4,10,32]),PRAIAS=new Set([7,9,11,36,37,38,43]),fundo2=(i,
  /* a borda do mapa e a passagem para outra terra não são margem */
  fora=(i,j,a,b)=>a<0||b<0||a>=N||b>=NH||(j<NB)!==(b<NB)||(j<NF)!==(b<NF)||j>=NF&&a<C,
  par=(i,j,a,b)=>(i+j)%2?a:b;
-const cor=(v,i,j,P,s)=>{switch(v){case 0:case 5:return P.g;case 1:return s===2?"#d9cdb8":"#e8d3a2";case 3:return j>49&&(i<C||j>61)?j%2?"#2f86c4":"#3189c8":j%2?"#4aa3d6":"#4ea8da";case 7:return"#f2dca6";case 9:return"#d9bd86";case 10:return fundo2(i,j)?"#55b8dc":"#6fcbe2";case 11:return"#9a948c";case 12:case 16:return"#eef5fa";case 13:return par(i,j,"#bfe4f2","#b8dff0");case 15:return par(i,j,"#6fd0cf","#79d6d4");
+const cor=(v,i,j,P,s)=>{switch(v){case 0:case 5:return P.g;case 1:return s===2?"#d9cdb8":"#e8d3a2";case 3:if(i>=C&&j>56&&j<65)return["#469cd1","#4295ce","#3f93cd","#3b8eca","#3a8cc9","#3489c5","#338ac8","#2f86c4"][j-57];return j>49&&(i<C||j>61)?j%2?"#2f86c4":"#3189c8":j%2?"#4aa3d6":"#4ea8da";case 7:return"#f2dca6";case 9:return"#d9bd86";case 10:return fundo2(i,j)?"#55b8dc":"#6fcbe2";case 11:return"#9a948c";case 12:case 16:return"#eef5fa";case 13:return par(i,j,"#bfe4f2","#b8dff0");case 15:return par(i,j,"#6fd0cf","#79d6d4");
  case 20:return s===2?"#dcd6c4":"#d9a93a";case 21:return"#5f5138";case 22:return par(i,j,"#46654c","#4a6b50");case 23:return"#d9854f";case 26:return"#57506e";case 27:return"#1d1a2c";case 28:return"#6f78b8";case 29:return"#5d4378";case 30:return par(i,j,"#1f3f72","#234579");case 31:return s===2?"#cddad8":s===1?"#8a7a3e":"#4f9350";case 36:return"#4a4656";case 37:return"#eef6fb";case 38:return par(i,j,"#a9ddf2","#b4e3f5");case 40:return"#e8521f";case 41:return s===1?"#a3b85c":s===2?"#a9c9a0":"#86c86a";case 43:return"#33496b"}return null};
 /* a borda que o quadro v desenha dentro dele quando encosta em o: cor e largura */
 const beira=(v,o,s,P)=>{switch(v){case 1:return o===0||o===3||o===5||o===31?[s===2?"#b9ab92":"#c9ab70",2]:0;case 3:return MOLHA.has(o)?0:PRAIAS.has(o)?["#c4ecf4",1]:[s===2?"#c5b79c":"#c9ab70",3];case 10:return o===7||o===9?["#c4ecf4",1]:0;case 11:return["#6a645f",2];case 12:case 16:return o===0||o===1||o===5?["#c9dbe6",2]:0;case 13:return["#f6fbfe",3];case 15:return["#9a948c",3];case 22:return["#3a3324",2];case 27:return["#3a3452",2];case 30:return["#141f3c",2];case 38:return["#dff3fb",2];case 40:return["#3a2a30",3]}return 0};
 const tipo=(i,j)=>{const v=at(i,j);return v===5?0:v===16?12:v===10&&fundo2(i,j)?10.5:v};
+/* água rasa e funda, ou areia seca e molhada, valem como um lado só */
+const junto=(o,p)=>[[3,10,10.5],[7,9]].some(l=>l.includes(o)&&l.includes(p));
 function cantos(i,j,R,s,P){if(i<0||j<0||i>=N||j>=NH)return;const v=at(i,j),t=tipo(i,j);if(v===27||!cor(v,i,j,P,s))return;const X=i*Q,Y=j*Q,r=7;
- for(const a of[-1,1])for(const b of[-1,1]){const o=tipo(i+a,j);if(o===t||o!==tipo(i,j+b)||tipo(i+a,j+b)===t||fora(i,j,i+a,j)||fora(i,j,i,j+b))continue;const n=at(i+a,j),c=cor(n,i+a,j,P,s);if(!c||n===27&&b<0)continue;const m=beira(v,n,s,P),e=m?0:beira(n,v,s,P),u=e?e[1]:0,x0=a<0?X:X+15,y0=b<0?Y:Y+15;
+ for(const a of[-1,1])for(const b of[-1,1]){const o=tipo(i+a,j),p=tipo(i,j+b);if(o===t||p===t||o!==p&&!junto(o,p)||tipo(i+a,j+b)===t||fora(i,j,i+a,j)||fora(i,j,i,j+b))continue;const n=at(i+a,j),c=cor(n,i+a,j,P,s);if(!c||n===27&&b<0)continue;const m=beira(v,n,s,P),e=m?0:beira(n,v,s,P),u=e?e[1]:0,x0=a<0?X:X+15,y0=b<0?Y:Y+15;
   for(let y=-u;y<r;y++)for(let x=-u;x<r;x++){const q=Math.hypot(r-.5-x,r-.5-y);if(q<=r-(m?m[1]:0))continue;R(x0-a*x,y0-b*y,1,1,q<=r?m?m[0]:0:e&&q<=r+u?e[0]:c)}}}
 /* deque e ponte: tábuas seguidas de um quadro ao outro, com a beirada só onde a madeira acaba */
 function deque(i,j,X,Y,R,same,s,P){const d=(a,b)=>same(i+a,j+b,4,32),v=at(i,j+1),up=d(0,-1),dn=d(0,1),L="#5a3c22";R(X,Y,Q,Q,dn?L:cor(v,i,j+1,P,s)||"#55b8dc");const h=dn?16:14;R(X,Y,Q,h,"#7a5230");for(let k=0;k<4;k++)R(X+k*4,Y,3,h,k%2?"#b98553":"#c79662");if(!up){R(X,Y,Q,1,L);R(X,Y+1,Q,1,"#dcb07a")}else if(j%2)R(X,Y,Q,1,"#94683e");if(!dn){R(X,Y+12,Q,1,"#94683e");R(X,Y+13,Q,2,L);if(MOLHA.has(v))R(X,Y+15,Q,1,"#a9dcf2")}if(!d(-1,0))R(X,Y,1,dn?16:15,L);if(!d(1,0))R(X+15,Y,1,dn?16:15,L)}
@@ -160,7 +166,7 @@ function build(k,s){const key="b"+k+s;if(spr[key])return spr[key];const casa=k[0
   R(1,2,w-2,55,D);R(2,3,w-4,53,pa);if(az){azul(3,14,w-8,20,az);azul(3,38,w-8,16,az)}R(2,34,w-4,3,br);R(2,36,w-4,1,dk);R(2,3,3,53,br);R(w-5,3,3,53,br);R(2,52,w-4,4,"#b9a78c");
   if(to===0){R(-1,-2,w+2,6,D);R(0,-1,w,4,br);for(let i=2;i<w-3;i+=6){R(i,-6,3,5,D);R(i+1,-5,1,3,br)}R(0,-8,w,2,D);R(1,-8,w-2,1,br)}
   else if(to===1){curva(8,-14,w-16,16,D,14);curva(9,-13,w-18,15,pa,13);if(az)azul(16,-5,w-32,6,az);R(w/2-4,-9,8,8,D);R(w/2-3,-8,6,6,"#fff6dc");R(w/2-1,-7,2,4,te);R(-1,-1,w+2,5,D);R(0,0,w,3,br)}
-  else{for(let i=0;i<14;i++)R(-2+i,2-i,w+4-i*2,1,i%4===3?dk:te);telha(-2,-1,w+4,5,te);for(let i=0;i<13;i++){R(-3+i,1-i,1,1,D);R(w+2-i,1-i,1,1,D)}R(11,-12,w-22,1,D);if(neve)R(11,-12,w-22,2,"#fff")}
+  else{for(let i=0;i<14;i++){R(-2+i,2-i,w+4-i*2,1,te);if(i%4===3)R(-2+i,2-i,w+4-i*2,1,dk)}telha(-2,-1,w+4,5,te);for(let i=0;i<13;i++){R(-3+i,1-i,1,1,D);R(w+2-i,1-i,1,1,D)}R(11,-12,w-22,1,D);if(neve)R(11,-12,w-22,2,"#fff")}
   for(const a of[8,30]){jan(a,12,10,16,{fol:fo,arco:pa});R(a-1,10,12,1,br)}sacada(4,24,w-8);for(let i=0;i<4;i++){R(8+i*10,31,4,3,"#3f7d3a");R(9+i*10,30,2,2,neve?"#fff":["#e8485f","#f6b73c","#ff9fc0"][i%3])}
   porta(Q+3,te,"#fff3");jan(4,37);jan(33,37);if(k==="heu"){R(Q+6,43,4,4,"#ffd45c")}
   return spr[key]=c}
@@ -200,4 +206,4 @@ function route(sx,sy,tx,ty,near){if(sx===tx&&sy===ty)return[];const from=new Int
  for(let h=0;h<q.length;h++){const c=q[h],x=c%N,y=c/N|0,d=Math.abs(x-tx)+Math.abs(y-ty);if(d<bd){bd=d;best=c}if(near?d===1:d===0){best=c;break}
   for(const[a,b]of[[0,1],[0,-1],[1,0],[-1,0]]){const i=x+a,j=y+b,k=j*N+i;if(free(i,j)&&from[k]<0){from[k]=c;q.push(k)}}}
  const p=[];for(let c=best;c!==q[0]&&c>=0;c=from[c])p.unshift([c%N,c/N|0]);return p}
-return{N,C,NB,NH,NF,MT,ALT,chao,limpaChao,extra,tree,obj,reg:y=>y<NB?0:1,shore,Q,g,solid,at,O,PAL,hash,build,treeS,free,route,mk,D}})();
+return{N,C,NB,NH,NF,MT,ALT,chao,limpaChao,extra,tree,obj,reg:y=>y<NB?0:1,shore,Q,g,solid,at,O,PAL,hash,build,treeS,free,route,mk,disco,girado,D}})();

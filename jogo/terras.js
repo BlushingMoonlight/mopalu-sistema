@@ -39,6 +39,8 @@ trilha([[123,33],[123,42]],1);trilha([[128,47],[139,47],[139,24],[143,24]],1);re
 trilha([[118,53],[118,60],[124,62]],1);trilha([[70,36],[70,46],[68,48]],1);trilha([[62,36],[62,24]],1);
 trilha([[62,24],[56,18],[56,10],[66,6],[76,10],[76,18],[84,20]],31,2);trilha([[62,24],[70,20],[76,18]],31,2);trilha([[70,20],[68,15],[65,13]],31,2);trilha([[65,13],[61,15]],31,2);trilha([[84,20],[90,18]],1);trilha([[71,9],[71,6]],31,2);
 trilha([[90,18],[88,14]],1);trilha([[108,18],[108,12],[104,18],[112,24],[112,36]],1,2,V);
+/* o calçamento da vila é inteiro: a estrada chega até ele e para; e a margem de cima do lago, sem dois dentes de água */
+ret(110,42,18,12,35);for(const x of[97,99])set(x,2,0);
 /* ---------- objetos ---------- */
 const O=[],cel=new Map(),ck=(x,y)=>(x>>3)+"_"+(y>>3),porId={};
 const poe=(k,x,y,w=1,h=1,m={})=>{const o={k,x,y,w,h,...m};if(o.s!==0)for(let j=y+h-(o.sh||h);j<y+h;j++)for(let i=x;i<x+w;i++)if(i<N&&j<NH)solid[j*N+i]=1;O.push(o);if(o.id)porId[o.id]=o;const q=ck(x+w/2,y+h);cel.has(q)?cel.get(q).push(o):cel.set(q,[o]);return o};
