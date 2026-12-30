@@ -1,6 +1,8 @@
-// O servidor: a saúde, a página, a compressão, o "não mudou", o que ele não entrega e a parada limpa. Uso: node testes/servidor.mjs
+// O servidor: a saúde, a página de privacidade, a compressão, o "não mudou", o jogo que ele não entrega e a parada limpa. Uso: node testes/servidor.mjs
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import http from 'node:http';
+import path from 'node:path';
 import {ligar} from './apoio.mjs';
 import {lerArquivo, macho, montar} from '../scripts/textos.mjs';
 const s = await ligar(), pedir = (caminho, op = {}) => new Promise((ok, erro) => {
@@ -9,8 +11,8 @@ const s = await ligar(), pedir = (caminho, op = {}) => new Promise((ok, erro) =>
 try {
   const saude = await pedir('/saude');
   assert.equal(saude.st, 200); assert.equal(String(saude.corpo), 'ok');
-  const pagina = await pedir('/');
-  assert.equal(pagina.st, 200); assert.match(String(pagina.corpo), /<h1>Mopalu<\/h1>/);
+  const pagina = await pedir('/privacidade.html');
+  assert.equal(pagina.st, 200); assert.match(String(pagina.corpo), /<h2[^>]*>Regras e privacidade<\/h2>/);
   for (const [nome, valor] of Object.entries({'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'strict-transport-security': 'max-age=31536000',
     'content-security-policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"})) assert.equal(pagina.cab[nome], valor);
   assert.equal(pagina.cab['cache-control'], 'no-cache');
@@ -18,9 +20,16 @@ try {
   assert.equal(br.cab['content-encoding'], 'br'); assert.equal(cru.cab['content-encoding'], undefined); assert.ok(br.corpo.length < cru.corpo.length / 2);
   for (const e of [br.cab.etag, `W/${br.cab.etag}`, `"outra", ${br.cab.etag}`]) assert.equal((await pedir('/textos.js', {headers: {'if-none-match': e}})).st, 304);
   assert.equal((await pedir('/textos.js', {headers: {'accept-encoding': 'br;q=0, gzip;q=0'}})).cab['content-encoding'], undefined);
-  assert.equal((await pedir('/fontes/jersey-15-latin-400-normal.woff2')).cab['content-type'], 'font/woff2');
-  assert.equal((await pedir('/', {method: 'HEAD'})).corpo.length, 0);
-  for (const fora of ['/nada.js', '/../package.json', '/..%2fpackage.json', '/servidor/servidor.mjs', '/%', '//etc/passwd', '/__proto__']) assert.equal((await pedir(fora)).st, 404, fora);
+  assert.equal((await pedir('/fontes/figtree-latin-wght-normal.woff2')).cab['content-type'], 'font/woff2');
+  // Tudo o que a página pede está no ar, com as letras que ela usa; do resto da pasta jogo/, nada: nem a raiz, nem o jogo (DEC-043).
+  const JOGO = path.join(import.meta.dirname, '../jogo'), css = fs.readFileSync(path.join(JOGO, 'fontes/fontes.css'), 'utf8'), pede = new Set(['privacidade.html', 'fontes/OFL-figtree.txt', 'fontes/OFL-grandstander.txt']);
+  for (const [, u] of String(pagina.corpo).matchAll(/(?:src|href)="(?!data:)([^"]+)"/g)) pede.add(u);
+  for (const [, u] of css.matchAll(/font-family:'(?:Figtree|Grandstander)'[^}]*url\(([^)]+)\)/g)) pede.add(`fontes/${u}`);
+  assert.equal(pede.size, 13);
+  for (const f of fs.readdirSync(JOGO, {recursive: true, withFileTypes: true}).filter(e => e.isFile()).map(e => path.relative(JOGO, path.join(e.parentPath, e.name)))) assert.equal((await pedir(`/${f}`)).st, pede.has(f) ? 200 : 404, f);
+  const raiz = await pedir('/'); assert.deepEqual([raiz.st, String(raiz.corpo)], [404, 'Não encontrado']);
+  assert.equal((await pedir('/privacidade.html', {method: 'HEAD'})).corpo.length, 0);
+  for (const fora of ['/jogo/index.html', '/nada.js', '/../package.json', '/..%2fpackage.json', '/servidor/servidor.mjs', '/%', '//etc/passwd', '/__proto__']) assert.equal((await pedir(fora)).st, 404, fora);
   assert.equal((await pedir('/', {method: 'POST'})).st, 405);
   await s.parar();
   assert.equal(s.filho.exitCode, 0, 'a parada tem que ser limpa');

@@ -5,7 +5,7 @@ nada até a parte [O que sobra à mão](#o-que-sobra-à-mão). O endereço gerad
 
 | No Compose | O que é |
 | --- | --- |
-| `mopalu-jogo` | O jogo e o servidor, montados do `Dockerfile`: 256 MB no máximo, 64 MB reservados e meio processador. Sem porta aberta no servidor |
+| `mopalu-jogo` | O servidor do online e a página de privacidade, montados do `Dockerfile`; o jogo não vai nele (DEC-043): 256 MB no máximo, 64 MB reservados e meio processador. Sem porta aberta no servidor |
 | `mopalu-banco` | O `postgres:18`, que só o jogo alcança: 512 MB no máximo, 128 MB reservados. A cópia diária só vale com essa versão |
 | volume `mopalu-dados` | Os dados do banco |
 | volume `mopalu-copias` | A cópia diária do banco, em `/copias` |
@@ -23,9 +23,9 @@ O Dokploy põe o nome interno do serviço na frente dos volumes: apagar o servi�
    dele, de 3 a 10 letras e números, que fica reservado; vazia, não há nome fixo.
 4. Gera o domínio e o cria no serviço `mopalu-jogo`, porta `3000`, com **HTTPS** e certificado **Let's Encrypt**. O domínio só vale depois de um Deploy.
 5. Manda o **Deploy** e acompanha até o fim. O banco se monta sozinho na primeira vez, e o jogo espera por ele.
-6. Confere: o jogo abre no endereço; `/api/estado` mostra `"online":true`; `/copia` mostra `em dia; volta ainda não provada` e, uns 10 minutos depois, `em dia; volta provada em` e a data.
+6. Confere: `/saude` responde `ok`; `/privacidade.html` abre; a raiz responde `Não encontrado`, que é o certo, porque só se joga pelo aplicativo; `/api/estado` mostra `"online":true`; `/copia` mostra `em dia; volta ainda não provada` e, uns 10 minutos depois, `em dia; volta provada em` e a data.
 
-**A cada Merge que mexe no jogo, no servidor, no `Dockerfile` ou no `docker-compose.yml`,** o orquestrador manda outro Deploy: com a origem Git pública, o GitHub não avisa o
+**A cada Merge que mexe no servidor, na página de privacidade e no que ela carrega (`textos.js`, `lingua.js` e as letras), no `Dockerfile` ou no `docker-compose.yml`,** o orquestrador manda outro Deploy: com a origem Git pública, o GitHub não avisa o
 Dokploy sozinho. A `BANCO_SENHA` só vale na primeira vez que o banco liga: mudar depois, só ali, desliga o online.
 
 A conversa escrita só existe entre amigos com 18 anos ou mais; para desligar, a variável é `CHAT_LIVRE=nao` (DEC-027).
@@ -34,7 +34,7 @@ A conversa escrita só existe entre amigos com 18 anos ou mais; para desligar, a
 
 Para o dono, uma vez só:
 
-1. No GitHub, em **Settings › Secrets and variables › Actions**, toque em **New repository secret**: nome `ENDERECO` e, no valor, o endereço do jogo.
+1. No GitHub, em **Settings › Secrets and variables › Actions**, toque em **New repository secret**: nome `ENDERECO` e, no valor, o endereço do servidor.
    É o que faz chegar um e-mail se a cópia do banco falhar.
 2. Espere o aplicativo final, feito com o endereço (veja [`aplicativo.md`](aplicativo.md)). Nele, com o mesmo nome de jogador da variável `DONO`, entre
    na cidade, onde o online liga sozinho depois da idade, **antes de passar o endereço a alguém**: a cobertura fica com a primeira conta que entra com o nome. Aparece "A cobertura é sua!", os atalhos de dono abrem, as moedas viram ∞ e o bichinho fica com o nome da `DONO_BICHO`, qualquer que fosse o dele. Guarde o código em Minha conta: com ele, outro aparelho entra na mesma conta, com tudo de dono.
@@ -82,7 +82,7 @@ tabelas com as da hora da cópia e apaga o temporário. O banco do jogo não é 
    Ele diz quantas contas voltaram e o nome do banco novo, `mopalu_volta_` e números. Quem apagou a conta não volta, nem se apagar
    enquanto você faz estes passos: o servidor confere a lista dos apagados toda vez que liga e de hora em hora.
 3. Em **Environment**, escreva esse nome na `BANCO_NOME`. Salve e toque em **Deploy**.
-4. Confira `/api/estado` e o jogo. Deu errado? Deixe a `BANCO_NOME` como estava (vazia, na primeira vez) e faça o Deploy. O que se jogou no banco que voltou fica nele.
+4. Confira `/api/estado` e o jogo, no aplicativo. Deu errado? Deixe a `BANCO_NOME` como estava (vazia, na primeira vez) e faça o Deploy. O que se jogou no banco que voltou fica nele.
 5. Deu certo: no **Terminal** do contêiner `mopalu-banco`, apague o antigo, para não sobrar dado de jogador fora do prazo (troque `mopalu` depois de `DATABASE` se o antigo tiver outro nome):
 
    ```
@@ -112,8 +112,8 @@ tabelas com as da hora da cópia e apaga o temporário. O banco do jogo não é 
   `a volta da cópia falhou em` traz a data e o tipo da falha, e os **Logs** do jogo dizem o detalhe; "falta espaço" se resolve liberando disco, e "a cópia não abriu" quer dizer cópia estragada: a de amanhã é conferida de novo.
   `a volta da cópia nunca chega a ser provada`: há três cópias e nenhuma prova terminou; o motivo comum é ter sempre mais de 20 pessoas na hora dela. Reinicie o jogo numa hora vazia.
 - **O Deploy falhou:** a aba **Deployments** mostra o motivo.
-- **O jogo abre, mas `/api/estado` mostra `"online":false`:** a `BANCO_SENHA` ou a `BANCO_NOME` mudou, ou o banco está parado; os **Logs** do jogo dizem qual.
+- **`/saude` responde, mas `/api/estado` mostra `"online":false`:** a `BANCO_SENHA` ou a `BANCO_NOME` mudou, ou o banco está parado; os **Logs** do jogo dizem qual.
   Ele tenta de novo sozinho.
 - **A cobertura não apareceu:** o `DONO` está diferente do seu nome de jogador (Folha › Nomes mostra qual é). Corrija, salve e faça o Deploy.
-- **O endereço dá erro 404 ou 502:** o domínio não está no serviço `mopalu-jogo` com a porta `3000`, ou faltou o Deploy depois de criá-lo.
+- **`/saude` dá erro 404 ou 502** (na raiz, o 404 é o normal): o domínio não está no serviço `mopalu-jogo` com a porta `3000`, ou faltou o Deploy depois de criá-lo.
 - **A versão nova veio com defeito:** o conserto é reverter o PR no GitHub, fazer o Merge e mandar outro Deploy.

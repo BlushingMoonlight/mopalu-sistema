@@ -9,14 +9,14 @@ também está lá.
 ## Como o dono trabalha neste projeto
 
 - O orquestrador é o mesmo dos outros projetos. É ele que escreve na lista e faz o Merge, com a CI verde.
-- Ele joga no celular e vai pedindo mudanças. O pedido vira um PR, uma versão nova e um APK assinado, que ele instala por cima da anterior.
+- Só se joga pelo aplicativo de Android (DEC-043). Ele joga no celular e vai pedindo mudanças. O pedido vira um PR, uma versão nova e um APK assinado, que ele instala por cima da anterior.
 - O arquivo só vai para ele no fim, com tudo o que pediu, e com o que conferir no aparelho de verdade.
 - A arte, os sons e os nomes são originais (DEC-002). A imagem do jogo é o bichinho, não o aparelho físico (DEC-021).
 - Detalhe de tela conta: nada quebrado em duas linhas, cortado na borda ou escondido pela barra do sistema, em nenhum dos 8 idiomas.
 
 ## Testar
 
-Os comandos, o Postgres de teste e o que cada teste prova estão no [`README.md`](../README.md#testar). Os testes abrem o jogo em `/#lab`, que expõe
+Os comandos, o Postgres de teste e o que cada teste prova estão no [`README.md`](../README.md#testar). O jogo se abre no computador só para os testes, pelo `testes/arquivos.mjs`, em `/#lab`, que expõe
 `__mopalu`; o `testes/apoio.mjs` tem os atalhos (`abrir`, `cidade`, `jogo`). `CAPTURAS=pasta` guarda fotos das telas. O bichinho dorme de noite: teste
 que o leva à cidade fixa a hora.
 
@@ -47,7 +47,7 @@ O dono pede sempre. As regras, as medidas e os arquivos estão em [`mapa-novo.md
 
 O orquestrador põe no ar pelo [`dokploy.md`](dokploy.md). O endereço nunca entra no repositório. Daí:
 
-1. Confira `/saude` e `/api/estado` (`"online":true`).
+1. Confira `/saude`, `/privacidade.html` e `/api/estado` (`"online":true`). A raiz responde 404: o jogo não sai do servidor.
 2. Teste o online com contas de nomes inventados e **apague essas contas no fim**. Nunca use o nome de jogador do dono: a cobertura fica com a
    primeira conta que entra com ele.
 3. Confira a cópia diária do banco (DEC-032): `/copia` responde `em dia; volta provada em` e a data, uns 10 minutos depois de ligar (DEC-039). Em Actions, rode à mão a "Cópia do banco em dia": ela fica verde.

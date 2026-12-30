@@ -1,8 +1,9 @@
-// O que os testes têm em comum: o servidor de verdade numa porta livre e a página aberta no Chromium, com #lab (que dá acesso ao
+// O que os testes têm em comum: o servidor de verdade numa porta livre e o jogo aberto no Chromium (arquivos.mjs), com #lab (que dá acesso ao
 // jogo por dentro). NAVEGADOR=<caminho> usa outro Chromium; CAPTURAS=<pasta> grava uma foto por caso.
 import {spawn} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import {APP, comoNoAplicativo} from './arquivos.mjs';
 export async function ligar(env = {}) {
   const filho = spawn(process.execPath, [path.join(import.meta.dirname, '../servidor/servidor.mjs')], {env: {...process.env, DATABASE_URL: '', PORT: '0', ...env}, stdio: ['ignore', 'pipe', 'inherit']});
   let saida = '';
@@ -26,13 +27,15 @@ export async function navegador(tresD) {
   const {chromium} = await import('playwright');
   return chromium.launch({executablePath: process.env.NAVEGADOR || undefined, args: tresD ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : ['--disable-gpu', '--disable-3d-apis', '--disable-features=LocalNetworkAccessChecks,PrivateNetworkAccessChecks']});
 }
-export async function abrir(nav, url, {lingua = 'pt', lab = true, tresD = false, dono = false, bicho} = {}) {
+/** `url` é a do `servirJogo`, com o jogo sozinho. Com `servidor`, o jogo abre como dentro do aplicativo e fala com ele. */
+export async function abrir(nav, url, {servidor, lingua = 'pt', lab = true, tresD = false, dono = false, bicho} = {}) {
   const ctx = await nav.newContext({viewport: {width: 412, height: 870}, locale: 'pt-BR'}), pg = await ctx.newPage(), erros = [];
   pg.on('pageerror', e => erros.push(e.message));
   pg.on('console', m => { if (m.type() === 'error' && (tresD || !/WebGL/i.test(m.text()))) erros.push(m.text()); });
-  pg.on('request', r => { if (!r.url().startsWith(url) && !/^(data|blob):/.test(r.url())) erros.push(`pediu algo de fora: ${r.url()}`); });
+  pg.on('request', r => { if (!r.url().startsWith(servidor ? APP : url) && !(servidor && r.url().startsWith(servidor)) && !/^(data|blob):/.test(r.url())) erros.push(`pediu algo de fora: ${r.url()}`); });
   if (dono) await pg.addInitScript(b => localStorage.setItem('mopalu-conta', JSON.stringify({id: 'TESTE', chave: 'x', dono: 1, bicho: b})), bicho);
-  await pg.goto(url + (lab ? '/#lab' : '/'));
+  if (servidor) await comoNoAplicativo(pg, servidor);
+  await pg.goto((servidor ? `${APP}/jogo/index.html` : `${url}/`) + (lab ? '#lab' : ''));
   await pg.waitForFunction(l => (l ? window.__mopalu : document.querySelector('#cast button')), lab);
   await pg.evaluate(l => MopaluLang.set(l), lingua);
   // Um adulto pronto, às 14 h, sem chuva: o ponto de partida de quase todo caso.

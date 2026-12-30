@@ -1,7 +1,8 @@
 // As terras do leste: dá para chegar a tudo, cada missão, lenda, enigma, coleção e passagem funciona do começo ao fim, jogando pelas
 // mesmas funções do botão A. Uso: node testes/mundo.mjs   (SO=<parte do nome>; NAVEGADOR e CAPTURAS: testes/apoio.mjs)
 import assert from 'node:assert/strict';
-import {abrir, ligar, navegador} from './apoio.mjs';
+import {abrir, navegador} from './apoio.mjs';
+import {servirJogo} from './arquivos.mjs';
 
 const abreCidade = async abre => { const j = await abre(); await j.cidade(); await j.jogo(({S}) => { S.pz.mu = null; S.pz.nov = 9; }); return j; };
 const casos = {
@@ -334,7 +335,7 @@ const casos = {
   },
 };
 
-const s = await ligar(), nav = await navegador(false); let ruim = 0;
+const s = await servirJogo(), nav = await navegador(false); let ruim = 0;
 for (const [nome, f] of Object.entries(casos)) {
   if (process.env.SO && !nome.includes(process.env.SO)) continue; let j; const t = Date.now();
   try { j = await f({abre: o => abrir(nav, s.url, o).then(q => (j = q))}); assert.deepEqual(j.erros, []); console.log(`ok   ${nome} (${((Date.now() - t) / 1000).toFixed(1)} s)`); } catch (e) { ruim++; console.log(`RUIM ${nome}: ${e.message.slice(0, 1500)}\n`, j?.erros ?? []); } finally { await j?.fechar().catch(() => {}); }

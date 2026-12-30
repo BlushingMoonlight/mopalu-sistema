@@ -2,13 +2,13 @@
 // três da montanha vão até o fim, o ciclo de vida acontece na cidade e um jogo salvo antigo continua abrindo.
 // Uso: node testes/jogo.mjs   (SO=<parte do nome> roda só esses casos; CAPTURAS e NAVEGADOR: testes/apoio.mjs)
 import assert from 'node:assert/strict';
-import {abrir, ligar, navegador} from './apoio.mjs';
+import {abrir, navegador} from './apoio.mjs';
+import {servirJogo} from './arquivos.mjs';
 
 const casos = {
   async 'abre limpo e guarda no aparelho'({abre}) {
     const j = await abre();
     assert.equal(await j.pg.title(), 'Mopalu, bichinho que conecta');
-    assert.equal(await j.pg.locator('#par').isVisible(), false, 'a conexão entre aparelhos só aparece quando existe');
     await j.cidade();
     await j.jogo(({T}) => { for (let i = 0; i < 100; i++) T.tick(.05); });
     await j.foto('cidade');
@@ -385,6 +385,20 @@ const casos = {
     });
     assert.deepEqual(r, {hora: true, lugares: [14, true, false, true], premio: 180, resta: 6, uma: 45, rega: 1, rega2: 2, morador: 2, palco: 1, mesa: 'Mesa da turma', levou: [2, 0], livre: true, foi: [22, 24], voltou: [100, 30], sem: false, rede: [['ajuda', 4600, 1], 5, 24, 0, 1]});
   },
+  async 'o ícone das ondas leva à cidade, e o jogo salvo da 1.3.3 fica inteiro'({abre}) {
+    const j = await abre(); await j.cidade(); const modo = () => j.jogo(({D}) => D.ui.mode), noAparelho = () => j.jogo(({D, P}) => { P.leave?.(); D.clearQ(); D.go('main', {ic: 0}); });
+    // Pelos botões, como quem joga: cinco vezes o A, e o B.
+    await noAparelho(); await j.jogo(({D}) => { for (const k of 'AAAAAB') D.press(k); }); assert.equal(await modo(), 'praca');
+    // Em pausa, ele não sai pelo ícone: a dica diz por quê, e a tela não fica presa.
+    await noAparelho(); await j.jogo(({D, S}) => { S.P.sleep = false; S.paused = true; D.openIcon(5); S.paused = false; }); assert.equal(await modo(), 'main');
+    // O jogo salvo de antes trazia o número do aparelho, os amigos feitos por conexão e um presente embrulhado: abre, e o presente se desembrulha no caderno.
+    await j.jogo(({D, S}) => { const o = JSON.parse(JSON.stringify(S)); Object.assign(o, {id: 'dvelho123', at: Date.now(), potion: true, gift: ['i', 'ball'], friends: {vizinho: {fr: 70, n: 'VIZI', g: 'F', f: 's2'}}}); delete o.items.ball; D.adopt(o); });
+    await j.pg.reload(); await j.pg.waitForFunction(() => window.__mopalu?.S.friends.vizinho);
+    assert.deepEqual(await j.jogo(({S}) => [S.gift, S.friends.vizinho.fr, S.potion, S.pts >= 3000]), [['i', 'ball'], 70, true, true]);
+    await j.jogo(({D}) => { D.clearQ(); D.go('main', {ic: 0}); D.openIcon(9); for (const k of 'AB') D.press(k); }); await j.foto('desembrulhar'); await j.jogo(({D}) => { D.press('A'); D.press('B'); });
+    assert.deepEqual(await j.jogo(({S}) => [S.gift, !!S.items.ball]), [null, true]);
+    return j;
+  },
   async 'jogo salvo antigo e campo que falta'({abre}) {
     const j = await abre();
     await j.cidade();
@@ -405,7 +419,7 @@ const casos = {
   },
 };
 
-const so = process.env.SO, s = await ligar(), nav = await navegador(), nav3 = await navegador(true);
+const so = process.env.SO, s = await servirJogo(), nav = await navegador(), nav3 = await navegador(true);
 let ruins = 0;
 for (const [nome, caso] of Object.entries(casos)) {
   if (so && !nome.includes(so)) continue;

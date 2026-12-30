@@ -17,7 +17,7 @@ Quem joga só vê na lista os lugares do leste e do mar que já conheceu. Para t
 
 ## A conta do dono
 
-O aplicativo e a página são iguais para todos (DEC-035). A cada entrada no online, o servidor diz se aquela conta é a do dono, pela variável `DONO`
+O aplicativo é igual para todos (DEC-035). A cada entrada no online, o servidor diz se aquela conta é a do dono, pela variável `DONO`
 ([`predio.md`](predio.md#o-dono-da-cobertura)). Se é, o aparelho oferece a cobertura, abre as salas da chave sem o nível 3 e leva a qualquer lugar de um salto. Ele também joga no [modo criativo](criativo.md).
 
 ```mermaid

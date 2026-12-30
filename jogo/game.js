@@ -40,7 +40,7 @@ const LEN={baby:60,kid:1440,teen:4320,adult:10080},MINW={baby:5,kid:10,teen:20,a
 const DEF={baby:["bread","pudding"],kid:["bread","pudding"],teen:["cereal","cone"],adult:["scone","apple"],elder:["sushi","tart"],secret:["scone","apple"]};
 const FK=Object.keys(FOOD),cast=f=>Object.values(C).filter(f);
 const nowLocal=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours(),d.getMinutes(),d.getSeconds())};
-const fresh=()=>({v:1,r2:1,st:"off",t:nowLocal(),ms:0,sound:true,h24:false,paused:false,owner:"",bd:[1,1],pts:0,don:0,king:0,foods:{},items:{},souv:{},friends:{},hist:[],par:[],gen:1,codes:{},potion:false,gift:null,P:null,egg:1,log:[],at:0,id:"d"+Math.random().toString(36).slice(2,10),cur:{},pass:"",luck:3,grp:"first",g:null});
+const fresh=()=>({v:1,r2:1,st:"off",t:nowLocal(),ms:0,sound:true,h24:false,paused:false,owner:"",bd:[1,1],pts:0,don:0,king:0,foods:{},items:{},souv:{},friends:{},hist:[],par:[],gen:1,codes:{},potion:false,gift:null,P:null,egg:1,log:[],at:0,cur:{},pass:"",luck:3,grp:"first",g:null});
 let S=fresh(),snap=null;
 const D=()=>new Date(S.t),hm=()=>{const d=D();return d.getUTCHours()*60+d.getUTCMinutes()},md=()=>{const d=D();return(d.getUTCMonth()+1)*100+d.getUTCDate()};
 const stg=()=>C[S.P.f].st,grp=()=>{const c=C[S.P.f];return c.st==="adult"||c.st==="teen"||c.st==="kid"?c.grp:c.st},rate=()=>RT[C[S.P.f].st==="kid"?"kid":grp()];
@@ -146,7 +146,7 @@ function openIcon(i){const p=S.P;
  if(S.fam){if(i===7&&S.fam.sick){S.fam.sick=0;return play(2500,t=>{pet(me(),"joy",k5(t),0,14);pet(S.next.g==="M"?"bbM":"bbF","joy",k5(t),16,14)},{end:home,snd:SOM.good})}if(![1,9].includes(i))return nope(home)}
  if(p.sleep&&![1,8,9].includes(i))return tune(SOM.no);
  if(!p.light&&![1,8,9].includes(i))return tune(SOM.no);
- [,status,food,toilet,activity,link,discipline,medicine,lights,notebook][i]()}
+ [,status,food,toilet,activity,()=>goOut(),discipline,medicine,lights,notebook][i]()}
 function status(){const p=S.P,h=(n,y)=>{for(let i=0;i<4;i++)t8(i<n?"heart":"hollow",i*8,y)};pages(6,i=>{
  if(i===0){text("HUNGRY",1,1);h(Math.min(4,p.hu),7);text("HAPPY",1,16);h(Math.min(4,p.ha),22)}
  if(i===1){ctext("TRAINING",5);frame(0,14,32,9);for(let k=0;k<p.tr;k++)box(2+k*3-(k>4?0:0),16,2,5)}
@@ -258,32 +258,8 @@ const pretendente=()=>{const L=S.P.luck,g=one(L<=1?["fragil","teimoso"]:L===2?["
 function matchmaker(){const f=pretendente();
  play(2500,t=>{pet("oF","joy",k5(t),16,14);pet(me(),"open",0,-4,14)},{end:()=>go("menu",{ic:0,o:["YES","NO"],cur:1,love:f,title:["LOVE?"],back:()=>{S.mm=0;home()},pick:i=>{S.mm=0;if(i){save();return home()}wedding({f,n:C[f].n.toUpperCase().slice(0,5),luck:1},true)}}),snd:SOM.good})}
 function wedding(m,arr){const f=me();marry(m,arr);seq([[3000,t=>{const x=Math.min(4,Math.floor(t/300));pet(f,"open",0,x-2,14);pet(m.f,"open",0,18-x,14,1)},{snd:SOM.wed}],[3000,t=>{pet(f,"joy",0,1,14);pet(m.f,"joy",0,15,14,1);t8("heart",12,3-k5(t))}],[3000,t=>{buf.fill(1);const k=Math.floor(t/250)%6;for(const[x,y]of[[9,9],[23,14],[14,22]])for(let a=0;a<8;a++)px(x+Math.round(Math.cos(a*.785)*k*1.4),y+Math.round(Math.sin(a*.785)*k*1.4),0)}],[3500,t=>{pet(f,"joy",k5(t),0,14);pet(S.next.g==="M"?"bbM":"bbF","joy",k5(t),16,14);t8("star",13,2)},{snd:SOM.good}]],home)}
-/* ---------- conexão ---------- */
-const NET={room:null,id:"p"+Math.random().toString(36).slice(2,9),want:null,until:0,peer:null,sid:null,last:0};
-const vis=()=>({f:me(),n:S.P.name,g:S.P.g,o:S.id,luck:S.P.luck,ad:S.P.adG,gift:S.gift,day:S.P.m>=1440&&stg()==="adult"||stg()==="elder",tr:S.P.tr});
-const clean=o=>{if(!o||typeof o!=="object"||!Object.hasOwn(C,o.f)||!/^[A-Z0-9.]{1,10}$/.test(o.n)||!["M","F"].includes(o.g)||!/^[a-z0-9]{3,20}$/.test(o.o))return null;const gf=Array.isArray(o.gift)&&["f","i"].includes(o.gift[0])&&Object.hasOwn(o.gift[0]==="f"?FOOD:ITEM,o.gift[1])?[o.gift[0],o.gift[1]]:null;return{f:o.f,n:o.n,g:o.g,o:o.o,luck:clamp(+o.luck||1,1,5),ad:Object.hasOwn(RT,o.ad)?o.ad:"normal",gift:gf,day:!!o.day,tr:clamp(+o.tr||0,0,10)}};
-function link(){const p=S.P;if(p.sleep||!petsOK()||calling()||S.fam)return tune(SOM.no);menu(["GAME","PRESENT","VISIT","PLAZA"],i=>i===3?goOut():standby(["GAME","PRESENT","VISIT"][i]),home,{key:"link"})}
-function standby(kind){NET.want=kind;NET.until=T+45000;NET.sid=null;NET.last=0;go("wait",{ic:5})}
-function send(t,d){try{const r=NET.room?.emit(t,d);r?.catch?.(()=>{})}catch{}}
-function netTick(){if(ui.mode!=="wait")return;if(T>NET.until){NET.want=null;play(2500,()=>{t8("heart",0,18);t8("heart",25,18);for(let i=0;i<7;i++){px(13+i,18+i);px(19-i,18+i)}ctext("FAIL",4)},{end:home,snd:SOM.bad});return}if(T-NET.last>1100){NET.last=T;send("hi",{id:NET.id,want:NET.want,me:vis()})}}
-function onHi(d){if(ui.mode!=="wait"||!NET.want||!d||typeof d!=="object"||d.id===NET.id||typeof d.id!=="string")return;const o=clean(d.me);if(!o)return;if(o.o===S.id){hint("Os dois aparelhos estão com o mesmo bichinho. Em um deles, escolha Aparelho 2, abaixo.",6000);return}if(NET.id<d.id){const sid=Math.random().toString(36).slice(2,10),q=decide(NET.want,vis(),o);const m={sid,to:d.id,a:vis(),...q};for(const w of[0,400,900])setTimeout(()=>send("go",m),w);meet(q,o,true)}}
-function onGo(d){if(ui.mode!=="wait"||!d||d.to!==NET.id)return;const o=clean(d.a);if(!o||!["GAME","PRESENT","VISIT","WED"].includes(d.kind))return;meet({kind:d.kind,win:!!d.win,pr:Array.isArray(d.pr)?d.pr.map(x=>String(x)):[],sub:clamp(d.sub|0,0,3)},o,false)}
-const GF=()=>{let r=Math.random()*100;for(const[k,c]of[["ball",10],["cake",15],["flower",25],["bigpoop",25],["ghost",15],["skull",10]])if((r-=c)<0)return k;return"flower"},GV={ball:15,cake:10,flower:5,bigpoop:-3,ghost:-5,skull:-10,gift:10};
-function decide(kind,a,b){const fr=S.potion?100:(S.friends[b.o]?.fr||0);if(a.g!==b.g&&a.day&&b.day&&(C[a.f].st===C[b.f].st)&&(fr>90||fr>80&&Math.random()<.7))return{kind:"WED",win:true,pr:[],sub:0};
- const pg=x=>x.gift?"gift":x.tr<4&&Math.random()<.35?one(["bigpoop","ghost"]):GF();return{kind,win:Math.random()<.5,pr:[pg(a),pg(b)],sub:rnd(kind==="GAME"?3:4)}}
-/* lead: quem decidiu; pr[0] é o presente de quem decidiu */
-function meet(q,o,lead){NET.want=null;NET.last=0;home();const p=S.P,win=lead?q.win:!q.win,me0=me(),fr=S.friends[o.o]||(Object.keys(S.friends).length<50?S.friends[o.o]={fr:0}:null);
- const add=v=>{if(fr){fr.fr=S.potion?100:clamp(fr.fr+v,0,100);S.potion=false;fr.n=o.n;fr.g=o.g;fr.f=o.f}save();if(!bulk)saveSnap()};note("Conectou com "+o.n);
- const hello=[[2500,t=>{ctext("CONNECT",3);t8("heart",0,15);t8("heart",25,15);const k=Math.floor(t/200)%4;for(let i=0;i<=k;i++)for(let y=0;y<7;y++)px(9+i*4+(y===0||y===6?0:1),15+y)},{skip:false,snd:SOM.link}],[2500,t=>{pet(me0,"open",k5(t),0,14);pet(o.f,"open",k5(t),Math.max(16,32-Math.floor(t/100)),14,1);ctext(o.n,4)}]];
- const end=()=>{home();if(!fr)msg(["SORRY!","LIST","FULL"])};
- if(q.kind==="WED"){add(5);return seq(hello,()=>wedding({f:o.f,n:o.n,luck:o.luck,ad:o.ad},false))}
- if(q.kind==="GAME"){add(5);p.ha=clamp(p.ha+(win?1:-1),0,5);if(p.ha)delete p.call.ha;const pts=win?50:10;S.pts=Math.min(99999,S.pts+pts);save();
-  const show=[t=>{const h=Math.min(5,Math.floor(t/900));for(let i=0;i<h;i++){frame(1,24-i*5,6,5);frame(25,24-i*5-(i===4?0:0),6,5)}pet(me0,"open",k5(t),4,14);pet(o.f,"open",k5(t),14,14,1)},t=>{const w=Math.round(Math.sin(t/300)*2);t8("ball",4+w,22);t8("ball",20-w,22);pet(me0,"open",0,w,7);pet(o.f,"open",0,16-w,7,1)},t=>{const k=Math.floor(t/200);t8("car",(k*2+(win?4:0))%40-8,4);t8("car",(k*2+(win?0:4))%40-8,20);chk(28,0,3,30)},t=>{const r=2+Math.floor(t/700);for(const x of[7,24])for(let a=0;a<24;a++)px(x+Math.cos(a*.26)*r,9+Math.sin(a*.26)*r);pet(me0,"mad",Math.floor(t/200)%2,-1,14);pet(o.f,"mad",Math.floor(t/200)%2,17,14,1)}][q.sub];
-  return seq([...hello,[5000,show,{skip:false,snd:SOM.link}],[3200,t=>{if(win){ctext("EXCEL-",1);ctext("LENT!",7)}else ctext("LOSE...",3);pet(me0,win?"joy":"mad",0,8,14-(win&&k5(t)?3:0))},{snd:win?SOM.good:SOM.bad}],[2000,()=>{ctext("+"+pts+"P",12)},{snd:SOM.coin}]],end)}
- if(q.kind==="PRESENT"){const mine=lead?q.pr[1]:q.pr[0],theirs=lead?q.pr[0]:q.pr[1],k=Object.hasOwn(GV,mine)?mine:"flower",v=GV[k];const real=k==="gift"&&o.gift;add(v);if(S.gift&&theirs==="gift")S.gift=null;if(real)give(...real);p.ha=clamp(p.ha+(v>0?1:-1),0,5);if(p.ha)delete p.call.ha;save();const art=real?cat(...real).art:k==="gift"?"flower":k;
-  return seq([...hello,[2500,()=>{frame(4,8,24,13);ctext("AWAY",12)}],[2500,t=>{pet(o.f,"ok",k5(t),16,14,1);card("gift",0,14)}],[3000,t=>card(art,8,6-k5(t)),{snd:v>0?SOM.good:SOM.bad}],[2600,t=>{pet(me0,v>0?"joy":"mad",k5(t),8,14);t8(v>0?"sun":"anger",24,1)}]],()=>{if(k==="skull")sicken("presente ruim");end()})}
- add(5);p.ha=Math.min(5,p.ha+1);heal();save();const V=[t=>{const s=Math.round(Math.sin(t/500)*4);for(let x=0;x<32;x++)px(x,26+Math.round((x-16)/16*s));px(15,28);px(16,28);px(14,29);px(17,29);pet(me0,"joy",0,0,10-s);pet(o.f,"joy",0,16,10+s,1)},t=>{const a=t/500;pet(me0,"joy",0,8+Math.round(Math.cos(a)*8),14);pet(o.f,"joy",0,8-Math.round(Math.cos(a)*8),14,1)},t=>{t8("ball",12+Math.round(Math.sin(t/350)*8),4+Math.abs(Math.floor(t/150)%8-4));pet(me0,"open",k5(t),0,14);pet(o.f,"open",k5(t+500),16,14,1)},t=>{pet(me0,"joy",k5(t),0,14);pet(o.f,"joy",k5(t),16,14,1);t8("note",k5(t)*4+4,2);t8("note2",22-k5(t)*4,3)}][q.sub];
- seq([...hello,[7000,V,{snd:SOM.song}],[2500,t=>{pet(me0,"joy",k5(t),8,14);t8("sun",24,1)},{snd:SOM.good}]],end)}
+/* o que a cidade e o online leem dele */
+const vis=()=>({f:me(),n:S.P.name,g:S.P.g,luck:S.P.luck,ad:S.P.adG,day:S.P.m>=1440&&stg()==="adult"||stg()==="elder"});
 /* ---------- datas ---------- */
 const DATE={year:t=>{chk(0,0,32,3);pet(me(),"joy",k5(t),8,14);t8("star",0,5+k5(t));t8("star",24,5+k5(t+500))},winter:t=>{for(let i=0;i<14;i++)px((i*7+Math.floor(t/300))%32,(i*5+Math.floor(t/200))%22);frame(2,20,8,8);frame(3,14,6,6);pet(me(),"open",k5(t),16,14)},easter:t=>{t8("bunny",Math.floor(t/200)%34-9,1);t8("egg",Math.floor(t/200)%34,1);pet(me(),"open",k5(t),8,14)},school:t=>{frame(0,8,14,20);for(let i=0;i<4;i++)box(3,12+i*4,8,1);pet(me(),"ok",k5(t),16,14)},hall:t=>{card("pump",0,14);t8("ghost",16+k5(t)*6,1);pet(me(),"open",k5(t),16,14)},thanks:t=>{card("turkey",0,14);pet(me(),"joy",k5(t),16,14)},xmas:t=>{blit(x2(T8.tree),0,14);t8("star",4,k5(t)?5:6);pet(me(),"joy",k5(t),16,14)},eve:t=>{if(t<3500){pet("oM","ok",k5(t),16-Math.floor(t/500),14,1);t8("cap",20-Math.floor(t/500),7)}else card("gift",16,14);pet(me(),"zz",0,-2,14)},birth:t=>{ctext("HAPPY",3);ctext("BIRTH",11);ctext("DAY",19);if(k5(t))frame(0,0,32,28)}};
 /* rotina por grupo */
@@ -324,7 +300,6 @@ function draw(){buf.fill(0);const m=ui.mode;
   const o=ui.o.slice(pg,pg+2);o.forEach((s,i)=>{const y=y0+i*(ui.love?8:ui.o.includes("TIME OUT")||ui.o.includes("DOWN-LOAD")?14:10),r=({"PASS-WORD":["PASS-","WORD"],SOUVENIR:["SOUVE-","NIR"],"TIME OUT":["TIME","OUT"],"DOWN-LOAD":["DOWN-","LOAD"]})[s]||[s];r.forEach((l,j)=>text(l,ui.love?4:5,y+j*6));if(ui.cur===pg+i)arrow("R",0,y-1,1)});if(ui.o.length>2){box(13,25,5,1);box(14,26,3,1);px(15,27)}}
  else if(m==="pages")ui.draw(ui.i);
  else if(m==="play")ui.draw();
- else if(m==="wait"){ctext("STAND",6);ctext("BY",13);const k=Math.floor(T/400)%4;for(let i=0;i<k;i++)box(11+i*4,22,2,2)}
  else if(m==="code"){pet("n5","open",0,8,8);for(let i=0;i<ui.s.length;i++)box(i*4+1,26,2,2)}
  else if(m==="digits"){if(ui.title)ui.title.split(" ").forEach((s,i)=>ctext(s,1+i*7));const pr=ui.n>5?5:ui.n;ui.s.forEach((d,i)=>{const x=2+(i%pr)*6,y=(ui.title?19:7)+Math.floor(i/pr)*10;if(i===ui.i){box(x-1,y-1,5,7);text(d,x,y,0)}else text(d,x,y)})}
  else if(m==="name"){const l=ui.title.split(" ");l.forEach((s,i)=>ctext(s,1+i*7));for(let i=0;i<5;i++)box(2+i*6,27,4,1);if(k5(T))box(2,20,4,6)}
@@ -341,7 +316,7 @@ const attn=()=>calling()||!!(S.fam?.sick)||!!S.mm&&S.st==="on";
 function paint2d(){const c=$("scr").getContext("2d"),r=$("scr").getBoundingClientRect(),q=Math.max(4,Math.floor(r.width*Math.min(devicePixelRatio||1,3)/W));if(c.canvas.width!==q*W){c.canvas.width=q*W;c.canvas.height=q*H}c.fillStyle="#e4ecd6";c.fillRect(0,0,q*W,q*H);for(let i=0;i<W*H;i++){c.fillStyle=buf[i]?"#16232cf0":"#1c2a3309";c.fillRect(i%W*q,Math.floor(i/W)*q,q-1,q-1)}}
 let pzUI=false;function pzSync(){const p=ui.mode==="praca";if(p===pzUI)return;pzUI=p;document.body.classList.toggle("pz",p);D3?.close(p);if(!p){dir(null);PZ.setRun(false);PZ.leave();closeType();document.activeElement?.blur?.()}}
 function render(){pzSync();if(pzUI&&!sc){const f=PZ.frame(T);pzSync();if(pzUI){if(f){if(D3)D3.photo(f);else{const c=$("scr"),x=c.getContext("2d");if(c.width!==640){c.width=640;c.height=704}x.drawImage(f,0,0)}}D3?.frame(T);return}}
- draw();if(D3){D3.screen(buf,ui.ic,attn());D3.signal(ui.mode==="wait");D3.frame(T);return}paint2d();document.querySelectorAll(".ics svg").forEach((e,i)=>e.classList.toggle("on",i<9?ui.ic===i+1:attn()))}
+ draw();if(D3){D3.screen(buf,ui.ic,attn());D3.frame(T);return}paint2d();document.querySelectorAll(".ics svg").forEach((e,i)=>e.classList.toggle("on",i<9?ui.ic===i+1:attn()))}
 /* ---------- botões ---------- */
 const novoOvo=()=>{S.gen=1;S.grp="first";S.luck=3;S.g=null;S.st="egg";S.egg=1;S.ms=0;S.P=null;S.mm=0;note("Ovo novo");tune(SOM.start);save()};
 /* o visor mostra NAME e a tela do nome abre por cima; o B abre de novo se ela sumir */
@@ -357,7 +332,6 @@ function press(k){wake();idle=T;
  if(S.st==="dying")return;tune(SOM.key);
  if(m==="menu"){if(k==="A"&&ui.alt&&ui.cur===1)return ui.alt();if(k==="A"){ui.cur=(ui.cur+1)%ui.o.length;if(ui.key)S.cur[ui.key]=ui.cur}else if(k==="C")ui.back();else ui.pick(ui.cur);return}
  if(m==="pages"){if(ui.key?.(k))return;if(k==="A")ui.i=(ui.i+1)%ui.n;else if(k==="C")ui.back();else if(ui.pick)ui.pick(ui.i);else ui.i=(ui.i+1)%ui.n;return}
- if(m==="wait"){if(k==="C"){NET.want=null;home()}return}
  if(m==="code"){ui.s+=k;if(ui.s.length===8)useCode(ui.s);return}
  if(m==="digits"){if(k==="A")ui.s[ui.i]=(ui.s[ui.i]+1)%10;else if(k==="C"){if(ui.i)ui.i--;else ui.back()}else if(++ui.i>=ui.n)ui.cb(ui.s);return}
  if(m==="name"){escreveNome();return}
@@ -382,7 +356,7 @@ for(const k of"ABC"){const b=$("k"+k.toLowerCase());b.addEventListener("pointerd
 addEventListener("keydown",e=>{const k=e.key.toUpperCase();if(e.target.tagName!=="INPUT"&&!folha.aberta&&"ABC".includes(k)&&k.length===1&&!e.repeat&&!e.ctrlKey&&!e.metaKey)dn(k)});
 addEventListener("keyup",e=>{const k=e.key.toUpperCase();if("ABC".includes(k)&&k.length===1)up(k)});
 /* ---------- laço ---------- */
-let last=Date.now(),speed=1;const free=()=>!(sc&&sc.skip===false)&&!["play","wait","name","set"].includes(ui.mode);
+let last=Date.now(),speed=1;const free=()=>!(sc&&sc.skip===false)&&!["play","name","set"].includes(ui.mode);
 function events(){while(evq.length)queue.push(evq.shift());if(queue.length>12)queue=queue.slice(-12);
  while(queue.length&&(ui.mode==="praca"||free()||["die","dead","born","newgen"].includes(queue[0][0]))){const[n,d]=queue.shift();
   if(ui.mode==="praca"&&["born","newgen","die","dead","evo","mm"].includes(n)){PZ.vida(n,d);continue}
@@ -395,7 +369,7 @@ function events(){while(evq.length)queue.push(evq.shift());if(queue.length>12)qu
 let erros=0;function loop(){requestAnimationFrame(loop);try{passo()}catch(e){if(erros++<5){console.error(e);PZ.REDE.falha(e)}}}
 function passo(){T=performance.now();const now=Date.now(),d=Math.max(0,now-last);last=now;
  if(dono())enche();window.MopaluLang?.confere();if(running()){const f=speed>1&&d<3000;if(!(f&&(sc||S.st==="name"||ui.mode==="play")))advance(d*(f?speed:1));if(evq.length)save()}
- events();netTick();if(ui.mode==="play"&&!sc)ui.tick?.();
+ events();if(ui.mode==="play"&&!sc)ui.tick?.();
  if(sc&&T-sc.t0>=sc.dur){const e=sc.end;sc=null;e&&e()}
  if(!sc&&S.st==="name"&&ui.mode==="main")askName();
  if(!sc&&(ui.ic&&ui.mode==="main"||["menu","pages","digits","code"].includes(ui.mode))&&T-idle>12000)home();
@@ -434,35 +408,27 @@ serve:i=>!!ITEM[i]&&i!=="potion"&&i!=="chest"&&ITEM[i].art!=="ticket",
 brinca(i){const p=S.P;if(!petsOK()||p.sleep||ADULT.has(i)&&!["adult","elder","secret"].includes(stg()))return false;if(ITEM[i].once)take("i",i);p.ha=Math.min(5,p.ha+1);heal();save();return true}};
 const PZ=window.makePraca({tenho,pode,gasta,cuida,mus:MUS,ac:()=>ac,som(){wake();S.sound=!S.sound;if(S.sound)tune(SOM.good);else hush();MUS.sync();sync();save()},feed,wc,SNK,DEF:()=>DEF[stg()],digita:(...a)=>digita(...a),fundo,escreve:()=>openType(1),S:()=>S,C,pose,t16,T8,tune,hush,SOM,shop,cat,give,take,FOOD,ITEM,PT,heal,save,home});
 /* ---------- salvar ---------- */
-let slot=1;try{slot=localStorage.getItem("mopalu-slot")==="2"?2:1}catch{}
-let KEY="mopalu-v1-"+slot,base=null;const DEV=Math.random().toString(36).slice(2);let cloud=null,dirty=false,isNew=true,lastC=0;
-function save(){if(S.st==="off")return;S.at=Date.now();dirty=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
-function push(force){if(!cloud||!dirty||S.st==="off"||(!force&&Date.now()-lastC<15000))return;dirty=false;lastC=Date.now();cloud.set({json:JSON.stringify(S),snap:snap||"",at:S.at,dev:DEV}).catch(()=>{dirty=true})}
+const KEY="mopalu-v1-1";
+function save(){if(S.st==="off")return;S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
 function adopt(o){if(!o||o.v!==1)return;S=Object.assign(fresh(),o);if(!o.r2){const n={};for(const k in S.souv){const q=+k;n[q>27?17:q>24?q-11:[13,10,11,12,9][Math.floor(q/5)]]=1}S.souv=n;S.r2=1}sc=null;queue=[];evq=[];ui={mode:"main",ic:0};const gap=Date.now()-S.at;last=Date.now();
  if(gap>0&&running()){bulk=true;advance(Math.min(gap,90*864e5));bulk=false;const nm=evq.some(e=>e[0]==="newgen"),b=evq.some(e=>e[0]==="born");evq=[];if(b)ev("born");else if(nm)ev("newgen");if(calling())ev("call");saveSnap();PZ.away(gap)}
  sync();save()}
-const loadLocal=()=>{isNew=true;try{snap=localStorage.getItem(KEY+"-snap");const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.v===1){adopt(o);isNew=false}}catch{}};loadLocal();
-const pull=async first=>{const c=cloud,s=await c.get();if(c!==cloud)return false;if(s.metadata?.fromCache&&!s.exists)return false;const d=s.exists?s.data():null;if(d&&d.dev!==DEV&&(d.at>S.at||first&&isNew&&S.st==="off")){snap=d.snap||snap;adopt(JSON.parse(d.json))}return true};
-const hook=async()=>{if(!base)return;const n=slot;cloud=base(n);let ok=false;try{ok=await pull(true)}catch{}if(n!==slot)return;if(!ok){cloud=null;return}dirty=true;push(true)};
-function setSlot(n){if(n===slot)return;save();push(true);cloud=null;slot=n;KEY="mopalu-v1-"+n;try{localStorage.setItem("mopalu-slot",n)}catch{}S=fresh();snap=null;sc=null;queue=[];evq=[];ui={mode:"main",ic:0};NET.want=null;loadLocal();sync();hook()}
-(async()=>{try{const u=await window.claude?.use?.("user"),db=await window.claude?.use?.("db");if(!u||!db)return;const id=await u.id();if(!id)return;base=n=>db.collection("data/users/"+id).doc("duo"+n);await hook()}catch{cloud=null}})();
-(async()=>{try{const r=await window.claude?.use?.("room");if(!r)return;NET.room=r;$("par").hidden=false;const get=f=>(a,b)=>{const d=a&&a.data!==undefined?a.data:a;f(d)};r.on("hi",get(onHi));r.on("go",get(onGo));sync()}catch{}})();
-setInterval(()=>{if(!document.hidden)save();push()},20000);
-let hid=0;document.addEventListener("visibilitychange",async()=>{if(document.hidden){save();hid=S.at;push(true);hush();PZ.TER.oculto();PZ.SOM.para();MUS.stop()}else if(cloud&&Date.now()-hid>20000){try{const s=await cloud.get(),d=s.exists&&s.data();if(d&&d.dev!==DEV&&d.at>hid){snap=d.snap||snap;adopt(JSON.parse(d.json))}}catch{}}});
-addEventListener("pagehide",()=>{save();push(true)});
+try{snap=localStorage.getItem(KEY+"-snap");const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.v===1)adopt(o)}catch{}
+setInterval(()=>{if(!document.hidden)save()},20000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden){save();hush();PZ.TER.oculto();PZ.SOM.para();MUS.stop()}});
+addEventListener("pagehide",save);
 /* ---------- dicas e bancada ---------- */
 let ht="",hU=0,shown="";const hint=(t,ms=3500)=>{ht=t;hU=T+ms};
-const ICN=["","Estado dele","Comida","Banheiro","Jogos, itens e loja","Conexão","Disciplina","Remédio","Luz","Caderno"];
+const ICN=["","Estado dele","Comida","Banheiro","Jogos, itens e loja","Cidade","Disciplina","Remédio","Luz","Caderno"];
 function tip(){let t=T<hU?ht:"";const p=S.P,m=ui.mode;
- if(!t&&m==="praca")t=PZ.tip();if(!t)t=S.paused?"Em pausa: ele não cresce, só o relógio anda.":m==="set"?(ui.bd?"Seu aniversário: A muda, B troca dia e mês, C confirma.":"A muda, B avança, C confirma."):m==="name"?"Aperte B para escrever o nome.":S.st==="off"?"Aperte B para acertar a data e a hora.":sc?shown:m==="clock"?"A troca 12 e 24 horas, B volta, A + C acerta.":m==="wait"?(NET.room?"Procurando outro Mopalu com esta página aberta…":"Sem rede aqui. Use o vizinho de teste, na bancada."):m==="code"?"Digite o código secreto com os botões.":m==="digits"?"A muda o número, B avança, C volta.":m==="play"?"Valendo!":m==="menu"||m==="pages"?"A troca, B confirma, C volta.":S.st==="egg"?"O ovo choca em 1 minuto.":S.st==="dying"?"Ele está indo embora…":S.st==="dead"?"Ele virou estrela. A + C traz um ovo novo.":S.fam?(S.fam.sick?"O bebê adoeceu. Dê remédio.":"Nasceu o bebê! O adulto cuida dele até a meia-noite de amanhã."):ui.ic?`${ICN[ui.ic]}: aperte B para abrir.`:S.mm?"A casamenteira chegou! Aperte qualquer botão.":!p?"":p.sleep?(p.light?"Dormiu com a luz acesa. Apague na lua.":"Dormindo. Boa noite."):p.sick?"Está doente. Dê remédio.":p.tooth?"Está com cárie. Dê remédio.":p.call.hu!=null?"Está com fome.":p.call.ha!=null?"Está triste. Dê um lanche ou jogue.":p.call.scold!=null?"Chamou sem motivo: use TIME OUT no apito.":p.call.praise!=null?"Quer um elogio: use PRAISE no apito.":p.pre?"Quer ir ao banheiro, rápido!":yawn()?"Está com sono. Apague a luz.":p.poop?"Tem sujeira. Use o banheiro.":!p.hu?"Está com fome.":!p.ha?"Está triste. Dê um lanche ou jogue.":"Tudo bem com ele. A escolhe um ícone.";
+ if(!t&&m==="praca")t=PZ.tip();if(!t)t=S.paused?"Em pausa: ele não cresce, só o relógio anda.":m==="set"?(ui.bd?"Seu aniversário: A muda, B troca dia e mês, C confirma.":"A muda, B avança, C confirma."):m==="name"?"Aperte B para escrever o nome.":S.st==="off"?"Aperte B para acertar a data e a hora.":sc?shown:m==="clock"?"A troca 12 e 24 horas, B volta, A + C acerta.":m==="code"?"Digite o código secreto com os botões.":m==="digits"?"A muda o número, B avança, C volta.":m==="play"?"Valendo!":m==="menu"||m==="pages"?"A troca, B confirma, C volta.":S.st==="egg"?"O ovo choca em 1 minuto.":S.st==="dying"?"Ele está indo embora…":S.st==="dead"?"Ele virou estrela. A + C traz um ovo novo.":S.fam?(S.fam.sick?"O bebê adoeceu. Dê remédio.":"Nasceu o bebê! O adulto cuida dele até a meia-noite de amanhã."):ui.ic?`${ICN[ui.ic]}: aperte B para abrir.`:S.mm?"A casamenteira chegou! Aperte qualquer botão.":!p?"":p.sleep?(p.light?"Dormiu com a luz acesa. Apague na lua.":"Dormindo. Boa noite."):p.sick?"Está doente. Dê remédio.":p.tooth?"Está com cárie. Dê remédio.":p.call.hu!=null?"Está com fome.":p.call.ha!=null?"Está triste. Dê um lanche ou jogue.":p.call.scold!=null?"Chamou sem motivo: use TIME OUT no apito.":p.call.praise!=null?"Quer um elogio: use PRAISE no apito.":p.pre?"Quer ir ao banheiro, rápido!":yawn()?"Está com sono. Apague a luz.":p.poop?"Tem sujeira. Use o banheiro.":!p.hu?"Está com fome.":!p.ha?"Está triste. Dê um lanche ou jogue.":"Tudo bem com ele. A escolhe um ícone.";
  if(t!==shown||tipL!==LG()+window.MopaluLang?.sexo()){shown=t;tipL=LG()+window.MopaluLang?.sexo();const e=$("hint");e.textContent=TR(t);e.style.fontSize="";if(ui.mode==="praca"){const r=(Math.min(innerWidth,576)-34)/e.scrollWidth;if(r<1)e.style.fontSize=Math.max(10.5,Math.floor(15*r*2)/2)+"px"}}if($("bench").open&&T-nT>500){nT=T;bench()}if($("pw").textContent!==daily().replace(/(.{5})/,"$1 "))$("pw").textContent=daily().replace(/(.{5})/,"$1 ")}
 let nT=0,lg="",tipL="";const LG=()=>window.MopaluLang?.get()||"pt",TR=s=>window.MopaluTr?window.MopaluTr(s):s;
 function bench(){const p=S.P,a=S.st==="on"&&p,d=D(),r=[["Data",pad2(d.getUTCDate())+"/"+pad2(d.getUTCMonth()+1)+" "+pad2(d.getUTCHours())+":"+pad2(d.getUTCMinutes())],["Forma",p?C[p.f].n:"Ovo"],["Fome",a?p.hu+"/6":"–"],["Felicidade",a?p.ha+"/5":"–"],["Treino",a?p.tr+"/10":"–"],["Peso",a?p.wt+" lb":"–"],["Erros físicos",p?.ph??0],["Erros mentais",p?.me??0],["Doenças na fase",p?.ills??0],["Muda em",a&&LEN[stg()]?Math.max(0,LEN[stg()]-p.m)+" min":"–"],["Geração",S.gen],["Moedas",tenho()]];
  $("nums").replaceChildren(...r.map(([k,v])=>{const e=document.createElement("div"),b=document.createElement("b");b.textContent=v;e.append(k+" ",b);return e}));const l=S.log.join();if(l!==lg){lg=l;$("log").replaceChildren(...[...S.log].reverse().map(t=>{const i=document.createElement("li");i.textContent=t;return i}))}}
-function sync(){$("snd").setAttribute("aria-checked",S.sound);$("pau").setAttribute("aria-checked",S.paused);$("ovo").hidden=S.st!=="dead";$("pau").hidden=S.st!=="on";folha.pinta();document.querySelectorAll("#spd button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.s===speed));document.querySelectorAll("#slot button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.n===slot))}
+function sync(){$("snd").setAttribute("aria-checked",S.sound);$("pau").setAttribute("aria-checked",S.paused);$("ovo").hidden=S.st!=="dead";$("pau").hidden=S.st!=="on";folha.pinta();document.querySelectorAll("#spd button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.s===speed))}
 $("snd").onclick=()=>{wake();S.sound=!S.sound;if(S.sound)tune(SOM.good);else{hush();PZ.SOM.para()}MUS.sync();sync();save()};
 $("pau").onclick=()=>{if(S.st!=="on")return hint("A pausa funciona com o bichinho vivo.");S.paused=!S.paused;if(S.paused){sc=null;home()}sync();save()};
-$("slot").onclick=e=>{const b=e.target.closest("button");if(b)setSlot(+b.dataset.n)};
 $("spd").onclick=e=>{const b=e.target.closest("button");if(b){speed=+b.dataset.s;sync()}};
 const live=()=>{if(S.st==="on"&&!S.paused&&!S.fam)return true;hint("Isso só funciona com o bichinho vivo, sem pausa e sem bebê.");return false};
 const skip=n=>{if(["off","dead","name"].includes(S.st)||S.paused)return hint("Comece o jogo primeiro.");advance(n);save()};
@@ -470,7 +436,6 @@ $("h1").onclick=()=>skip(36e5);$("d1").onclick=()=>skip(864e5);
 $("p5").onclick=()=>{if(S.st==="off")return hint("Comece o jogo primeiro.");S.pts=Math.min(99999,S.pts+5000);hint("Mais 5.000 moedas.");save()};
 $("sick").onclick=()=>{if(live()&&!S.P.sick){sicken("teste");save()}};
 $("mm").onclick=()=>{if(!live())return;if(stg()!=="adult"||S.P.sleep)return hint("A casamenteira só visita adulto acordado.");S.mm=10;ev("mm")};
-$("nb").onclick=()=>{if(!live())return;const p=S.P;if(p.sleep||!petsOK()||calling())return hint("Ele precisa estar acordado, saudável e sem chamar.");sc=null;home();const st=stg()==="adult"?"adult":stg()==="elder"?"elder":"kid",o={f:st==="elder"?(p.g==="M"?"oF":"oM"):st==="kid"?"k3":"s2",n:"VIZI",g:p.g==="M"?"F":"M",o:"vizinho",luck:3,ad:"normal",gift:null,day:true,tr:8};const q=decide(one(["GAME","PRESENT","VISIT"]),vis(),o);meet(q,o,true)};
 $("new").onclick=e=>{const b=e.currentTarget;if(b.dataset.ok){delete b.dataset.ok;b.textContent="Apagar tudo";wipe()}else{b.dataset.ok=1;b.textContent="Apagar mesmo?";setTimeout(()=>{delete b.dataset.ok;b.textContent="Apagar tudo"},4000)}};
 function wipe(){const s=S.sound;try{localStorage.removeItem(KEY)}catch{}S=fresh();S.sound=s;sc=null;queue=[];evq=[];home();sync()}
 /* furo de reset: DOWNLOAD volta ao último ponto salvo, RESET apaga tudo */
@@ -512,5 +477,5 @@ window.MopaluNome=window.NomeMod({TR,S:()=>S,fixo:t=>t==="p"?nomeFixo():"",livre
 function truque(n){const diz=s=>{hint(s,4000);if(ui.mode==="praca")PZ.avisa(s)};wake();if(n===15){S.pts=Math.min(99999,S.pts+1000);tune(SOM.coin);save();return diz("Segredo! +1000 moedas.")}
  if(S.st!=="on"||!S.P)return diz("Isso só funciona com o bichinho vivo.");const p=S.P;Object.assign(p,{hu:6,ha:5,tr:10,sick:0,sickM:0,tooth:0,poop:0,pre:0,wt:Math.max(p.wt,MINW[stg()]+5)});p.call=p.call.light!=null?{light:p.call.light}:{};if(S.fam)S.fam.sick=S.fam.sickM=0;PZ.TEMPO.cura();note("Segredo do volume");tune(SOM.evo);save();diz("Segredo! Todas as barras no máximo.")}
 window.MopaluAparelho?.liga({truque,S:()=>S,ui:()=>ui,cena:()=>sc,corre:running,simula,sono:()=>yawn(),PZ,press,casa:home,folha,digita:()=>typeOn,fecha:closeType});
-if(LAB)window.__mopalu={PZ,PT,goOut,canGo,go,get buf(){return[...buf].join('')},set buf(v){},render,get T(){return T},get S(){return S},get ui(){return ui},get sc(){return sc},get D3(){return D3},NET,minute,advance,press,C,FOOD,ITEM,SOUV,decide,meet,clean,conta,marry,enter,born,shop,daily,DATE,play:(d,f)=>play(d,f),G,games:()=>G,adopt,openIcon,clearQ(){evq=[];queue=[];sc=null;ui={mode:"main",ic:0}},bulk(v){bulk=v},buy,use,wedding,matchmaker,prize};
+if(LAB)window.__mopalu={PZ,PT,goOut,canGo,go,get buf(){return[...buf].join('')},set buf(v){},render,get T(){return T},get S(){return S},get ui(){return ui},get sc(){return sc},get D3(){return D3},minute,advance,press,C,FOOD,ITEM,SOUV,conta,marry,enter,born,shop,daily,DATE,play:(d,f)=>play(d,f),G,games:()=>G,adopt,openIcon,clearQ(){evq=[];queue=[];sc=null;ui={mode:"main",ic:0}},bulk(v){bulk=v},buy,use,wedding,matchmaker,prize};
 }

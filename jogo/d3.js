@@ -82,7 +82,6 @@ const rh=new N.Group();{const z=surf(.62,1.05);rh.position.set(-.62,1.05,z);cons
 /* duas orelhas de sinal: acendem ao procurar outro aparelho */
 const ear=new N.MeshPhysicalMaterial({color:0x2c5be8,roughness:.25,clearcoat:1,emissive:0x5ad0ff,emissiveIntensity:0,envMapIntensity:.9});
 for(const x of[-.82,.82]){const e=new N.Mesh(new N.SphereGeometry(.34,40,28),ear);e.scale.set(1,.95,.8);e.position.set(x,1.78,0);dev.add(e)}
-let sig2=false;const signal=v=>{const n=v?.5+.5*Math.sin(performance.now()/160):0;if(v||sig2){ear.emissiveIntensity=n*1.6;dirty=2}sig2=v};
 /* alça e corrente de bolinhas */
 const an=new N.Vector3(1.6,.5,0);
 {const l=new N.Mesh(new N.TorusGeometry(.14,.045,16,40),plastic(0xe85a1c));l.position.copy(an);dev.add(l)}
@@ -128,4 +127,4 @@ function frame(T){const dtm=Math.min(4,(T-lt)/16.7||1);lt=T;
  for(const k in K){const b=K[k],w=b.t?-.085:.035;if(Math.abs(b.b.position.z-w)>.001){b.b.position.z+=(w-b.b.position.z)*Math.min(1,.5*dtm);dirty=2}}
  dev.position.x=-.1*Math.cos(yaw);dev.rotation.set(pit,yaw,0,"XYZ");dev.updateMatrixWorld();if(first){hang();first=false}
  if(dirty||calm<40||cl!==clG){const m=chain(Math.max(1,Math.min(8,Math.round(dtm*2))));calm=m>.0009?0:calm+1;{const b=clG-cl;if(Math.abs(b)>.001){cl=still?clG:cl+b*(1-Math.pow(.9,dtm));dirty=2}else cl=clG}cam.position.set(-.1*cl,cy*cl,(dist+(cd-dist)*cl)/zoom);R.render(scene,cam);if(dirty>0)dirty--}}
-return{frame,photo,close,screen,signal,lcd:(u,v)=>{cam.updateMatrixWorld();const p=pzP.localToWorld(new N.Vector3((u-.5)*LW,(.5-v)*LH,0)).project(cam),r=cv.getBoundingClientRect();return[r.left+(p.x+1)/2*r.width,r.top+(1-p.y)/2*r.height]},front:()=>face(0),press(k,d){K[k].t=d;dirty=2},look(y,p){yaw=y;pit=p;goal=null;vy=vp=0;dirty=2},destroy(){ro.disconnect();cv.remove()}}};
+return{frame,photo,close,screen,lcd:(u,v)=>{cam.updateMatrixWorld();const p=pzP.localToWorld(new N.Vector3((u-.5)*LW,(.5-v)*LH,0)).project(cam),r=cv.getBoundingClientRect();return[r.left+(p.x+1)/2*r.width,r.top+(1-p.y)/2*r.height]},front:()=>face(0),press(k,d){K[k].t=d;dirty=2},look(y,p){yaw=y;pit=p;goal=null;vy=vp=0;dirty=2},destroy(){ro.disconnect();cv.remove()}}};
