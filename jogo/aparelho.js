@@ -43,7 +43,7 @@ function voltar(){const u=J.ui(),m=u.mode,sair=TR("Aperte voltar de novo para sa
  if(m==="code")return J.casa(),"";
  if(J.cena()||m!=="main"||u.ic)return J.press(m==="clock"&&!J.cena()?"B":"C"),"";
  return sair}
-/* o sinal de idade da loja: o jogo pede ao entrar no online e recebe em MopaluIdade(n): 12 (menor de 13), 13 (13 a 17), 18 (adulto) ou 0 (sem sinal) */
+/* o sinal de idade da loja: o jogo pede quando pergunta a idade e recebe em MopaluIdade(n): 12 (menor de 13), 13 (13 a 17), 18 (adulto) ou 0 (sem sinal) */
 window.MopaluPedeIdade=()=>manda({t:"idade"});
 window.MopaluAparelho={volume,preve:()=>preve(),voltar:()=>J?voltar():"",avisos:()=>cel.avisos,trocaAvisos:()=>manda({t:"ligar",v:!cel.avisos}),
 liga(api){J=api;N.onmessage=e=>{const m=JSON.parse(e.data);if("idade"in m){window.MopaluIdade?.(m.idade);return}cel=m;mostra();if(cel.avisos)planeja()};$("avisos").hidden=false;$("avb").onclick=this.trocaAvisos;mostra();manda({t:"oi"});

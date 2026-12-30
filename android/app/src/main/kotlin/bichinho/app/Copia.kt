@@ -9,8 +9,8 @@ import org.json.JSONObject
 
 /**
  * A cópia do jogo salvo fora da WebView, em dois arquivos, cada um gravado por inteiro ou não gravado. O deste aparelho tem tudo e não sai
- * daqui. O do backup do Android vai sem a chave da conta do online, que vale como senha, e volta com o online desligado: um jogo velho não
- * pode entrar sozinho e passar por cima do mais novo que está no servidor.
+ * daqui. O do backup do Android vai sem a chave da conta do online, que vale como senha, e entra na cidade com uma conta nova: um jogo
+ * velho não pode passar por cima do mais novo que está no servidor.
  */
 class Copia(contexto: Context) {
     private val daqui = AtomicFile(File(contexto.noBackupFilesDir, "copia/jogo.json"))
@@ -60,7 +60,7 @@ class Copia(contexto: Context) {
             return r.takeIf { o -> o.keys().asSequence().any { it.startsWith("mopalu-v") } && o.toString().length < LIMITE }
         }
 
-        /** Sem a chave da conta e com a marca que faz o jogo voltar com o online desligado (jogo/rede.js). */
+        /** Sem a chave da conta e com a marca que faz o jogo avisar que voltou do backup e pedir o código (jogo/rede.js). */
         fun paraBackup(dados: JSONObject) = JSONObject(dados.toString()).apply { remove("mopalu-conta"); put("mopalu-backup", "1") }
 
         /** Roda antes do jogo abrir. A marca "mopalu-aparelho" some junto com o armazenamento: se ela está lá, nada se perdeu. */

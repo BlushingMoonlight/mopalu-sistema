@@ -28,7 +28,7 @@ flowchart LR
   sai[A conta foi apagada, trocada por outra ou aberta em outro aparelho] --> tira
 ```
 
-Sem conexão vale a última resposta que o servidor deu neste aparelho. "Sair do online" não tira nada, porque a conta continua nele. A marca não vai para o backup do
+Sem conexão vale a última resposta que o servidor deu neste aparelho. Ficar sem internet não tira nada, porque a conta continua nele. A marca não vai para o backup do
 Android nem para a cópia do jogo. Quem mexer no próprio aparelho para se dizer dono ganha só o que é daquele aparelho, sem conexão: ao entrar, o servidor
 desmente, e a marca nunca é mandada a ele.
 

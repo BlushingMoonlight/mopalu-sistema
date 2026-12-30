@@ -1,27 +1,52 @@
 # Fluxo: o online
 
-Outros jogadores na cidade, que é uma só para todos. É opcional: sem ele, o jogo é o mesmo. Tudo começa no Menu › Online ou ao chegar perto de alguém e apertar A.
+Outros jogadores na cidade, que é uma só para todos. O online é sempre ligado (DEC-040): quem chega à cidade com internet já está nele, e não há botão de entrar nem de
+sair. Fora ficam só quem está sem internet e quem tem menos de 13 anos. O sinal verde "Online", ao lado da hora, diz que ele está dentro.
 
-## Entrar e sair
+## Chegar
 
 ```mermaid
 flowchart TD
-  menu[Menu, Online] --> tem{O servidor responde?}
-  tem -- não --> sem[Agora não há conexão]
-  tem -- sim --> idade[Entrar no online: o que os outros veem, e a idade]
-  idade -->|menos de 13| volta
-  idade -->|13 a 17: contato desligado| conta
-  idade -->|18 ou mais| conta[Conta automática: chave no aparelho] --> nomes{Os dois nomes estão livres?}
-  nomes -- não --> outro[Escolher outro] --> nomes
+  toca[Toca em Cidade] --> tem{O servidor responde?}
+  tem -- não --> so[Joga sozinho, sem aviso de erro] -->|tenta de novo sozinho, também no meio do passeio| tem
+  tem -- sim --> sabe{Já disse a idade?}
+  sabe -- não --> idade[Uma tela só: o que os outros veem, e a idade. Não fecha sem resposta]
+  idade -->|Regras e privacidade| regras[Abre a página] --> idade
+  idade -->|18 ou mais| conta
+  idade -->|13 a 17| aviso[Aviso: sem contato, e onde o responsável libera] --> conta
+  idade -->|menos de 13| fora[Joga sozinho; a pergunta não volta]
+  idade -->|a loja diz uma faixa menor| menor[Vale a menor]
+  sabe -- 13 ou mais --> conta[Conta automática: chave no aparelho] --> nomes{Os dois nomes estão livres?}
+  sabe -- menos de 13 --> fora
+  nomes -- não --> outro[A tela do nome] --> nomes
+  outro -->|Agora não| espera
   nomes -- sim, ficam reservados --> vaga{Há lugar entre os 200?}
-  vaga -- não --> espera[Joga sozinho e tenta de novo sozinho] --> vaga
+  vaga -- não --> fila[Joga sozinho e tenta de novo sozinho] --> vaga
   vaga -- sim --> praca[A cidade]
-  idade -->|Agora não| volta[Jogo sozinho]
-  idade -->|a loja diz uma faixa menor| menor[Vale a menor] --> conta
-  praca -->|voltar ao aparelho| sai[Sai da cidade e manda a cópia do jogo]
-  sai -->|voltar à cidade| praca
-  praca -->|a conexão cai| tenta[Tenta de novo sozinho] --> praca
+  praca -->|voltar ao aparelho| sai[Sai da cidade e manda a cópia do jogo] --> toca
+  praca -->|a conexão cai| so
+  praca -->|a conta abriu em outro aparelho, ou foi apagada| espera[Joga sozinho até a próxima ida à cidade]
+  espera --> toca
 ```
+
+São 2 toques na primeira vez (Cidade e a idade) e 1 nas outras; antes eram 6 e 1. A pergunta vem antes das boas-vindas e de qualquer outra tela, e vale também para o recém-nascido. Se o servidor
+só responder no meio do passeio, ela espera ele parar na rua, sem menu aberto. A Casa, embaixo da tela, volta ao aparelho sem responder; na próxima chegada ela está lá. Quem jogava antes da
+versão 1.3.3 e já tinha dito a idade entra direto, mesmo que tivesse saído do online.
+
+## O que segura o online
+
+Nenhum destes tenta de novo em laço. O motivo fica no jogo salvo e aparece no Menu › Online.
+
+| O que houve | O que acontece | Como volta |
+| --- | --- | --- |
+| A conta abriu em outro aparelho | O primeiro sai e não disputa | Menu › Online › "Jogar online aqui", ou a próxima ida à cidade. Aí é o outro que sai |
+| O nome tem dono e a pessoa desistiu de escolher | Joga sozinho | Menu › Online › "Escolher outro nome", ou a próxima ida |
+| A conta foi apagada | Nenhuma nasce enquanto ele fica na cidade | Na próxima ida nasce outra, vazia |
+| Usou um código e não escolheu o bichinho | Joga sozinho | O mesmo código, ou a próxima ida. A cópia guardada fica como está até ele escolher |
+| Acabou o tempo do responsável | Sai do online até amanhã | Sozinho, no outro dia |
+| Menos de 13 anos | Joga sozinho | Área do responsável › "Trocar a idade" |
+
+O passeio que ele faz sozinho (Opções › "Sair sozinho") não toma a conta do outro aparelho, não cria outra depois de apagar e não abre a pergunta: isso espera a pessoa pegar as setas.
 
 ## Com outra pessoa
 

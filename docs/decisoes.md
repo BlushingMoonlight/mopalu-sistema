@@ -3,7 +3,16 @@
 Toda decisão local do Mopalu, da mais nova para a mais antiga. O próximo número entra **no topo**; decisão que muda outra marca a
 antiga como "substituída por DEC-NNN". Em assunto transversal, o ADR dos "Padrões da operação" vence a DEC.
 
-Próximo número livre: **DEC-040**.
+Próximo número livre: **DEC-041**.
+
+## DEC-040 — O online é sempre ligado
+
+30/12/2026. Pedido do dono, que testou e se perdeu no Menu: o jogador entra direto no online e não escolhe; a única forma de não estar é ficar sem internet. Saem "Entrar no online" e "Sair do
+online". Muda a DEC-010 só nisso. A idade continua perguntada, uma vez, numa tela que não fecha sem resposta, porque a lei não deixa presumir nem pular, e as proteções da DEC-030 são a única
+exceção: menos de 13 fica fora, de 13 a 17 entra sem contato, e o limite de tempo do responsável vale. Quem tinha saído do online volta na próxima chegada. O que segura a conexão (a conta em
+outro aparelho, o nome sem escolha, a conta apagada) espera a próxima ida à cidade ou um toque, para dois aparelhos não se derrubarem e a conta apagada não renascer na mesma hora. O jogo
+que volta do backup do Android também entra, com uma conta nova: a guardada fica como está, e o código a traz. O sinal "Online" ao lado da hora diz que ele está dentro
+([`fluxo/online.md`](fluxo/online.md)).
 
 ## DEC-039 — O servidor prova sozinho que a cópia do banco volta
 
@@ -180,7 +189,7 @@ lojas e na web não achou nada igual; a busca em base de marcas fica com o dono,
 ## DEC-014 — O jogo salvo tem uma cópia no aplicativo
 
 23/12/2026. Ela entra no backup do Android, na conta de quem joga, e só volta se o armazenamento da página sumir. Vai
-sem a chave da conta do online e volta com o online desligado, para um jogo velho não apagar o mais novo do servidor. Completa a DEC-004. A
+sem a chave da conta do online e volta com o online desligado, para um jogo velho não apagar o mais novo do servidor (desde a DEC-040, volta com uma conta nova, pelo mesmo motivo). Completa a DEC-004. A
 `/privacidade.html` conta isso.
 
 ## DEC-013 — Os avisos são do próprio celular
@@ -201,7 +210,7 @@ ligue um ao outro. A contagem é só um total por dia. Dá para desligar em Opç
 
 ## DEC-010 — O online é uma escolha, a partir dos 13 anos
 
-> Completada pela DEC-030: a idade é perguntada e, até os 17, o contato nasce desligado.
+> Completada pela DEC-030: a idade é perguntada e, até os 17, o contato nasce desligado. O "é uma escolha" foi substituído pela DEC-040: o online é sempre ligado.
 
 23/12/2026. Ninguém entra no online sem tocar em "Entrar no online" e dizer que tem 13 anos ou mais. O jogo sozinho continua inteiro e sem
 servidor. Quem tem menos de 18 é avisado de pedir a um
