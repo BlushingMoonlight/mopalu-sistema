@@ -3,7 +3,14 @@
 Toda decisão local do Mopalu, da mais nova para a mais antiga. O próximo número entra **no topo**; decisão que muda outra marca a
 antiga como "substituída por DEC-NNN". Em assunto transversal, o ADR dos "Padrões da operação" vence a DEC.
 
-Próximo número livre: **DEC-042**.
+Próximo número livre: **DEC-043**.
+
+## DEC-042 — Toda casa com porta tem uma sala, e a coisa está dentro dela
+
+30/12/2026. Pedido do dono, para o lançamento: chegar à Casa dos bichos ou a uma loja abria um menu na porta, e ele quer entrar e fazer lá dentro. São 34 portas e 23 desenhos de sala, na praça, na orla, na praia, na montanha, no leste
+e nas ilhas ([`fluxo/salas.md`](fluxo/salas.md)). As escolhas: a ação é da coisa (o bicho, a prateleira, a máquina), e o balcão guarda a lista inteira para quem tem pressa; os bichos estão soltos e vivos; as
+salas usam os mesmos móveis, paredes e luz das casas; e o que é ao ar livre continua como era. Preço, economia, salvamento e servidor não mudam. O jogo aberto lá dentro devolve à sala, não à rua. Os outros jogadores não aparecem nas
+salas, como nas casas: mostrar quem está dentro pediria mudança no servidor e fica para uma decisão à parte.
 
 ## DEC-041 — A cobertura jovem, tudo dela à venda, cortina em toda janela e preço de desejo
 

@@ -57,6 +57,7 @@ jobs:
           key: chromium-${{ runner.os }}-${{ steps.pw.outputs.versao }}
       - run: node testes/jogo.mjs
       - run: node testes/mundo.mjs
+      - run: node testes/salas.mjs
       - run: node testes/jogo_online.mjs
       - name: A imagem monta e fica saudável
         run: |

@@ -6,7 +6,7 @@ Os bichos, a horta da parede, a janela com cortina, a cobertura, a porta enfeita
 
 ```mermaid
 flowchart TD
-  loja[Casa dos bichos, ao sul da rua] -->|já tem casa e moedas| nome[Escolhe a cor e o nome] --> mora[Mora com ele]
+  loja[Entra na Casa dos bichos, ao sul da rua] --> ve[Chega perto de um bicho e aperta A] -->|já tem casa e moedas| nome[Escolhe a cor e o nome] --> mora[Mora com ele]
   mora -->|uma vez por dia: comida e carinho| feliz[Feliz] --> ajuda[Faz a sua parte]
   mora -->|3 dias sem ninguém| hotel[Hotelzinho, descansado] -->|a próxima comida| mora
   ajuda --> gato[Gato: um achado por manhã]
@@ -17,7 +17,7 @@ flowchart TD
   ajuda --> cavalo[Cavalo: monta ao ar livre no leste]
 ```
 
-Um de cada tipo, com acessório. Nenhum adoece, foge ou morre. Quem visita a casa vê os bichos dela, menos o cavalo.
+A sala da Casa dos bichos está em [`salas.md`](salas.md). Um de cada tipo, com acessório. Nenhum adoece, foge ou morre. Quem visita a casa vê os bichos dela, menos o cavalo.
 
 ## A horta da parede
 
