@@ -71,8 +71,13 @@ const casos = {
   },
   async 'quem atende fala o idioma de quem joga'({abre}) {
     const j = await abre(); await j.cidade(); await j.pg.evaluate(POR);
-    const r = await j.jogo(({P, T}) => { const pr = CanvasRenderingContext2D.prototype, ft = pr.fillText, o = window.__portas(P).find(o => o.id === 'cafe'), r = {}; for (const l of ['pt', 'de', 'pl']) { MopaluLang.set(l); T.scene = null; T.shut(); P.SALAS.entra(o); const v = []; pr.fillText = function (s) { v.push(s); }; T.scene.over(); pr.fillText = ft; r[l] = v.join(' ').includes(MopaluTr('Entre, está quentinho!')); r[l + 'f'] = MopaluTr('Entre, está quentinho!'); } MopaluLang.set('pt'); return r; });
-    assert.deepEqual(r, {pt: true, ptf: 'Entre, está quentinho!', de: true, def: 'Komm rein, hier ist es warm!', pl: true, plf: 'Wejdź, tu jest ciepło!'}); return j;
+    // Em quadros de verdade: o que a tela escreve, e não o que a tradução devolve.
+    await j.pg.evaluate(() => { const pr = CanvasRenderingContext2D.prototype, ft = pr.fillText; window.__escrito = []; pr.fillText = function (s, ...a) { window.__escrito.push(String(s)); return ft.call(this, s, ...a); }; });
+    for (const [l, fala] of [['pt', 'Entre, está quentinho!'], ['de', 'Komm rein, hier ist es warm!'], ['pl', 'Wejdź, tu jest ciepło!']]) {
+      await j.jogo(({P, T}, l) => { MopaluLang.set(l); T.scene = null; T.shut(); P.SALAS.entra(window.__portas(P).find(o => o.id === 'cafe')); window.__escrito = []; }, l);
+      await j.pg.waitForFunction(s => window.__escrito.join(' ').includes(s), fala, {timeout: 2500});
+    }
+    return j;
   },
   async 'o bebê não entra no parque nem pelo caminho guiado, e às 21 h a loja se despede'({abre}) {
     const j = await abre(); await j.cidade(); await j.pg.evaluate(POR);
