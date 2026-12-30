@@ -94,7 +94,7 @@ const casos = {
     const r = await j.jogo(({P, T, S}) => {
       const M = P.MUNDO, u = M.MU(), v = {}; T.place(T.my, 50, 36); T.tick(.05); const o = M.itens.find(o => M.T.M.free(o.x, o.y)); T.place(T.my, o.x, o.y); const q = M.reach(); v.nome = q[0] === o.n; q[1](); v.pan = S.pz.pan[o.n]; v.sumiu = !M.vivo(o); T.shut();
       for (const c of M.H.CO) { for (const i of c.l) { S.pz.pan[i] = 1; u.it[i] = 1; } M.museu(); T.menu.opts.find(q => q[0] === c.n)[1](); T.menu.art(100); T.menu.opts[0][1](); if (!u.co.includes(c.id) || !S.pz.fur[c.f]) v.ruim = c.id; T.shut(); }
-      S.pz.eco.xp = 1e7; const p = S.pts; M.usa(M.T.porId.moinho); v.moinho = S.pts - p; M.usa(M.T.porId.moinho); v.umaVez = S.pts - p; T.shut(); M.usa(M.T.porId.balao); T.menu.opts[0][1](); v.praca = [T.my.x, T.my.y];
+      S.pz.eco.xp = 1e7; const p = S.pts, mo = () => { M.usa(M.T.porId.moinho); T.scene.mapa.ac[0].a(); T.shut(); }; mo(); v.moinho = S.pts - p; mo(); v.umaVez = S.pts - p; T.scene = null; M.usa(M.T.porId.balao); T.menu.opts[0][1](); v.praca = [T.my.x, T.my.y];
       T.place(T.my, 118, 45); M.usa(M.T.porId.recados); v.recados = T.menu.opts.length; const rec = u.rec.l[0]; S.pz.pan[rec.n] = 9; T.menu.opts[0][1](); v.feito = rec.f; T.shut();
       u.bi = M.H.BI.map((_, i) => i); for (const b of M.H.BI) { T.place(T.my, b.x, b.y); let k = 6; while (k-- && M.reach()?.[0] !== 'Cavar') { M.reach()?.[1](); T.shut(); T.scene = null; T.place(T.my, b.x, b.y); } M.reach()?.[1](); T.shut(); } v.caixas = u.cav.length;
       u.est = [2, 2, 2, 2]; [3, 1, 0, 0].forEach((d, i) => { while (u.est[i] !== d) M.usa(M.T.porId['est' + i]); }); M.usa(M.T.porId.alcapao); v.estatuas = u.do.alcapao; T.shut(); return v;
