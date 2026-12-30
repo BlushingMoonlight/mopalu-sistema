@@ -23,7 +23,7 @@ O Dokploy põe o nome interno do serviço na frente dos volumes: apagar o servi�
    dele, de 3 a 10 letras e números, que fica reservado; vazia, não há nome fixo.
 4. Gera o domínio e o cria no serviço `mopalu-jogo`, porta `3000`, com **HTTPS** e certificado **Let's Encrypt**. O domínio só vale depois de um Deploy.
 5. Manda o **Deploy** e acompanha até o fim. O banco se monta sozinho na primeira vez, e o jogo espera por ele.
-6. Confere: o jogo abre no endereço; `/api/estado` mostra `"online":true`; `/copia` mostra `em dia`.
+6. Confere: o jogo abre no endereço; `/api/estado` mostra `"online":true`; `/copia` mostra `em dia; volta ainda não provada` e, uns 10 minutos depois, `em dia; volta provada em` e a data.
 
 **A cada Merge que mexe no jogo, no servidor, no `Dockerfile` ou no `docker-compose.yml`,** o orquestrador manda outro Deploy: com a origem Git pública, o GitHub não avisa o
 Dokploy sozinho. A `BANCO_SENHA` só vale na primeira vez que o banco liga: mudar depois, só ali, desliga o online.
@@ -53,9 +53,17 @@ Na dúvida se alguém passou na frente, a consulta está em [`cuidar-da-cidade.m
 
 O próprio servidor do jogo faz uma cópia por dia, na primeira hora do dia (horário de Brasília), e guarda as dos últimos 9 dias no volume `mopalu-copias`,
 separado do banco. Ela nunca sai do servidor. A que faltou é feita assim que ele liga, e a que falhou, de novo em uma hora. Todo dia, às 9h23, o
-GitHub pergunta em `/copia` se há cópia boa e nova; se não há, ou se o servidor está fora do ar, a rotina "Cópia do banco em dia" falha e o GitHub manda o e-mail de falha.
+GitHub pergunta em `/copia` se há cópia boa e nova e se a volta dela deu certo; se não, ou se o servidor está fora do ar, a rotina "Cópia do banco em dia" falha e o GitHub manda o e-mail de falha.
 A cópia protege do defeito e do dedo errado. Se a máquina inteira se perder, vale a cópia do servidor na Hostinger.
 O GitHub desliga essa pergunta diária quando o repositório passa 60 dias sem mudança nenhuma, e a cópia continua sem ninguém conferir. Para religar: **Actions › Cópia do banco em dia › Enable workflow**.
+
+**A prova da volta (DEC-039).** O servidor confere sozinho se a cópia serve: põe a mais nova num banco temporário, `mopalu_prova_` e números, compara as linhas de todas as
+tabelas com as da hora da cópia e apaga o temporário. O banco do jogo não é tocado.
+
+- **Quando:** cinco minutos depois de ligar, se nenhuma prova deu certo ainda; depois, entre 3h e 6h (Brasília), a cada 30 dias ou quando muda a versão do banco ou a migração. A que falhou tenta de novo a
+  cada dia e a cada Deploy. Com mais de 20 pessoas na cidade, espera.
+- **Espaço:** precisa de duas vezes o tamanho do banco mais 1 GB livres. Ele mede o disco do volume `mopalu-copias`, que é o mesmo do banco enquanto os dois volumes estiverem nesta máquina.
+- **Queda no meio:** o temporário que sobrou sai quando o servidor liga. Depois de duas quedas seguidas, a prova para até o outro dia.
 
 **Para voltar uma cópia.** Tudo o que se jogou no online depois dela se perde: contas novas, moedas, cartas, negócios. O banco de agora não é apagado nem mexido:
 
@@ -101,6 +109,8 @@ O GitHub desliga essa pergunta diária quando o repositório passa 60 dias sem m
 
 - **Chegou o e-mail "Cópia do banco em dia" com falha:** abra o endereço com `/copia` no fim. `em dia` quer dizer que já passou. `sem cópia nova`: os **Logs** do jogo
   dizem o motivo; os mais comuns são o volume em `/copias` ter saído do `docker-compose.yml` e o banco não ser o `postgres:18`.
+  `a volta da cópia falhou em` traz a data e o tipo da falha, e os **Logs** do jogo dizem o detalhe; "falta espaço" se resolve liberando disco, e "a cópia não abriu" quer dizer cópia estragada: a de amanhã é conferida de novo.
+  `a volta da cópia nunca chega a ser provada`: há três cópias e nenhuma prova terminou; o motivo comum é ter sempre mais de 20 pessoas na hora dela. Reinicie o jogo numa hora vazia.
 - **O Deploy falhou:** a aba **Deployments** mostra o motivo.
 - **O jogo abre, mas `/api/estado` mostra `"online":false`:** a `BANCO_SENHA` ou a `BANCO_NOME` mudou, ou o banco está parado; os **Logs** do jogo dizem qual.
   Ele tenta de novo sozinho.

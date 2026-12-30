@@ -470,5 +470,5 @@ export function criarOnline(banco, {chat = false, dono: donoNome = '', bicho: do
     predio.esquece((await q("DELETE FROM conta WHERE vista < now() - interval '18 months' AND id NOT IN (SELECT conta FROM cobertura) RETURNING id")).map(r => r.id));
   };
   const f0 = () => faxina().catch(e => console.error('faxina:', e.message)); setTimeout(f0, 60_000).unref(); setInterval(f0, 6 * 36e5).unref();
-  return {api, sobe, faxina, fim: () => { predio.fim(); evento.fim(); for (const ws of wss.clients) ws.close(1012); }};
+  return {api, sobe, faxina, get gente() { return porId.size; }, fim: () => { predio.fim(); evento.fim(); for (const ws of wss.clients) ws.close(1012); }};
 }

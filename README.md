@@ -86,7 +86,7 @@ o comando termine sem erro.
 | --- | --- |
 | `testes/servidor.mjs` | O servidor entrega o jogo, e só o jogo |
 | `testes/online.mjs`, `testes/feira.mjs` | O online e os negócios, com jogadores simulados |
-| `testes/copia.mjs` | A cópia do banco é feita e volta inteira |
+| `testes/copia.mjs` | A cópia do banco é feita e volta inteira, e o servidor prova isso sozinho |
 | `testes/jogo.mjs`, `testes/mundo.mjs` | O jogo no Chromium: o aparelho, a cidade, o leste e as ilhas |
 | `testes/jogo_online.mjs` | Dois navegadores, um vendo o outro |
 | `testes/apoio.mjs` | O que os testes têm em comum |
@@ -99,7 +99,7 @@ o comando termine sem erro.
 | `testar.yml` | PR que mexe no jogo, no servidor ou na imagem, fora do rascunho; ou à mão | Todos os outros testes, e o `docker-compose.yml` ligado inteiro, com o banco e a cópia | Nenhum |
 | `aplicativo.yml` | PR que mexe em `android/`, fora do rascunho | Os testes, o lint e a versão de teste | Nenhum |
 | `aplicativo.yml` | À mão | A versão final do aplicativo | Opcionais, para sair assinada: `MOPALU_KEYSTORE_BASE64`, `MOPALU_KEYSTORE_SENHA`, `MOPALU_ALIAS` e `MOPALU_SERVIDOR` ([`docs/aplicativo.md`](docs/aplicativo.md)) |
-| `copia.yml` | Todo dia, ou à mão | Pergunta ao servidor se a cópia do banco está em dia | `ENDERECO`; sem ele, não faz nada ([`docs/dokploy.md`](docs/dokploy.md)) |
+| `copia.yml` | Todo dia, ou à mão | Pergunta ao servidor se a cópia do banco está em dia e se a volta dela foi provada | `ENDERECO`; sem ele, não faz nada ([`docs/dokploy.md`](docs/dokploy.md)) |
 
 O Dependabot só abre PR de segurança. O que se liga à mão num repositório novo está em [`docs/continuar.md`](docs/continuar.md#o-que-se-liga-à-mão-no-github).
 

@@ -49,7 +49,7 @@ async function ligarOnline(espera = 1000) {
     banco = await abrirBanco(process.env.DATABASE_URL); if (PASTA) copias = criarCopias({url: process.env.DATABASE_URL, pasta: PASTA});
     await copias?.tira(banco.q);                                    // quem apagou a conta não volta com o banco que acabou de entrar
     online = criarOnline(banco, {aoApagar: id => copias?.apagou(id), chat: process.env.CHAT_LIVRE !== 'nao', dono: nomeDoJogo(process.env.DONO ?? ''), bicho: bichoDoDono()}); console.log('Parte online ligada.');
-    if (copias) copias.comeca(banco.q); else console.error('Sem a cópia diária do banco: falta o volume em /copias (docs/dokploy.md).');
+    if (copias) copias.comeca(banco.q, {gente: () => online?.gente ?? 0}); else console.error('Sem a cópia diária do banco: falta o volume em /copias (docs/dokploy.md).');
   }
   catch (e) { console.error('Parte online esperando o banco:', e.message); banco?.fim().catch(() => {}); banco = null; setTimeout(ligarOnline, espera, Math.min(espera * 2, 60_000)).unref(); }
 }
@@ -69,7 +69,7 @@ const servidor = http.createServer((pedido, resposta) => {
   if (pedido.method !== 'GET' && pedido.method !== 'HEAD') return simples(405, 'Método não aceito');
   const nome = pedido.url.split('?')[0];
   if (nome === '/saude') return simples(200, 'ok');
-  if (nome === '/copia') return copias?.emDia() ? simples(200, 'em dia') : simples(503, 'sem cópia nova');
+  if (nome === '/copia') { const [bem, frase] = copias?.estado() ?? [false, 'sem cópia nova']; return simples(bem ? 200 : 503, frase); }
   const a = arquivos.get(nome);
   if (!a) return simples(404, 'Não encontrado');
   // O navegador sempre pergunta se mudou: a versão nova chega na próxima abertura, sem trocar o nome dos arquivos.
