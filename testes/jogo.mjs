@@ -280,7 +280,7 @@ const casos = {
     await j.jogo(({D}) => { for (let i = 0; i < 3; i++) D.minute(); }); await j.pg.waitForFunction(() => document.querySelector('#nome').open, null, {timeout: 20000}); assert.equal(await j.pg.textContent('#nmt'), 'Nome do bichinho');
     await j.pg.fill('#nmi', 'CAPITAO77'); await j.pg.click('#nmo'); await j.pg.waitForFunction(() => __mopalu.S.st === 'on'); assert.equal(await j.jogo(({S}) => S.P.name), 'CAPITAO77');
     // Quem acabou de nascer está com fome, e a dica diz isso, com ou sem o chamado; de barriga cheia, diz que está triste; depois, tudo bem.
-    for (const [hu, ha, diz] of [[0, 0, 'Está com fome.'], [4, 0, 'Está triste. Dê um lanche ou jogue.'], [4, 4, 'Tudo bem com ele. A escolhe um ícone.']]) { await j.jogo(({S}, [a, b]) => { S.P.hu = a; S.P.ha = b; S.P.call = {}; }, [hu, ha]); await j.pg.waitForFunction(q => document.querySelector('#hint').textContent === q, diz); }
+    for (const [hu, ha, diz, g] of [[0, 0, 'Está com fome.', 'M'], [4, 0, 'Está triste. Dê um lanche ou jogue.', 'M'], [4, 4, 'Tudo bem com ele. A escolhe um ícone.', 'M'], [4, 4, 'Tudo bem com ela. A escolhe um ícone.', 'F']]) { await j.jogo(({S}, [a, b, g]) => { S.P.hu = a; S.P.ha = b; S.P.g = g; /* o sexo nasce sorteado */ S.P.call = {}; }, [hu, ha, g]); await j.pg.waitForFunction(q => document.querySelector('#hint').textContent === q, diz); }
     await j.pg.click('#mn'); await j.pg.click('#nomes'); await j.foto('nomes'); await j.pg.click('#njb'); await j.pg.fill('#nmi', 'rita'); await j.pg.click('#nmo'); assert.equal(await j.pg.textContent('#njv'), 'RITA');
     return j;
   },

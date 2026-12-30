@@ -3,7 +3,12 @@
 Toda decisão local do Mopalu, da mais nova para a mais antiga. O próximo número entra **no topo**; decisão que muda outra marca a
 antiga como "substituída por DEC-NNN". Em assunto transversal, o ADR dos "Padrões da operação" vence a DEC.
 
-Próximo número livre: **DEC-038**.
+Próximo número livre: **DEC-039**.
+
+## DEC-038 — Node 24, com a imagem em versão fixa
+
+29/12/2026. O Node 22 perde o suporte em 30/04/2027. O servidor e as Actions passam ao Node 24, e a imagem do `Dockerfile` leva a versão inteira do Node e do Alpine, em vez de
+`22-alpine`, que mudava sozinha a cada montagem. Em troca, a correção de segurança também não entra sozinha: sobe por PR. O `pg_dump` continua o 18, como o banco (DEC-032).
 
 ## DEC-037 — O bichinho é "ele" ou "ela", nos 8 idiomas
 
