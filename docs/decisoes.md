@@ -3,7 +3,16 @@
 Toda decisão local do Mopalu, da mais nova para a mais antiga. O próximo número entra **no topo**; decisão que muda outra marca a
 antiga como "substituída por DEC-NNN". Em assunto transversal, o ADR dos "Padrões da operação" vence a DEC.
 
-Próximo número livre: **DEC-044**.
+Próximo número livre: **DEC-045**.
+
+## DEC-044 — O acabamento do aparelho e dos menus: um jeito só, e a frase quebra entre as frases
+
+30/12/2026. Pedido do dono: um ajuste fino em tudo, para o olho mais apurado achar certinho. Mesma cara, mesmas regras e mesmos preços; muda o acabamento. O que passa a valer:
+a dica embaixo do aparelho quebra entre uma frase e outra, nunca no meio de "A + C"; o que liga e desliga é sempre a chavinha; toda linha que abre algo tem a seta; botão e campo têm um canto só; o nome comprido
+vai em duas linhas ou diminui a letra, nunca é espremido; o preço da vitrine tem a faixa dele e não cobre o desenho; e o pedido de texto que não cabe no campo aparece inteiro em cima dele.
+Os ícones apagados do visor ficam um pouco mais visíveis, para se saber que existem. As ondas e o botão Cidade passam a ser o mesmo caminho: vão, ou dizem por que não, juntos.
+No Android, as barras do sistema seguem o fundo escolhido, o ícone do aviso cabe inteiro no quadro e o aviso comprido abre inteiro. A referência foi a orientação do Android para tela de borda a borda (09/12/2026) e
+o alvo de toque de 48 pontos da ajuda de acessibilidade do Google (consultada em 30/12/2026). O jogo salvo não muda.
 
 ## DEC-043 — Só se joga pelo aplicativo
 
