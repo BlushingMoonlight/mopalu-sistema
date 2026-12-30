@@ -50,8 +50,8 @@ O orquestrador põe no ar pelo [`dokploy.md`](dokploy.md). O endereço nunca ent
 1. Confira `/saude` e `/api/estado` (`"online":true`).
 2. Teste o online com contas de nomes inventados e **apague essas contas no fim**. Nunca use o nome de jogador do dono: a cobertura fica com a
    primeira conta que entra com ele.
-3. Confira a cópia diária do banco (DEC-032): `/copia` responde `em dia`. Em Actions, rode à mão a "Cópia do banco em dia": ela fica verde e diz que
-   a cópia existe. Prove que volta com os passos 1 e 2 do [`dokploy.md`](dokploy.md#a-cópia-diária-do-banco), sem mudar a `BANCO_NOME`: o número de contas bate. Apague esse banco de prova.
+3. Confira a cópia diária do banco (DEC-032): `/copia` responde `em dia; volta provada em` e a data, uns 10 minutos depois de ligar (DEC-039). Em Actions, rode à mão a "Cópia do banco em dia": ela fica verde.
+   A volta o servidor prova sozinho; à mão, só para pôr uma cópia em uso, pelo [`dokploy.md`](dokploy.md#a-cópia-diária-do-banco).
 4. Monte o APK com o endereço ([`aplicativo.md`](aplicativo.md)): é o mesmo para o dono e para todos.
 5. O dono instala, começa do zero (o furo de reset, atrás do aparelho, apaga tudo; instalar por cima não apaga) e cria a conta definitiva, a primeira da cidade. Ele guarda o código de recuperação. Só depois o
    arquivo e o endereço vão para mais alguém.

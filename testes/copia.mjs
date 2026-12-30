@@ -1,10 +1,10 @@
 // A cópia diária e a volta: enche todas as tabelas com dado inventado, copia, põe num banco vazio, compara linha por linha e liga o
-// servidor em cima do que voltou. Precisa do pg_dump, na versão do Postgres de teste. Uso: BANCO_TESTE=postgres://... node testes/copia.mjs
+// servidor em cima do que voltou. No fim, a prova que o servidor faz sozinho: certa, com cópia estragada, com queda no meio e com sobra. Precisa do pg_dump, na versão do Postgres de teste. Uso: BANCO_TESTE=postgres://... node testes/copia.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {execFileSync} from 'node:child_process';
+import {execFileSync, spawn} from 'node:child_process';
 import pg from 'pg';
 import WebSocket from 'ws';
 import {bancoVazio, ligar} from './apoio.mjs';
@@ -97,7 +97,38 @@ try {
   const ws = new WebSocket(s.url.replace('http', 'ws') + '/online'), chega = new Promise((ok, nao) => { ws.on('message', d => { if (JSON.parse(d)[0] === 'correio') ok(); }); ws.on('close', n => nao(new Error(`não entrou: ${n}`))); setTimeout(() => nao(new Error('não entrou')), 5000).unref(); });
   ws.on('open', () => ws.send(JSON.stringify(['ola', {v: 2, f: 18, id: A.id, chave: A.chave, eu: {n: 'TICO', j: 'JOANA', f: 's1', g: 'M', st: 'adult', w: {}, c: null, s: 3, a: 'normal', d: true, b: false}, x: 22, y: 24}]))); await chega; await new Promise(ok => setTimeout(ok, 300)); ws.close();
   const r = await api(s, 'POST', 'recuperar', null, {codigo}); assert.equal(r.id, a); assert.equal(r.jogo, jogo); await s.parar();
-  console.log(`Cópia e volta: tudo certo, ${tabelas.length} tabelas e ${tabelas.reduce((n, t) => n + antes[t].length, 0)} linhas iguais.`);
+
+  // 7. A prova que o servidor faz sozinho: volta num banco temporário, confere as linhas e apaga, sem tocar no banco do jogo.
+  const PRO = path.join(pasta, 'prova.json'), leia = () => JSON.parse(fs.readFileSync(PRO, 'utf8')), poe = o => fs.writeFileSync(PRO, JSON.stringify({...leia(), ...o})), ha = n => new Date(Date.now() - n * 864e5).toISOString(), hojeBR = dia(0);
+  const temporarios = async () => (await q("SELECT datname FROM pg_database WHERE datname ~ '^mopalu_prova_'")).map(x => x.datname), ouve = async f => { const l = [], {log, error} = console; console.log = console.error = (...x) => l.push(x.join(' ')); try { return [await f(), l.join('\n')]; } finally { Object.assign(console, {log, error}); } };
+  // Gente jogando durante a cópia: a contagem e a cópia são do mesmo instante.
+  await banco.q("INSERT INTO extrato (conta, delta, motivo) SELECT $1, n, 'antes' FROM generate_series(1, 20000) n", [a]); let jogando = true; const escreve = (async () => { const k = new pg.Client({connectionString: banco.url}); await k.connect(); let n = 0; while (jogando) { await k.query("INSERT INTO extrato (conta, delta, motivo) VALUES ($1, 1, 'durante')", [a]); n++; } await k.end(); return n; })();
+  await c.copia(); jogando = false; assert.ok(await escreve > 0); const fica = await retrato(banco.url), DADOS = hoje.replace('.dump', '.json'); assert.equal(fs.statSync(DADOS).mode & 0o777, 0o600);
+  c.comeca(banco.q, {espera: 1e8}); for (let i = 0; i < 50 && !c.emDia(); i++) await new Promise(ok => setTimeout(ok, 100)); await new Promise(ok => setTimeout(ok, 500)); assert.deepEqual(c.estado(), [true, 'em dia; volta ainda não provada']);
+  // Com gente demais, espera; depois prova, uma vez só, e diz sem dado de ninguém.
+  assert.equal(await c.prova({gente: () => 21}), 'depois'); assert.ok(!fs.existsSync(PRO)); const [ok1, log1] = await ouve(() => c.prova()); assert.equal(ok1, true); assert.match(log1, /^Volta da cópia provada: \d+ tabelas e \d+ linhas, iguais às da cópia de \d{4}-\d\d-\d\d\.$/);
+  assert.equal(await c.prova({ligou: true}), 'não', 'provada, não repete'); assert.deepEqual(await temporarios(), []); assert.deepEqual(await retrato(banco.url), fica, 'o banco do jogo não mudou'); assert.ok(!fs.readFileSync(PRO, 'utf8').includes(a));
+  // De novo depois de 30 dias, com outra versão do banco ou com outra migração.
+  for (const muda of [{em: ha(31)}, {versao: '17.1'}, {migracao: '001_inicio.sql'}]) { poe(muda); assert.equal((await ouve(() => c.prova()))[0], true, JSON.stringify(muda)); assert.equal(await c.prova(), 'não'); } poe({em: ha(29)}); assert.equal(await c.prova(), 'não');
+  // Linha que falta e cópia estragada: falha, apaga o temporário, /copia acusa, e só tenta de novo no dia seguinte ou ao ligar.
+  const bons = fs.readFileSync(DADOS, 'utf8'), boa = fs.readFileSync(hoje), falha = async motivo => { const [r, l] = await ouve(() => c.prova({ligou: true})); assert.equal(r, false); assert.match(l, motivo); assert.match(c.estado()[1], motivo); assert.equal(c.estado()[0], false); assert.deepEqual(await temporarios(), []); };
+  poe({em: ha(31)}); { const d = JSON.parse(bons); d.tabelas.carta++; fs.writeFileSync(DADOS, JSON.stringify(d)); } await falha(/a tabela carta voltou com \d+ linhas/); assert.equal(await c.prova(), 'não');
+  fs.writeFileSync(DADOS, bons); fs.writeFileSync(hoje, boa.subarray(0, boa.length / 2)); await falha(/o pg_restore não aceitou a cópia/); s = await ligar(env); await new Promise(ok => setTimeout(ok, 300)); { const r = await fetch(`${s.url}/copia`), t = await r.text(); assert.equal(r.status, 503); assert.match(t, /^a volta da cópia falhou em \d{4}-/); } await s.parar(); fs.writeFileSync(hoje, boa);
+  // Sem espaço, ou com um usuário que não pode criar banco: diz e não tenta.
+  { const p = criarCopias({url: banco.url, pasta, livre: () => 2 ** 29}), [r, l] = await ouve(() => p.prova({ligou: true})); assert.equal(r, false); assert.match(l, /não há espaço para tentar: sobram 512 MB/); }
+  const semPoder = `semcria_${process.pid}`; await q(`CREATE ROLE ${semPoder} LOGIN PASSWORD 'inventada'`); try { const u = new URL(banco.url); u.username = semPoder; u.password = 'inventada'; const [r, l] = await ouve(() => criarCopias({url: u.href, pasta}).prova({ligou: true})); assert.equal(r, false); assert.match(l, /não pode criar banco/); } finally { await q(`DROP ROLE ${semPoder}`); }
+  // Queda no meio: o temporário fica, e quem liga depois apaga e prova. Na segunda queda seguida, para e acusa.
+  const lento = path.join(pasta, 'lento'); fs.mkdirSync(lento); fs.writeFileSync(path.join(lento, 'pg_restore'), '#!/bin/sh\nexec sleep 60\n', {mode: 0o755});
+  const cai = async () => { const f = spawn(process.execPath, ['--input-type=module', '-e', `const {criarCopias} = await import(${JSON.stringify(new URL('../servidor/copia.mjs', import.meta.url).href)}); await criarCopias({url: process.env.DATABASE_URL, pasta: process.env.COPIAS}).prova({ligou: true});`], {env: {...process.env, ...env, PATH: `${lento}:${process.env.PATH}`}, detached: true, stdio: 'ignore'}); for (let i = 0; i < 100 && !(leia().rodando && (await temporarios()).length); i++) await new Promise(ok => setTimeout(ok, 50)); await new Promise(ok => setTimeout(ok, 200)); process.kill(-f.pid, 'SIGKILL'); await new Promise(ok => f.on('exit', ok)); await new Promise(ok => setTimeout(ok, 300)); };
+  fs.writeFileSync(PRO, JSON.stringify({ok: false, em: ha(2)})); await cai(); assert.equal((await temporarios()).length, 1); assert.deepEqual(c.estado(), [true, 'em dia; volta ainda não provada']);
+  { const [r] = await ouve(async () => { c.comeca(banco.q, {espera: 300}); for (let i = 0; i < 100 && !leia().ok; i++) await new Promise(ok => setTimeout(ok, 100)); return leia().ok; }); assert.equal(r, true, 'a primeira prova sai pouco depois de ligar'); } assert.deepEqual(await temporarios(), []); assert.deepEqual(c.estado(), [true, `em dia; volta provada em ${hojeBR}`]);
+  poe({em: ha(31)}); await cai(); await cai(); await falha(/interrompida duas vezes/); assert.equal(await c.prova({ligou: true}), 'não', 'não derruba o servidor a cada partida'); poe({em: ha(1)}); assert.equal((await ouve(() => c.prova()))[0], true, 'no dia seguinte, tenta de novo');
+  // A sobra só sai pelo nome inteiro da prova: um banco parecido fica. Com outro servidor na trava, este espera.
+  await q('CREATE DATABASE mopalu_prova_20260101000000'); await q('CREATE DATABASE mopalu_prova_minha'); try { await ouve(async () => { c.comeca(banco.q, {espera: 1e8}); for (let i = 0; i < 50 && (await temporarios()).length > 1; i++) await new Promise(ok => setTimeout(ok, 100)); }); assert.deepEqual(await temporarios(), ['mopalu_prova_minha']); } finally { await q('DROP DATABASE IF EXISTS mopalu_prova_minha'); await q('DROP DATABASE IF EXISTS mopalu_prova_20260101000000'); }
+  { const k = new pg.Client({connectionString: outro('postgres')}); await k.connect(); await k.query('SELECT pg_advisory_lock(72002)'); poe({em: ha(31)}); assert.equal(await c.prova(), 'depois'); await k.end(); poe({em: ha(41)}); assert.match(c.estado()[1], /atrasada/); }
+  // A cópia de antes desta versão não tem contagem: ao ligar, sai outra no mesmo dia. A contagem da cópia velha sai junto com ela.
+  fs.rmSync(DADOS); fs.writeFileSync(arq(dia(9)).replace('.dump', '.json'), '{}'); s = await ligar(env); for (let i = 0; i < 100 && !fs.existsSync(DADOS); i++) await new Promise(ok => setTimeout(ok, 100)); assert.ok(fs.existsSync(DADOS)); assert.ok(!fs.existsSync(arq(dia(9)).replace('.dump', '.json'))); await s.parar();
+  assert.deepEqual((await retrato(banco.url)).extrato, fica.extrato); console.log(`Cópia e volta: tudo certo, ${tabelas.length} tabelas e ${tabelas.reduce((n, t) => n + antes[t].length, 0)} linhas iguais.`);
 } finally {
   s?.filho.kill('SIGKILL'); fs.rmSync(pasta, {recursive: true, force: true});
   for (const n of criados) await banco.q(`DROP DATABASE IF EXISTS ${n} WITH (FORCE)`); await banco.apagar();

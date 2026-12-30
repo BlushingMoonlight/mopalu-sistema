@@ -3,7 +3,15 @@
 Toda decisão local do Mopalu, da mais nova para a mais antiga. O próximo número entra **no topo**; decisão que muda outra marca a
 antiga como "substituída por DEC-NNN". Em assunto transversal, o ADR dos "Padrões da operação" vence a DEC.
 
-Próximo número livre: **DEC-039**.
+Próximo número livre: **DEC-040**.
+
+## DEC-039 — O servidor prova sozinho que a cópia do banco volta
+
+29/12/2026. A volta da cópia (DEC-032) só tinha sido provada em teste, e no servidor de verdade não há quem abra o terminal. O serviço passa a provar: põe a última cópia num banco
+temporário, `mopalu_prova_` e números, no mesmo Postgres, compara as linhas de **todas** as tabelas com as contadas no mesmo instante da cópia, e apaga. A primeira prova sai cinco minutos depois de ligar; as
+outras, de madrugada, a cada 30 dias ou quando muda a versão do banco ou a migração. A falha derruba o `/copia`, e o aviso é o do `copia.yml`. Falta de espaço conta como falha, porque sem
+isso ninguém saberia. A prova que cai duas vezes seguidas para até o outro dia, para não derrubar o servidor a cada partida. O usuário do banco no `docker-compose.yml` já pode criar banco, então não há
+permissão nem variável nova. A prova não diz que o jogo liga em cima do que voltou: isso continua com o `testes/copia.mjs`.
 
 ## DEC-038 — Node 24, com a imagem em versão fixa
 
