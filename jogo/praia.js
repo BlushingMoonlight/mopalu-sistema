@@ -104,12 +104,13 @@ let wh=0;function whale(){const z=Z();z.whale=1;wh=X.t+20;diary("ouviu a baleia 
 /* ---------- quiosque, descanso, farol ---------- */
 const DRINK=["icebar","juice","parfait","pineapple","fries"];function kiosk(){const co=C.P("Coco");open("Quiosque",[`Você tem ${api.tenho()} moedas.`],[...(co?[["Abrir um coco",()=>{const r=api.feed("juice",1,false);if(r==null){shut();return toast("Agora ele não quer.")}C.add("Coco",-1);shut();emote(X.my,"heart",3);toast("Água de coco geladinha!");api.tune(api.SOM.good);api.save()},0,"x"+co]]:[]),...DRINK.map(f=>[api.PT[f],()=>{const p=api.FOOD[f].p;if(!api.pode(p))return open("Quiosque",["Faltam moedas."],[["Voltar",kiosk]]);if(!api.give("f",f))return open("Quiosque",["A lista de comida está cheia."],[["Voltar",kiosk]]);api.gasta(p);api.tune(api.SOM.coin);api.save();C.eat()},0,api.FOOD[f].p+" ●"]),["Sair",shut]])}
 function rest(o,lie){const my=X.my;shut();my.rest={x:o.x+(lie?.5:0),y:o.y,lie,u:X.t+30};my.wait=30;glad();toast(one(["O barulho das ondas é bom demais.","Uma brisa salgada passa devagar.","Dá para ver o farol daqui.","Hora de não fazer nada."]))}
-function lighthouse(){open("Farol",["São noventa e nove degraus."],[["Subir até o topo",()=>{shut();X.sky(null)}],["Olhar a maré",()=>{const k=tide(),up=Math.cos(S().t/36e5/12.4*Math.PI*2)>0;open("Farol",[k>.75?"Maré alta.":k<-.75?"Maré baixa.":up?"A maré está subindo.":"A maré está descendo.","Conchas novas chegam a cada seis horas."],[["Voltar",lighthouse]])}],["Sair",shut]])}
+function mare(volta){const k=tide(),up=Math.cos(S().t/36e5/12.4*Math.PI*2)>0;open("Farol",[k>.75?"Maré alta.":k<-.75?"Maré baixa.":up?"A maré está subindo.":"A maré está descendo.","Conchas novas chegam a cada seis horas."],[["Voltar",volta]])}
+function lighthouse(){open("Farol",["São noventa e nove degraus."],[["Subir até o topo",()=>{shut();X.sky(null)}],["Olhar a maré",()=>mare(lighthouse)],["Sair",shut]])}
 function sign(){open("Placa",["Prédio: à direita da fonte.","Praia: siga o caminho para o sul."],[["Ver o mapa",()=>X.map()],["Sair",shut]])}
 const NAME={guardasol:"Descansar",quiosque:"Quiosque",surf:"Surfar",volei:"Vôlei",fogueira:"Fogueira",castelo:"Castelo",mergulho:"Mergulhar",ninho:"Ninho",rede:"Balançar",poca:"Espiar",farol:"Farol",placa:"Placa",coqueiro:"Coqueiro",bauilha:"Baú"};
 /* ---------- bichos da praia ---------- */
 let crabs=[],gulls=[],fall=[],dol=null;const shakeP={};
-return{NAME,art,sea,surf,volei,seeMap,nest,castle,whale,board,nota,
+return{NAME,art,mare,sea,surf,volei,seeMap,nest,castle,whale,board,nota,
  get tur(){return tur},get fire(){return fire>X.t},get wh(){return wh>X.t},
  enter(){boat={x:29,y:68};X.my.boat=false;tur=null;fire=0;wh=0;fall=[];crabs=Array.from({length:7},(_,i)=>{const x=2+rnd(38);return{x,y:shore(x)-1.5,v:0,w:rnd(3),h:0}});gulls=[[6,50],[15,52],[28,50],[36,55],[31,66],[31,72]].map(([x,y])=>({bx:x,by:y,x,y,s:0,tm:0}));shells();bottle()},
  tick(d){const my=X.my,t=X.t;if(tur&&!X.menu&&!X.scene)turTick(d);if(my.rest){if(my.mv||my.path.length||t>my.rest.u||X.padOn)my.rest=null}if(!here())return;shells();bottle();

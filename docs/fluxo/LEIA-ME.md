@@ -81,7 +81,8 @@ cena espera ele acabar. A casa, os móveis, os pontos e os amigos passam para a 
 | Varal da praça (`varal.js`) | Nada: é enfeite, ao lado do mural | As estantes completas da Casa das Lembranças | Nada | Nada |
 | Orla (`praca.js`) | O cinema, a sorveteria e o hotel, acima do calçadão | O filme do dia, os pontos | O filme visto, a comida comprada | Rua |
 | Menu e ficha (`painel.js`) | Start; Select, pelos Cuidados | Os medidores, os talentos e o álbum | Nada | Cuidados, álbum ou onde ele estava |
-| Lojas (`loja.js`, `moveis.js`) | A loja, ou Casa › Comprar móveis | Pontos e o que ele já tem | Pontos, móveis, roupas e itens | A casa, com a peça na mão |
+| Salas (`salas.js`): [`salas.md`](salas.md) | A porta de cada loja, serviço e casa que não é moradia | O que é de cada lugar | Nada próprio: cada coisa grava o que já gravava | A rua, em frente à porta |
+| Lojas (`loja.js`, `moveis.js`) | A sala da loja, ou Casa › Comprar móveis | Pontos e o que ele já tem | Pontos, móveis, roupas e itens | A casa, com a peça na mão |
 | Folha do aparelho (`index.html`, `game.js`) | O botão do menu | O estado do jogo | Som, pausa, hora e fundo | O aparelho |
 | Fundos (`fundos.js`) | Folha › Fundo da tela; na cidade, a loja ou as Opções | Pontos | O fundo em uso e os comprados | Atrás do aparelho |
 | Idiomas (`lingua.js`) | Folha › Idioma; na cidade, as Opções | `textos.js` | O idioma escolhido | Toda a tela |
@@ -153,7 +154,7 @@ conta como erro de cuidado; a doença sem remédio segue a regra de sempre.
 
 ```mermaid
 flowchart TD
-  loja[Catálogo] --> linha[Uma linha ou um assunto] --> peca[A peça: cores, tamanho, ligada e apagada]
+  loja[Mostruário ou balcão da loja, ou o catálogo em casa] --> linha[Uma linha ou um assunto] --> peca[A peça: cores, tamanho, ligada e apagada]
   peca -->|Comprar| paga{Tem pontos?}
   paga -- não --> peca
   paga -- sim --> onde{Colocar agora?}

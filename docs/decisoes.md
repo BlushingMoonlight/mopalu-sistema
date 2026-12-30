@@ -3,7 +3,7 @@
 Toda decisão local do Mopalu, da mais nova para a mais antiga. O próximo número entra **no topo**; decisão que muda outra marca a
 antiga como "substituída por DEC-NNN". Em assunto transversal, o ADR dos "Padrões da operação" vence a DEC.
 
-Próximo número livre: **DEC-044**. A DEC-042 é das salas dentro das lojas, que entra no PR dela.
+Próximo número livre: **DEC-044**.
 
 ## DEC-043 — Só se joga pelo aplicativo
 
@@ -15,6 +15,13 @@ falhavam. Agora o ícone leva direto à cidade, onde os outros jogadores estão.
 O online só aceita página do endereço de dentro do aplicativo; a de privacidade só pode apagar a conta. Isso fecha a porta do navegador, não a de um programa feito para imitar o aplicativo: contra ele valem as conferências de sempre (`regras.mjs`).
 O aplicativo já leva o jogo inteiro e nunca buscou arquivo dele no servidor: a versão 1.3.3 segue igual, sem instalar de novo. Os testes abrem o jogo por um servidor de arquivos deles, em `testes/`.
 **A consequência:** quem não tem Android não joga. E quem jogava no navegador só leva o bichinho para o aplicativo com o código de recuperação que já tenha guardado. Muda a DEC-001 e a DEC-006 no que dizem de o servidor entregar o jogo.
+
+## DEC-042 — Toda casa com porta tem uma sala, e a coisa está dentro dela
+
+30/12/2026. Pedido do dono, para o lançamento: chegar à Casa dos bichos ou a uma loja abria um menu na porta, e ele quer entrar e fazer lá dentro. São 34 portas e 23 desenhos de sala, na praça, na orla, na praia, na montanha, no leste
+e nas ilhas ([`fluxo/salas.md`](fluxo/salas.md)). As escolhas: a ação é da coisa (o bicho, a prateleira, a máquina), e o balcão guarda a lista inteira para quem tem pressa; os bichos estão soltos e vivos; as
+salas usam os mesmos móveis, paredes e luz das casas; e o que é ao ar livre continua como era. Preço, economia, salvamento e servidor não mudam. O jogo aberto lá dentro devolve à sala, não à rua. Os outros jogadores não aparecem nas
+salas, como nas casas: mostrar quem está dentro pediria mudança no servidor e fica para uma decisão à parte.
 
 ## DEC-041 — A cobertura jovem, tudo dela à venda, cortina em toda janela e preço de desejo
 

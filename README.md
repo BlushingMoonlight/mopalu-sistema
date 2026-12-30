@@ -42,7 +42,7 @@ cópia no Dokploy, e as variáveis que ele pede), `Dockerfile` e `.dockerignore`
 `praca2.js`, a cidade; `mapa.js`, o mapa; `predio.js`, `casa.js`, `lar.js` e `terraco.js`, o prédio e a casa; `cuidar.js`, os cuidados;
 `vida.js`, o crescer, o casar e a despedida; `jogos.js`, os seis jogos; `praia.js` e `montanha.js`, as duas áreas; `terras.js`, `mundo.js`, `historias.js` e `enigmas.js`, o leste; `ilhas*.js`, o mar do sul e as casas de aluguel; `encontro.js`, o evento da praça em conjunto; `varal.js`, as bandeiras das estantes; `terras_arte.js` e `lendas_arte.js`, os desenhos do leste e das lendas; `tempo.js`, o tempo bravo; `nome.js`, os nomes; `tenda.js`, a
 loja de fora; `rede.js`, o online; `luz.js`, `musica.js` e `som.js`, a luz e o som; `amigos.js` e `falas.js`, os amigos e as conversas; `economia.js` e `trabalho.js`, as tarefas, o nível, a conta e os empregos; `lingua.js` e `textos.js`, os idiomas;
-`aparelho.js`, a ponte com o aplicativo; `loja.js` e `moveis.js`, as lojas e o catálogo de móveis; `painel.js`, o menu e a ficha; `fundos.js`, o fundo da tela; `bichos.js`,
+`aparelho.js`, a ponte com o aplicativo; `loja.js` e `moveis.js`, as lojas e o catálogo de móveis; `salas.js`, as lojas e casas por dentro; `painel.js`, o menu e a ficha; `fundos.js`, o fundo da tela; `bichos.js`,
 os animais de casa; `datas.js` e `paises.js`, as festas e os países; `feira.js`, as bancas entre jogadores; `novidades.js`, o que há para descobrir; `privacidade.html` e
 `privacidade.js`, a página de privacidade, a única que o servidor também entrega. O que cada parte lê e grava está em [`docs/fluxo/`](docs/fluxo/LEIA-ME.md).
 
@@ -87,6 +87,7 @@ o comando termine sem erro.
 | `testes/online.mjs`, `testes/feira.mjs` | O online e os negócios, com jogadores simulados |
 | `testes/copia.mjs` | A cópia do banco é feita e volta inteira, e o servidor prova isso sozinho |
 | `testes/jogo.mjs`, `testes/mundo.mjs` | O jogo no Chromium: o aparelho, a cidade, o leste e as ilhas |
+| `testes/salas.mjs` | As lojas e casas por dentro: entrar, alcançar tudo, comprar, sair, salvar e recarregar |
 | `testes/jogo_online.mjs` | Dois aparelhos, um vendo o outro, com o jogo no endereço de dentro do aplicativo e o servidor de verdade |
 | `testes/apoio.mjs` | O que os testes têm em comum |
 | `testes/arquivos.mjs` | A pasta `jogo/` aberta num navegador deste computador, só para os testes, as fotografias e o vídeo |
