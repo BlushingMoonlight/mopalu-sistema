@@ -145,7 +145,7 @@ const tem=o=>{const k=chave(o);return!!k&&(ABRE[k]?.()??true)};
 const NOMES={loja:"Loja",correio:"Correio",agencia:"Agência",jogos:"Parque de jogos",bichos:"Casa dos bichos",cine:"Cine Maré",sorvete:"Sorveteria Concha",hotel:"Hotel da Onda",caverna:"Caverna secreta",farol:"Farol",cafe:"Café da montanha",obs:"Observatório"};
 /* ---------- entrar, andar e sair ---------- */
 let ult=null,alta=0;const sai=()=>{ult=null;X.TER.para();X.scene=null;X.touch()};
-function entra(o,at){const k=chave(o),s=S[k](o),W=s.W||VW,px=s.px,l=s.l.filter(Boolean),chao=l.filter(p=>p.chao),pe=l.filter(p=>!p.chao),so=l.filter(p=>p.b),ac=l.filter(p=>p.a),t0=X.t;
+function entra(o,at){const k=chave(o),s=S[k](o),W=s.W||VW,px=s.px,l=s.l.filter(Boolean),chao=l.filter(p=>p.chao),pe=l.filter(p=>!p.chao),so=l.filter(p=>p.b),ac=l.filter(p=>p.a),t0=X.t,vi=[1e9,-1e9];
  const hit=(x,y)=>so.some(({b})=>x+12>b[0]&&x+4<b[2]&&y+16>b[1]&&y+13<b[3]);
  const perto=m=>{let r=null,rd=13;const cx=m.x+8,cy=m.y+15;for(const p of ac){const b=p.z||p.b||[p.x,p.y-8,p.x+p.w,p.y],dx=Math.max(b[0]-cx,0,cx-b[2]),dy=Math.max(b[1]-cy,0,cy-b[3]),q=Math.hypot(dx,dy)+(p.viva?0:.5);if(q<rd){rd=q;r=p}}return r};
  const levanta=m=>{m.sit=0;m.x=m.vx;m.y=m.vy},naPorta=m=>m.y>136&&Math.abs(m.x-px)<20;
@@ -157,13 +157,15 @@ function entra(o,at){const k=chave(o),s=S[k](o),W=s.W||VW,px=s.px,l=s.l.filter(B
   front(){const L=X.LUZ;L.ini(s.base||L.dentro());const c=Math.round(clamp(sc.me.x+8-VW/2,0,W-VW));for(const q of s.luz||[[W*.25,40,60],[W*.75,40,60],[W*.25,120,60],[W*.75,120,60]])L.pon(q[0]-c,q[1],q[2],q[3]||"#ffe0b0",q[4]??.85);L.pon(px+8-c,172,34,"#fff0d0",.8);L.fim(.7);L.vinheta()},luz:false,
   over(m,c){const my=X.my,x=(m.x+8-c)*4,y=m.y*4;h.imageSmoothingEnabled=false;if(my.emU>X.t&&!(my.syU>X.t)){const y=m.y*4-(alta>X.t?46:0);h.fillStyle="#fff";h.fillRect(x-24,y-70,48,48);h.drawImage(icon(my.em,{heart:"#d8344a",note:"#3f5fd0",sun:"#e59a1c",star:"#e5b21c",anger:"#d8344a"}[my.em]||"#6f7f95"),x-20,y-66,40,40)}
    if(my.eat&&my.eat.u>X.t){const q=Math.floor((my.eat.u-X.t)/2.6*4);h.drawImage(iconC(my.eat.a),0,0,4*q+1,16,x+(m.f?30:-70),y+12,(4*q+1)*3,48)}
+   /* sala maior que a tela: a setinha na beirada fica até ele ter visto aquele lado */
+   vi[0]=Math.min(vi[0],c);vi[1]=Math.max(vi[1],c);if(!X.menu)for(const a of[-1,1])if(a<0?vi[0]>24:vi[1]<W-VW-24){const q=Math.floor(X.t*2)%2*4,x0=a<0?4:604;h.fillStyle="#1a1f3ae6";h.fillRect(x0,316,32,56);h.fillStyle="#ffd45c";for(let i=0;i<4;i++)h.fillRect(x0+(a<0?6+i*4:22-i*4)+(a<0?-q/2:q/2),340-i*4,4,8+i*8)}
    /* a porta saiu da tela: a seta diz para que lado ela ficou */
    const lado=px+26<c?-1:px-10>c+VW?1:0;if(lado&&!X.menu){h.font=F(28,600);const s1=X.tr("Sair"),w=h.measureText(s1).width+58,X0=lado<0?8:632-w,Y0=652,q=Math.floor(X.t*2)%2*4;h.fillStyle="#1a1f3ae6";h.fillRect(X0,Y0,w,42);h.fillStyle="#ffd45c";h.beginPath();const a=lado<0?X0+12-q:X0+w-12+q;h.moveTo(a,Y0+21);h.lineTo(a-lado*20,Y0+7);h.lineTo(a-lado*20,Y0+35);h.fill();h.fillStyle="#fff";h.textAlign=lado<0?"left":"right";h.textBaseline="middle";h.fillText(s1,lado<0?X0+44:X0+w-44,Y0+22)}
    if(s.ola&&s.fala&&X.t-t0<3.2&&!at&&!X.menu&&s.fala[0]+16>c&&s.fala[0]<c+VW)X.bubble(X.tr(s.ola),(s.fala[0]+8-c)*4,s.fala[1]*4)},
   /* a etiqueta do A sobe para cima da cabeça quando a coisa está à frente dele, para não tapar o que se olha */
   tag(n,x,y){const m=sc.me;if(naPorta(m))alta=X.t+.1;const p=!m.sit&&!naPorta(m)&&perto(m),so=p&&p.y>m.y+16&&!p.chao;if(so)alta=X.t+.1;h.font=F(28,600);const s1=X.tr(n),w=h.measureText(s1).width+62,X0=clamp(x-w/2,6,634-w),Y0=so?m.y*4-58:naPorta(m)?m.y*4-58:clamp(y,60,660);h.fillStyle="#1a1f3ae6";h.fillRect(X0,Y0,w,40);h.fillStyle="#5a86ff";h.fillRect(X0+6,Y0+6,30,28);h.fillStyle="#fff";h.textAlign="center";h.textBaseline="middle";h.fillText("A",X0+21,Y0+21);h.textAlign="left";h.fillText(s1,X0+46,Y0+21)},
-  look(m){if(m.sit)return["Levantar",()=>levanta(m)];if(naPorta(m))return["Sair",sai];const p=perto(m);return p?[p.v,p.a]:null},b(){if(sc.me.sit)levanta(sc.me)},
-  tick(d,m,pad){if(k==="loja"&&!ABRE.loja()){V();sai();return toast("A loja fechou. Até amanhã!",4500)}m.dn=X.my.dance;if(m.sit){if(pad&&!X.menu)levanta(m);return}s.tick?.(d,m);if(pad&&pad[1]>0&&m.y>=150&&Math.abs(m.x-px)<20&&!X.menu)sai()}});
+  look(m){if(m.sit)return["Levantar",()=>levanta(m)];if(naPorta(m))return["Sair",sai];const p=perto(m);return p?[p.v,()=>{const m0=X.menu;p.a();if(X.menu&&X.menu!==m0)X.menu.daSala=1}]:null},b(){if(sc.me.sit)levanta(sc.me)},
+  tick(d,m,pad){if(k==="loja"&&!ABRE.loja()){/* o convite do online e o menu do jogador não são da loja: ficam */if(X.menu?.daSala)V();sai();return toast("A loja fechou. Até amanhã!",4500)}m.dn=X.my.dance;if(m.sit){if(pad&&!X.menu)levanta(m);return}s.tick?.(d,m);if(pad&&pad[1]>0&&m.y>=150&&Math.abs(m.x-px)<20&&!X.menu)sai()}});
  sc.sala=k;sc.dono=o;sc.mapa={hit,ac,so,px,W,perto};if(!at){api.tune([[1500,70],[1900,110]])}return sc}
 /* O que se faz aqui dentro às vezes abre outra tela (um jogo, a luneta, o turno). Quando ela fecha, ele continua na sala, onde estava. */
 function tick(){const s=X.scene;if(s?.sala){ult={o:s.dono,x:s.me.sit?s.me.vx:s.me.x,y:s.me.sit?s.me.vy:s.me.y,f:s.me.f,px:X.my.x,py:X.my.y};return}if(!ult)return;if(s){if(s.inn||s.own||s.room||s.livre)ult=null;return}
