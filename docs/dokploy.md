@@ -109,7 +109,8 @@ tabelas com as da hora da cópia e apaga o temporário. O banco do jogo não é 
 
 - **Chegou o e-mail "Cópia do banco em dia" com falha:** abra o endereço com `/copia` no fim. `em dia` quer dizer que já passou. `sem cópia nova`: os **Logs** do jogo
   dizem o motivo; os mais comuns são o volume em `/copias` ter saído do `docker-compose.yml` e o banco não ser o `postgres:18`.
-  `a volta da cópia falhou em` traz a data e o motivo; "não há espaço" se resolve liberando disco, e "o pg_restore não aceitou" quer dizer cópia estragada: a de amanhã é conferida de novo.
+  `a volta da cópia falhou em` traz a data e o tipo da falha, e os **Logs** do jogo dizem o detalhe; "falta espaço" se resolve liberando disco, e "a cópia não abriu" quer dizer cópia estragada: a de amanhã é conferida de novo.
+  `a volta da cópia nunca chega a ser provada`: há três cópias e nenhuma prova terminou; o motivo comum é ter sempre mais de 20 pessoas na hora dela. Reinicie o jogo numa hora vazia.
 - **O Deploy falhou:** a aba **Deployments** mostra o motivo.
 - **O jogo abre, mas `/api/estado` mostra `"online":false`:** a `BANCO_SENHA` ou a `BANCO_NOME` mudou, ou o banco está parado; os **Logs** do jogo dizem qual.
   Ele tenta de novo sozinho.

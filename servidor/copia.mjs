@@ -2,7 +2,7 @@
 // A cópia só existe dentro do servidor. Quem apaga a conta entra em apagadas.txt, e essa lista vale em todo banco que o servidor abrir: a
 // conta não volta com uma cópia nem com o banco antigo.
 // A prova da volta: de tempos em tempos, o servidor põe a última cópia num banco temporário, confere as linhas de todas as tabelas com as da hora
-// da cópia e apaga o temporário. O resultado sai no log e em /copia, só com datas e contagens.
+// da cópia e apaga o temporário. As contagens saem só no log; /copia, que é público, diz a data e o tipo da falha.
 // Uso, no terminal do serviço:
 //   node servidor/copia.mjs                      lista as cópias
 //   node servidor/copia.mjs voltar [2026-12-31]  põe a cópia (sem a data, a mais nova) num banco novo, sem tocar no atual
@@ -15,7 +15,7 @@ import pg from 'pg';
 const DIAS = 9;                                                     // uma por dia, com ou sem falha: com os 20 da Hostinger, cabe nos 30 da Política
 const LISTA = 30;                                                   // por quantos dias o número da conta apagada fica (jogo/privacidade.html)
 const NOVA = 30 * 36e5;                                             // passou de 30 horas sem cópia, algo quebrou
-const PROVA = {dias: 30, gente: 20, horas: [3, 4, 5], atraso: 40, espera: 5 * 60_000, folga: 2 ** 30};   // de madrugada em Brasília, com pouca gente e 1 GB de sobra
+const PROVA = {dias: 30, gente: 20, horas: [3, 4, 5], atraso: 40, semProva: 3, espera: 5 * 60_000, folga: 2 ** 30};   // de madrugada em Brasília, com pouca gente e 1 GB de sobra
 const roda = promisify(execFile), DIA = 864e5;
 const diaDe = (t = Date.now()) => new Date(t - 3 * 36e5).toISOString().slice(0, 10);   // no horário de Brasília
 const montada = p => { try { return fs.statSync(p).dev !== fs.statSync(path.dirname(p)).dev; } catch { return false; } };
@@ -93,20 +93,20 @@ export function criarCopias({url, pasta, livre = () => { const s = fs.statfsSync
     const jogo = decodeURIComponent(new URL(url).pathname.slice(1));
     for (const {d} of (await geral.query("SELECT datname AS d FROM pg_database WHERE datname ~ '^mopalu_prova_[0-9]{14}$'")).rows) if (d !== jogo) { await geral.query(`DROP DATABASE IF EXISTS ${d} WITH (FORCE)`); console.log('Apagado o banco temporário que sobrou de uma prova interrompida.'); }
   }
-  /** Põe a cópia mais nova num banco temporário, confere e apaga. O erro que sai daqui não leva dado de ninguém: só o nome da tabela e números. */
+  /** Põe a cópia mais nova num banco temporário, confere e apaga. O erro que sai daqui não leva dado de ninguém: o nome da tabela e os números ficam no log, e `publico` é o que /copia mostra. */
   async function volteia(geral, f, d) {
-    const ruim = m => { throw Object.assign(new Error(m), {limpo: true}); };
-    if (!(await geral.query('SELECT rolsuper OR rolcreatedb AS ok FROM pg_roles WHERE rolname = current_user')).rows[0].ok) ruim('o usuário do banco não pode criar banco');
+    const ruim = (m, publico) => { throw Object.assign(new Error(m), {publico}); };
+    if (!(await geral.query('SELECT rolsuper OR rolcreatedb AS ok FROM pg_roles WHERE rolname = current_user')).rows[0].ok) ruim('o usuário do banco não pode criar banco', 'falta permissão no banco');
     const tamanho = Number((await geral.query('SELECT pg_database_size($1) AS n', [decodeURIComponent(new URL(url).pathname.slice(1))])).rows[0].n), sobra = livre();
-    if (sobra < tamanho * 2 + PROVA.folga) ruim(`não há espaço para tentar: sobram ${Math.floor(sobra / 2 ** 20)} MB no disco`);
+    if (sobra < tamanho * 2 + PROVA.folga) ruim(`não há espaço para tentar: sobram ${Math.floor(sobra / 2 ** 20)} MB no disco`, 'falta espaço no disco');
     const nome = `mopalu_prova_${new Date().toISOString().replace(/\D/g, '').slice(0, 14)}`;
     try {
       await geral.query(`CREATE DATABASE ${nome}`);
       // Um processo só e índice com pouca memória: o banco e o jogo têm teto no docker-compose.yml.
       const a = acesso(url, nome); a.env.PGOPTIONS = '-c maintenance_work_mem=16MB -c max_parallel_maintenance_workers=0 -c synchronous_commit=off';
-      await roda('pg_restore', ['--no-owner', '--no-privileges', '--exit-on-error', `--dbname=${nome}`, arq(f)], a).catch(e => ruim(e.killed ? 'o pg_restore passou do tempo' : `o pg_restore não aceitou a cópia (código ${e.code})`));
+      await roda('pg_restore', ['--no-owner', '--no-privileges', '--exit-on-error', `--dbname=${nome}`, arq(f)], a).catch(e => e.killed ? ruim('o pg_restore passou do tempo', 'a volta passou do tempo') : ruim(`o pg_restore não aceitou a cópia (código ${e.code})`, 'a cópia não abriu'));
       const c = await ligar(nome); let tem; try { tem = await conta(c); } finally { await c.end().catch(() => {}); }
-      for (const t of new Set([...Object.keys(d.tabelas), ...Object.keys(tem)])) if (tem[t] !== d.tabelas[t]) ruim(`a tabela ${t} voltou com ${tem[t] ?? 'nenhuma'} linhas, e a cópia tinha ${d.tabelas[t] ?? 'nenhuma'}`);
+      for (const t of new Set([...Object.keys(d.tabelas), ...Object.keys(tem)])) if (tem[t] !== d.tabelas[t]) ruim(`a tabela ${t} voltou com ${tem[t] ?? 'nenhuma'} linhas, e a cópia tinha ${d.tabelas[t] ?? 'nenhuma'}`, 'as linhas não batem');
       return Object.values(tem).reduce((x, y) => x + y, 0);
     } finally { await geral.query(`DROP DATABASE IF EXISTS ${nome} WITH (FORCE)`); }
   }
@@ -132,7 +132,7 @@ export function criarCopias({url, pasta, livre = () => { const s = fs.statfsSync
         if (n > 2) { console.error('A volta da cópia falhou: a prova foi interrompida duas vezes. Tenta de novo amanhã.'); return diz(false, {caiu: 1, motivo: 'a prova foi interrompida duas vezes'}); }
         grava(PROVADA, {...base, ok: false, rodando: n});
         try { const l = await volteia(geral, ...alvo); console.log(`Volta da cópia provada: ${Object.keys(alvo[1].tabelas).length} tabelas e ${l} linhas, iguais às da cópia de ${base.copia}.`); return diz(true); }
-        catch (e) { const motivo = e.limpo ? e.message : `erro ${e.code ?? 'de ligação'} no banco`; console.error('A volta da cópia falhou:', motivo); return diz(false, {motivo}); }
+        catch (e) { console.error('A volta da cópia falhou:', e.publico ? e.message : `erro ${e.code ?? 'de ligação'} no banco`); return diz(false, {motivo: e.publico ?? 'erro no banco'}); }
       });
       return r ?? 'depois';
     } catch (e) { console.error('A prova da volta não rodou:', e.code ?? 'sem banco'); return 'depois'; } finally { fazendo = false; }
@@ -163,7 +163,9 @@ export function criarCopias({url, pasta, livre = () => { const s = fs.statfsSync
     /** O que o /copia responde: [está tudo bem?, a frase]. */
     estado() {
       if (!emDia()) return [false, 'sem cópia nova'];
-      const p = leia(PROVADA); if (!p || p.rodando) return [true, 'em dia; volta ainda não provada'];
+      const p = leia(PROVADA);
+      // A prova que nunca chega ao fim (sempre gente demais, ou sem abrir o banco "postgres") também precisa avisar.
+      if (!p || p.rodando) return (p ? Date.now() - Date.parse(p.em) > DIA : lista().filter(f => fs.existsSync(dados(f))).length >= PROVA.semProva) ? [false, 'a volta da cópia nunca chega a ser provada'] : [true, 'em dia; volta ainda não provada'];
       if (p.ok && Date.now() - Date.parse(p.em) > PROVA.atraso * DIA) return [false, `a prova da volta está atrasada: a última foi em ${hojeDe(p)}`];
       return p.ok ? [true, `em dia; volta provada em ${hojeDe(p)}`] : [false, `a volta da cópia falhou em ${hojeDe(p)}: ${p.motivo}`];
     },
