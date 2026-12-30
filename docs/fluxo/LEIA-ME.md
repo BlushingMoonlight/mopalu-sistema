@@ -31,7 +31,7 @@ flowchart TD
   cuidar --> salvar[(Salvo no aparelho)]
   jogos --> salvar
   cidade --> salvar
-  cidade -->|Menu, Online| online[Outros jogadores: online.md]
+  cidade -->|com internet, sozinho| online[Outros jogadores: online.md]
 ```
 
 ## A vida
@@ -69,7 +69,7 @@ cena espera ele acabar. A casa, os móveis, os pontos e os amigos passam para a 
 | Nomes (`nome.js`) | O começo do jogo, o nascimento, Folha › Nomes, ou o online, se o nome tem dono | O servidor, quando há | O nome do jogador e o do bichinho | Onde estava |
 | Vida (`vida.js`) | O tempo, a casamenteira, a agência | Fase, idade, amizade | Família e geração | Onde ele estava |
 | Aplicativo (`aparelho.js`, `android/`) | Abrir o aplicativo | O estado do jogo, para prever | A cópia e os avisos | Android |
-| Online (`rede.js`) | Menu › Online, com 13 anos ou mais | Os outros jogadores | Amigos, cartas, portas do prédio e casas, no servidor | A cidade |
+| Online (`rede.js`) | Sozinho, ao chegar à cidade com internet, com 13 anos ou mais; o resto no Menu › Online | Os outros jogadores | Amigos, cartas, portas do prédio e casas, no servidor | A cidade |
 | Amigos e conversas (`amigos.js`, `falas.js`, `ilhas_falas.js`) | Menu › Amigos, Online › Amigos ou o caderno do aparelho; a conversa, perto do morador | Amizades, hora, clima, estação, roupa, pesca, dias de ausência, o que já foi ouvido | As conversas ouvidas e o último dia em que ele veio | O morador (leva até ele) ou a ficha do jogador |
 | Economia (`economia.js`, `trabalho.js`): [`economia.md`](economia.md) | Menu › Hoje, o mural, a casa | O que ele já pescou, colheu, conversou e trabalhou; os cômodos e aparelhos | Moedas, nível, insígnias, turnos, conta e poeira | O lugar da tarefa ou do turno |
 | Bichos, país, porta e festas (`bichos.js`, `paises.js`, `datas.js`): [`casa.md`](casa.md) | A Casa dos bichos, o Menu, a porta, o mural | O dia, o país, os cuidados | Bichos, carimbos, enfeites, achados da festa | A casa, a rua ou a porta |
@@ -186,7 +186,7 @@ flowchart TD
   hora -- não --> manha[Espera as 8h; o do sono é descartado] --> toca
 ```
 
-Com o online ligado, o aplicativo também pergunta ao servidor, mais ou menos de hora em hora e com o jogo fechado, se chegou carta, pedido de
+Com 13 anos ou mais e conta, o aplicativo também pergunta ao servidor, mais ou menos de hora em hora e com o jogo fechado, se chegou carta, pedido de
 amizade, venda ou a vez dele numa casa de aluguel. São até três avisos desses por dia, também nunca das 22h às 8h, e o texto não diz de quem.
 
 Os outros avisos são: fome, tristeza, doença, sono e crescimento. O liga e desliga fica na folha, em "Avisos no celular". O botão Voltar fecha a folha; depois é o B
@@ -204,8 +204,8 @@ sabe guardar uma cópia e juntar dois aparelhos quando roda dentro do Claude, on
 parte "Conectar dois aparelhos" fica escondida.
 
 No aplicativo é igual, e a pergunta com o jogo fechado leva só a chave da conta: ele só fala com o servidor do jogo, e montado sem o endereço dele nada sai. A cópia do jogo salvo entra no backup do
-próprio Android, na conta de quem joga, se a pessoa usa esse backup. Ela vai sem a chave da conta do online e volta com o online
-desligado; o código de recuperação traz a conta.
+próprio Android, na conta de quem joga, se a pessoa usa esse backup. Ela vai sem a chave da conta do online e entra na
+cidade com uma conta nova; o código de recuperação traz a antiga.
 
 ## A bancada de testes
 

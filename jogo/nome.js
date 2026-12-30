@@ -1,5 +1,5 @@
 /* A tela do nome, do jogador ("j") e do bichinho ("p"): o teclado do celular, só letra sem acento e número, de 3 a 10. Com servidor, ela
-   diz na hora se o nome já tem dono; sem servidor, o nome fica escolhido e a reserva é feita ao entrar no online. */
+   diz na hora se o nome já tem dono; sem servidor, o nome fica escolhido e a reserva é feita na chegada à cidade. */
 window.NomeMod=function(op){"use strict";const{TR,S,livre,grava,som,fixo}=op;
 const $=i=>document.getElementById(i),d=$("nome"),cx=$("nmi"),av=$("nma"),ok=$("nmo"),sai=$("nms"),MSG={forma:"De 3 a 10 letras e números, sem espaço.",feia:"Esse nome não pode. Tente outro.",dono:"Esse nome já tem dono. Tente outro.",ver:"Vendo se está livre…",livre:"Está livre!"};
 const limpa=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,10),atual=t=>(t==="j"?S().owner:S().P?.name)||"";

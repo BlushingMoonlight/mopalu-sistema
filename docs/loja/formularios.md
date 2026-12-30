@@ -15,7 +15,7 @@ não está aqui, a regra é responder pelo que o jogo faz.
 | Política de privacidade | O endereço do servidor com `/privacidade.html` no fim |
 | Página para apagar a conta | A mesma |
 | Anúncios | Não |
-| Acesso ao aplicativo | Tudo aberto, sem senha. O online pede só a idade |
+| Acesso ao aplicativo | Tudo aberto, sem senha. A cidade pede só a idade, na primeira vez |
 | Público-alvo | 13 a 15, 16 a 17 e 18 ou mais |
 | Atrai crianças sem querer? | Sim, pode atrair pelo desenho. O online não abre para menores de 13, e até os 17 o contato nasce desligado |
 | Notícias, governo, finanças, saúde | Não |
@@ -23,14 +23,14 @@ não está aqui, a regra é responder pelo que o jogo faz.
 
 ## Segurança dos dados
 
-Coleta dados: **sim**. O uso e as falhas vão de todos, sem dizer de quem, e se desligam em Opções; o resto, só de quem entra no online ou manda opinião. Compartilha com terceiros: **não**. Criptografia no caminho: **sim**. Dá para pedir para apagar: **sim**.
+Coleta dados: **sim**. O uso e as falhas vão de todos, sem dizer de quem, e se desligam em Opções; o resto, de quem tem 13 anos ou mais e vai à cidade com internet, que é onde o online liga sozinho, ou de quem manda opinião. Compartilha com terceiros: **não**. Criptografia no caminho: **sim**. Dá para pedir para apagar: **sim**.
 
 | Tipo, no formulário | O que é no jogo | Obrigatório? | Para quê |
 | --- | --- | --- | --- |
-| Informações pessoais › IDs de usuário | O nome de jogador, o código da conta, os amigos e os bloqueios | Opcional | Funcionamento, gestão da conta |
-| Informações pessoais › Outras | O país, se a pessoa contar, a faixa de idade escolhida, a senha embaralhada do responsável e o tempo de online do dia | Opcional | Funcionamento |
+| Informações pessoais › IDs de usuário | O nome de jogador, o código da conta, os amigos e os bloqueios | Obrigatório | Funcionamento, gestão da conta |
+| Informações pessoais › Outras | O país, se a pessoa contar, a faixa de idade escolhida, a senha embaralhada do responsável e o tempo de online do dia | Obrigatório (o país é opcional) | Funcionamento |
 | Mensagens › Outras mensagens no app | O pedido de revisão de quem foi calado, as cartas de frases prontas, as palavras escritas entre adultos, e as últimas 20 falas de quem é denunciado | Opcional | Funcionamento, segurança |
-| Atividade › Interações no app | A cópia do jogo salvo, as moedas, os pontos e quantas vezes cada parte é usada | Opcional | Funcionamento, análise |
+| Atividade › Interações no app | A cópia do jogo salvo, as moedas, os pontos e quantas vezes cada parte é usada | Obrigatório | Funcionamento, análise |
 | Atividade › Outro conteúdo do usuário | A casa doada ou inscrita no tema, e o texto de "Mandar opinião" | Opcional | Funcionamento |
 | Informações e desempenho › Registros de falhas | O texto do erro e a versão, sem dizer de quem | Opcional | Análise |
 

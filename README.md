@@ -11,7 +11,7 @@ Chegou agora para continuar o projeto? Leia este arquivo e depois o [`docs/conti
 - **O aparelho:** três botões, dez ícones, seis jogos e o ciclo de vida completo, do ovo à geração seguinte.
 - **A cidade:** setas, A e B. Casa própria, moradores, cuidados, jogos, pesca, horta, praia, montanha, as terras do leste e as ilhas do mar do sul, com missões, lendas e enigmas.
 - **O jogo salvo** fica no próprio aparelho. Sozinho, todos na cidade são moradores do próprio jogo.
-- **Online**, só para quem escolhe: até 200 jogadores na mesma cidade e no mesmo prédio, amigos, frases prontas, visitas, cartas, casamento e a casa doada. Sem e-mail e
+- **Online**, sempre ligado para quem tem internet e 13 anos ou mais: até 200 jogadores na mesma cidade e no mesmo prédio, amigos, frases prontas, visitas, cartas, casamento e a casa doada. Sem e-mail e
   sem senha: a conta é uma chave no aparelho, com um código de recuperação.
 - **O servidor** entrega o jogo, responde `ok` em `/saude` e cuida do online quando tem banco (`DATABASE_URL`).
 - **O aplicativo de Android** traz o jogo inteiro dentro, funciona sem internet e avisa quando ele precisa de você.

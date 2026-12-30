@@ -19,7 +19,7 @@ Lotou? Nasce um andar novo embaixo da cobertura, que continua sempre no alto.
 flowchart TD
   escolhe[Escolher com a Cora ou no corredor] --> net{Está no online?}
   net -- não --> aqui[A porta vale só neste aparelho]
-  aqui -->|entrar no online| pede
+  aqui -->|a internet volta| pede
   net -- sim --> pede[Pede a porta ao servidor] --> livre{Está livre?}
   livre -- sim --> dele[A porta é dele, e todos veem o nome]
   livre -- não --> outra[Fica onde estava ou ganha a livre mais perto; o que pagou volta]
