@@ -1,14 +1,19 @@
 # O aplicativo de Android
 
-O jogo da pasta `jogo/` dentro de um aplicativo próprio, em `android/`: Kotlin puro, sem casca de terceiro. O jogo é copiado na
+O jogo da pasta `jogo/` dentro de um aplicativo próprio, em `android/`: Kotlin puro, sem casca de terceiro. É o único jeito de jogar (DEC-043). O jogo é copiado na
 montagem e servido de dentro do aplicativo por um endereço `https` fixo, por isso funciona sem internet e o jogo salvo não muda de
 lugar. As permissões são cinco: internet e saber se há rede, só para o online, avisar, reagendar os avisos depois que o celular reinicia e vibrar.
 
-## O que ele faz além da página
+## O que ele busca no servidor
+
+Nenhum arquivo do jogo. Só o online: `/api/...` e a ligação `/online`, que o servidor aceita desta origem e de nenhuma outra página, a pergunta dos avisos (`GET /api/novo`) e a
+`/privacidade.html`, que abre no navegador da pessoa e, de lá, só sabe apagar a conta pelo código.
+
+## O que ele faz além do jogo
 
 | O quê | Como |
 | --- | --- |
-| Jogo salvo | Fica no armazenamento da página, como no navegador. Ao sair e a cada minuto, vai também para um arquivo do aplicativo, que entra no backup do Android e só volta se o armazenamento da página sumir |
+| Jogo salvo | Fica no armazenamento da página do jogo. Ao sair e a cada minuto, vai também para um arquivo do aplicativo, que entra no backup do Android e só volta se o armazenamento da página sumir |
 | Avisos | Ao sair, o jogo simula as próximas 48 horas numa cópia e entrega até 3 avisos, com 45 minutos entre um e outro. O Android agenda, cancela ao abrir e não toca das 22h às 8h |
 | Avisos da cidade | Com o online ligado e o jogo fechado, uma tarefa do Android pergunta em `GET /api/novo` quantas cartas, pedidos de amizade, vendas e vagas há (`Longe.kt`). O Android escolhe a hora, de 60 em 60 minutos ou mais; até 3 avisos por dia, e nunca das 22h às 8h |
 | Sinal de idade | Quando a pergunta da idade aparece, na primeira chegada à cidade, o jogo pede e o aplicativo pergunta à Play Store a faixa de idade (`Idade.kt`, Play Age Signals). A Play pode mostrar a pergunta dela sobre compartilhar. O jogo recebe só um número: 12 (menor de 13), 13 (de 13 a 17), 18 (adulto) ou 0 (sem sinal: não compartilhou, falta verificar a idade na Play, deu erro, passou de 10 segundos sem resposta ou o aplicativo não veio da Play). Faixa que mistura idades vale a mais nova. O `Idade.kt` entrega o número ao jogo e não guarda nem envia nada |
@@ -16,7 +21,7 @@ lugar. As permissões são cinco: internet e saber se há rede, só para o onlin
 | Tela | O céu e o morro vão até as bordas; o jogo fica no espaço livre das barras, do recorte da câmera e do teclado |
 | Queda da página | Se o Android matar a página por falta de memória, ela abre de novo do ponto salvo |
 
-A conversa entre os dois lados é o `jogo/aparelho.js`, que no navegador não faz nada.
+A conversa entre os dois lados é o `jogo/aparelho.js`, que nos testes, fora do aplicativo, não faz nada.
 
 ## Montar
 

@@ -1,9 +1,10 @@
 // As telas da página da loja, em 1080 x 1920: `node scripts/telas.mjs`. Saem em docs/loja/telas, uma pasta por idioma.
 import fs from 'node:fs';
 import path from 'node:path';
-import {ligar, navegador} from '../testes/apoio.mjs';
+import {navegador} from '../testes/apoio.mjs';
+import {servirJogo} from '../testes/arquivos.mjs';
 
-const s = await ligar(), nav = await navegador(true), PASTA = path.join(import.meta.dirname, '../docs/loja/telas');
+const s = await servirJogo(), nav = await navegador(true), PASTA = path.join(import.meta.dirname, '../docs/loja/telas');
 for (const l of ['en', 'pt']) {
   const ctx = await nav.newContext({viewport: {width: 360, height: 640}, deviceScaleFactor: 3, isMobile: true, hasTouch: true}), pg = await ctx.newPage(); let n = 0;
   const foto = async (nome, ms = 900) => { await pg.waitForTimeout(ms); await pg.evaluate(() => { if (__mopalu.ui.mode === 'praca') for (let i = 0; i < 160; i++) __mopalu.PZ.T.tick(.05); }); await pg.waitForTimeout(400); await pg.screenshot({path: path.join(PASTA, l, `${++n}-${nome}.jpg`), type: 'jpeg', quality: 92}); };

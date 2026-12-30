@@ -1,9 +1,10 @@
 // Monta os ícones e as imagens da loja a partir do desenho do próprio jogo: o rosto do bichinho.
-// Um desenho só (a lista de formas abaixo) vira SVG, PNG e o vetor do Android; assim nada fica diferente entre a página e o aplicativo.
+// Um desenho só (a lista de formas abaixo) vira o vetor do Android e os PNG da loja; assim nada fica diferente entre os dois.
 // Uso: node scripts/icones.mjs   (precisa do Chromium do Playwright, ou NAVEGADOR=<caminho>)
 import fs from 'node:fs';
 import path from 'node:path';
-import {ligar, navegador} from '../testes/apoio.mjs';
+import {navegador} from '../testes/apoio.mjs';
+import {servirJogo} from '../testes/arquivos.mjs';
 const RAIZ = path.resolve(import.meta.dirname, '..'), RES = path.join(RAIZ, 'android/app/src/main/res');
 const n = v => +v.toFixed(2);
 
@@ -11,7 +12,6 @@ const n = v => +v.toFixed(2);
 // Cada forma: [tinta, caminho, largura do traço (0 = cheio), opacidade]. Tinta: uma cor, ou {r: [x, y, raio]} / {l: [x1, y1, x2, y2]} com c: as cores.
 const circulo = (x, y, r) => `M${n(x - r)} ${n(y)}a${r} ${r} 0 1 1 ${2 * r} 0a${r} ${r} 0 1 1 ${-2 * r} 0Z`;
 const oval = (x, y, a, b) => `M${n(x - a)} ${n(y)}a${a} ${b} 0 1 1 ${2 * a} 0a${a} ${b} 0 1 1 ${-2 * a} 0Z`;
-const ret = (x, y, w, h, r) => `M${n(x + r)} ${n(y)}h${n(w - 2 * r)}a${r} ${r} 0 0 1 ${r} ${r}v${n(h - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${r}h${n(2 * r - w)}a${r} ${r} 0 0 1 ${-r} ${-r}v${n(2 * r - h)}a${r} ${r} 0 0 1 ${r} ${-r}Z`;
 const brilho = (x, y, r) => `M${x} ${n(y - r)}Q${x} ${y} ${n(x + r)} ${y}Q${x} ${y} ${x} ${n(y + r)}Q${x} ${y} ${n(x - r)} ${y}Q${x} ${y} ${x} ${n(y - r)}Z`;
 // O rosto dele: redondo, largo e de perto, encostado embaixo do quadro.
 const corpo = k => { const x = 54, y = 66.500, a = 30.500 + k, b = 26 + k, q = .74; return `M${n(x - a)} ${y}C${n(x - a)} ${n(y - b * q)} ${n(x - a * q)} ${n(y - b)} ${x} ${n(y - b)}S${n(x + a)} ${n(y - b * q)} ${n(x + a)} ${y}S${n(x + a * q)} ${n(y + b)} ${x} ${n(y + b)}S${n(x - a)} ${n(y + b * q)} ${n(x - a)} ${y}Z`; };
@@ -50,15 +50,11 @@ grava(path.join(RES, 'drawable/icone_frente.xml'), vetor(BICHO));
 grava(path.join(RES, 'drawable/icone_fundo.xml'), vetor(FUNDO));
 grava(path.join(RES, 'drawable/icone_uma_cor.xml'), vetor(UMA));
 grava(path.join(RES, 'drawable/aviso.xml'), vetor(UMA, [22, 25, 64], 24));
-// Na página e na loja o quadro é o miolo de 72, que é o que o Android mostra.
+// Na loja o quadro é o miolo de 72, que é o que o Android mostra.
 const MIOLO = '18 18 72 72', cheio = caminhos(FUNDO) + caminhos(BICHO);
-grava(path.join(RAIZ, 'jogo/icones/icone.svg'), svg(`<clipPath id="c"><path d="${ret(18, 18, 72, 72, 16)}"/></clipPath><g clip-path="url(#c)">${cheio}</g>`, MIOLO) + '\n');
 
-const s = await ligar(), nav = await navegador(false);
-const foto = async (html, w, h, arq, transparente) => { const p = await nav.newPage({viewport: {width: w, height: h}}); await p.goto(s.url + '/saude'); await p.setContent(`<link rel="stylesheet" href="${s.url}/fontes/fontes.css"><style>*{margin:0}svg{display:block}</style>${html}`); await p.evaluate(() => document.fonts.load('800 90px Grandstander').then(() => document.fonts.ready)); await p.screenshot({path: path.join(RAIZ, arq), omitBackground: transparente}); await p.close(); };
-const icone = fs.readFileSync(path.join(RAIZ, 'jogo/icones/icone.svg'), 'utf8');
-for (const t of [192, 512]) await foto(`<div style="width:${t}px">${icone}</div>`, t, t, `jogo/icones/icone-${t}.png`, true);
-await foto(svg(cheio, '9 9 90 90'), 512, 512, 'jogo/icones/icone-mascara-512.png');
+const s = await servirJogo(), nav = await navegador(false);
+const foto = async (html, w, h, arq) => { const p = await nav.newPage({viewport: {width: w, height: h}}); await p.goto(s.url + '/fontes/fontes.css'); await p.setContent(`<link rel="stylesheet" href="${s.url}/fontes/fontes.css"><style>*{margin:0}svg{display:block}</style>${html}`); await p.evaluate(() => document.fonts.load('800 90px Grandstander').then(() => document.fonts.ready)); await p.screenshot({path: path.join(RAIZ, arq)}); await p.close(); };
 await foto(svg(cheio, MIOLO), 512, 512, 'docs/loja/icone-512.png');
 
 // O banner da loja: o rosto dele e o nome.

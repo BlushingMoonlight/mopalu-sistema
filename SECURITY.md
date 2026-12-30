@@ -20,7 +20,7 @@ puder, mande também a data e o horário do teste.
 ## O que vale
 
 - **Versão:** só a que está hoje na `main` (e no ar). Versões antigas não recebem correção.
-- **Dentro:** o jogo e o servidor que o entrega.
+- **Dentro:** o jogo, o aplicativo e o servidor do online.
 - **Fora:** serviços de terceiros que ele usa (avise o dono deles) e mudar o próprio jogo salvo no próprio aparelho (não atinge mais ninguém).
 
 ## Boa-fé

@@ -70,7 +70,13 @@ await caso('a conta, a cópia do jogo e a recuperação', async () => {
   const [g] = await banco.q('SELECT * FROM conta WHERE id = $1', [c.id]); assert.ok(!JSON.stringify(g).includes(n.chave) && !Buffer.from(g.chave).toString('base64url').includes(n.chave), 'a chave não fica no banco');
   assert.equal((await api('DELETE', 'conta', n)).st, 200); assert.equal((await banco.q('SELECT 1 FROM conta WHERE id = $1', [c.id])).length, 0);
   const cab = {'x-forwarded-for': '9.9.9.9'}; let st; for (let i = 0; i < 22; i++) st = (await api('POST', 'conta', null, null, cab)).st; assert.equal(st, 429, 'criar conta tem limite por rede');
-  assert.equal((await api('POST', 'conta', null, null, {origin: 'https://exemplo.test'})).st, 403);
+  // Página, só a do aplicativo; a de privacidade, que mora no servidor, só apaga a conta. Sem Origin é o próprio aplicativo, com o jogo fechado.
+  const APP = 'https://appassets.androidplatform.net', st1 = async (m, u, origin) => (await api(m, u, null, null, {origin})).st;
+  for (const o of ['https://exemplo.test', s.url, 'null']) for (const [m, u] of [['POST', 'conta'], ['GET', 'estado'], ['POST', 'recuperar']]) assert.equal(await st1(m, u, o), 403, `${o} ${u}`);
+  assert.deepEqual([await st1('GET', 'estado', APP), await st1('POST', 'conta', APP), (await api('GET', 'estado')).st], [200, 200, 200]);
+  const nova = await api('POST', 'conta'), {codigo: codigo2} = await api('POST', 'codigo', nova);
+  assert.equal((await api('POST', 'apagar', null, {codigo: codigo2}, {origin: 'https://exemplo.test'})).st, 403); assert.equal((await api('POST', 'apagar', null, {codigo: codigo2}, {origin: s.url})).st, 200);
+  assert.equal((await banco.q('SELECT 1 FROM conta WHERE id = $1', [nova.id])).length, 0);
 });
 await caso('a praça: entrar, andar, frase e sair', async () => {
   A = await jogador({n: 'ANA', g: 'F'}); B = await jogador({n: 'BETO'}); const e = await A.espera('entra'); assert.equal(e[1][0], B.id); assert.equal(e[1][1].n, 'BETO');
@@ -236,7 +242,8 @@ await caso('duzentos na mesma cidade; o 201º espera a vez', async () => {
 });
 await caso('dois aparelhos, conta errada, mensagem demais e gente demais', async () => {
   const j = await jogador({n: 'UM'}), k = await jogador({n: 'UM'}, j.c); assert.equal(await j.fechou, 4001, 'o aparelho de antes sai'); const r = new WebSocket(s.url.replace('http', 'ws') + '/online'); r.on('open', () => r.send(JSON.stringify(['ola', {v: 2, id: 'X', chave: 'Y', eu: eu(), x: 1, y: 1}]))); assert.equal(await new Promise(ok => r.on('close', ok)), 4401);
-  for (let i = 0; i < 600; i++) k.manda('anda', 20 + i % 3, 20, 0); assert.equal(await k.fechou, 4003); const e = new WebSocket(s.url.replace('http', 'ws') + '/online', {origin: 'https://exemplo.test'}); assert.match((await new Promise(ok => e.on('error', ok))).message, /403/);
+  for (let i = 0; i < 600; i++) k.manda('anda', 20 + i % 3, 20, 0); assert.equal(await k.fechou, 4003); for (const origin of ['https://exemplo.test', s.url]) { const e = new WebSocket(s.url.replace('http', 'ws') + '/online', {origin}); assert.match((await new Promise(ok => e.on('error', ok))).message, /403/, origin); }
+  const doApp = new WebSocket(s.url.replace('http', 'ws') + '/online', {origin: 'https://appassets.androidplatform.net'}); await new Promise((ok, nao) => { doApp.on('open', ok); doApp.on('error', nao); }); doApp.close();
 });
 await caso('a mesma conta muitas vezes de uma vez não deixa fantasma', async () => {
   const c = await api('POST', 'conta'), l = await Promise.allSettled(Array.from({length: 6}, () => jogador({n: 'FANT'}, c))); await dorme(300); for (const r of l) r.value?.ws.close(); await dorme(300);

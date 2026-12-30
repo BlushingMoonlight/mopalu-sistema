@@ -3,7 +3,18 @@
 Toda decisão local do Mopalu, da mais nova para a mais antiga. O próximo número entra **no topo**; decisão que muda outra marca a
 antiga como "substituída por DEC-NNN". Em assunto transversal, o ADR dos "Padrões da operação" vence a DEC.
 
-Próximo número livre: **DEC-042**.
+Próximo número livre: **DEC-044**. A DEC-042 é das salas dentro das lojas, que entra no PR dela.
+
+## DEC-043 — Só se joga pelo aplicativo
+
+30/12/2026. Pedido do dono: ninguém joga sem baixar. O servidor deixa de entregar o jogo: ficam o online, a `/saude`, a `/copia` e a `/privacidade.html` com o que ela carrega, porque a loja pede a página e quem
+apagou o aplicativo precisa dela para apagar a conta. A raiz e todo o resto respondem 404, sem página de aviso. A imagem do servidor leva só esses arquivos. Saem o manifesto, os ícones do navegador
+e o que o jogo fazia para achar o servidor sem o aplicativo.
+Sai também o modo de dois aparelhos com a mesma página aberta, com a cópia fora do aparelho que só ele usava. No aplicativo ele nunca existiu: no ícone das ondas, GAME, PRESENT e VISIT esperavam 45 segundos e sempre
+falhavam. Agora o ícone leva direto à cidade, onde os outros jogadores estão. O jogo salvo não perde nada: os amigos, a poção e o presente embrulhado continuam nele, e o presente se desembrulha no caderno.
+O online só aceita página do endereço de dentro do aplicativo; a de privacidade só pode apagar a conta. Isso fecha a porta do navegador, não a de um programa feito para imitar o aplicativo: contra ele valem as conferências de sempre (`regras.mjs`).
+O aplicativo já leva o jogo inteiro e nunca buscou arquivo dele no servidor: a versão 1.3.3 segue igual, sem instalar de novo. Os testes abrem o jogo por um servidor de arquivos deles, em `testes/`.
+**A consequência:** quem não tem Android não joga. E quem jogava no navegador só leva o bichinho para o aplicativo com o código de recuperação que já tenha guardado. Muda a DEC-001 e a DEC-006 no que dizem de o servidor entregar o jogo.
 
 ## DEC-041 — A cobertura jovem, tudo dela à venda, cortina em toda janela e preço de desejo
 
@@ -251,6 +262,8 @@ semana. O jogo salvo é do aparelho: o servidor não tenta impedir quem muda o p
 
 ## DEC-006 — O servidor online: Node, WebSocket e Postgres, no mesmo contêiner
 
+> Mudada pela DEC-043: o servidor não entrega mais o jogo.
+
 23/12/2026. O mesmo servidor entrega o jogo e cuida do online, com duas dependências (`ws` e `pg`), de versão fixa. Sem `DATABASE_URL`, o jogo
 funciona e o online some do Menu. As migrações de `servidor/sql` rodam sozinhas ao ligar. Um contêiner só: com 300 jogadores simulados ele
 usou 2% de um processador e 150 MB. Dividir em dois é assunto para muito mais gente do que isso.
@@ -286,6 +299,8 @@ Decisões do dono, de dezembro de 2026, reunidas aqui:
 virtuais, é conhecido. Nada daqui cita marca de terceiro; o `scripts/verificar.mjs` barra os nomes da lista dele.
 
 ## DEC-001 — Um repositório só, com o jogo e o servidor
+
+> Mudada pela DEC-043: o servidor não entrega mais o jogo. O repositório continua um só.
 
 23/12/2026. O padrão separa `{saas}-website` e `{saas}-sistema`. Aqui os dois ficam juntos, no `-sistema`: o mesmo servidor entrega o jogo e vai cuidar da
 parte online, os dois mudam no mesmo PR, e não há n8n nem site à parte. Sem licença: todos os direitos reservados.
