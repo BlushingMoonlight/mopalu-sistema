@@ -13,7 +13,7 @@ val assinatura = Properties().apply {
 fun segredo(nome: String): String? =
     providers.environmentVariable("MOPALU_" + nome.uppercase()).orNull?.takeIf { it.isNotBlank() } ?: assinatura.getProperty(nome)
 
-// O jogo entra do jeito que está em ../jogo, copiado na montagem. O que é só da página fica de fora.
+// O jogo entra do jeito que está em ../jogo, copiado na montagem.
 abstract class CopiarJogo : DefaultTask() {
     @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE) abstract val jogo: DirectoryProperty
     @get:OutputDirectory abstract val saida: DirectoryProperty
@@ -21,7 +21,7 @@ abstract class CopiarJogo : DefaultTask() {
 
     @TaskAction fun copiar() {
         arquivos.sync {
-            from(jogo) { into("jogo"); exclude("manifesto.json", "icones/*.png") }
+            from(jogo) { into("jogo") }
             into(saida)
         }
     }

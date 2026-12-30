@@ -6,7 +6,7 @@ O que o jogo faz, de onde cada parte nasce e para onde vai, sem nada de visual. 
 
 ```mermaid
 flowchart TD
-  abrir[Abrir o endereço] --> salvo{Tem jogo salvo?}
+  abrir[Abrir o aplicativo] --> salvo{Tem jogo salvo?}
   salvo -- não --> hora[Acertar data, hora e aniversário] --> jogador[Nome do jogador] --> ovo[Ovo]
   salvo -- sim --> passou[Conta o tempo que passou] --> aparelho
   ovo --> nome[Nasce e ganha nome] --> aparelho[Aparelho]
@@ -55,7 +55,7 @@ cena espera ele acabar. A casa, os móveis, os pontos e os amigos passam para a 
 
 | Parte | Entra por | Lê | Grava | Sai para |
 | --- | --- | --- | --- | --- |
-| Aparelho (`game.js`) | Abrir a página | O jogo salvo e a hora do aparelho | O estado inteiro | Cidade |
+| Aparelho (`game.js`) | Abrir o aplicativo | O jogo salvo e a hora do aparelho | O estado inteiro | Cidade |
 | Cidade (`praca.js`, `praca2.js`, `mapa.js`) | Botão Cidade; dormindo, só se tiver casa, bebê ou família | Hora, clima e estação | Lugar, mochila, amizades, álbum | Aparelho, pelo botão Casa |
 | Prédio (`predio.js`): [`predio.md`](predio.md) | A porta do prédio, na rua | As portas de todos, pelo online | A porta dele | Corredor, casa, terraço ou rua |
 | Casa (`casa.js`, `lar.js`, `terraco.js`) | A Cora, no prédio; depois, o botão Casa | Móveis e pontos | A casa escolhida e a arrumação | Rua ou aparelho |
@@ -200,14 +200,14 @@ todas as barras vão ao máximo. Segurar o botão conta um toque só, e o volume
 
 Sozinho: só os números de uso e as falhas, sem dizer de quem (dá para desligar), e a opinião que a pessoa escreve. Online: o que está em
 [`online.md`](online.md). A lista para quem joga é a `/privacidade.html`. O jogo também
-sabe guardar uma cópia e juntar dois aparelhos quando roda dentro do Claude, onde ele é testado; no endereço do jogo isso não existe, e a
+sabe guardar uma cópia e juntar dois aparelhos quando roda dentro do Claude, onde ele é testado; no aplicativo isso não existe, e a
 parte "Conectar dois aparelhos" fica escondida.
 
-No aplicativo é igual, e a pergunta com o jogo fechado leva só a chave da conta: ele só fala com o servidor do jogo, e montado sem o endereço dele nada sai. A cópia do jogo salvo entra no backup do
+A pergunta com o jogo fechado leva só a chave da conta. O aplicativo só fala com o servidor do jogo, e montado sem o endereço dele nada sai. A cópia do jogo salvo entra no backup do
 próprio Android, na conta de quem joga, se a pessoa usa esse backup. Ela vai sem a chave da conta do online e entra na
 cidade com uma conta nova; o código de recuperação traz a antiga.
 
 ## A bancada de testes
 
-Com `#lab` no fim do endereço aparecem a bancada (avançar o tempo, ganhar pontos, mudar a hora e o clima) e a troca de personagem pela
+Nos testes, com `#lab` no fim do endereço, aparecem a bancada (avançar o tempo, ganhar pontos, mudar a hora e o clima) e a troca de personagem pela
 galeria. Sem isso, nenhuma das duas existe para quem joga, porque elas mexem no jogo salvo.

@@ -134,12 +134,15 @@ export function criarOnline(banco, {chat = false, dono: donoNome = '', bicho: do
     return nao.j || nao.p ? nao : null;
   }
   const conta = (evento, n = 1) => q("INSERT INTO uso (dia, evento, vezes) VALUES ((now() AT TIME ZONE 'America/Sao_Paulo')::date, $1, $2) ON CONFLICT (dia, evento) DO UPDATE SET vezes = uso.vezes + $2", [evento, n]);
-  const origemBoa = p => { const o = p.headers.origin; if (!o || o === APP) return true; try { return new URL(o).host === p.headers.host; } catch { return false; } };
+  // Página, só a de dentro do aplicativo. Sem Origin não é página: é a pergunta que o aplicativo faz com o jogo fechado (Longe.kt).
+  const origemBoa = p => !p.headers.origin || p.headers.origin === APP;
+  // A página de privacidade, no navegador, só faz uma coisa: apagar a conta pelo código.
+  const daPrivacidade = p => { try { return p.method === 'POST' && p.url === '/api/apagar' && new URL(p.headers.origin).host === p.headers.host; } catch { return false; } };
   /** Atende /api/...; devolve [código, cabeçalhos, corpo]. */
   async function api(p) {
     const cab = {'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...(p.headers.origin === APP ? {'Access-Control-Allow-Origin': APP, 'Access-Control-Allow-Headers': 'authorization, content-type', 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE', 'Access-Control-Max-Age': '86400', Vary: 'Origin'} : {})};
     try {
-      if (!origemBoa(p)) throw erro(403, 'origem');
+      if (!origemBoa(p) && !daPrivacidade(p)) throw erro(403, 'origem');
       if (p.method === 'OPTIONS') return [204, cab, ''];
       const r = rotas[`${p.method} ${p.url.split('?')[0]}`]; if (!r) throw erro(404, 'nada aqui');
       return [200, cab, JSON.stringify(await r(p))];

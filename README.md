@@ -1,8 +1,8 @@
 # mopalu-sistema
 
 O Mopalu: um bichinho virtual em pixel art que mora num aparelho 3D e sai para passear numa cidade com praça, praia e
-montanha. Roda no navegador, no celular e no tablet, em 8 idiomas, e também como aplicativo de Android. Aqui moram o jogo, o servidor
-que o entrega e o aplicativo, num repositório só (DEC-001 e DEC-033).
+montanha. É um aplicativo de Android, em 8 idiomas, e só se joga nele: no navegador, não (DEC-043). Aqui moram o jogo, o aplicativo e o servidor
+do online, num repositório só (DEC-001 e DEC-033).
 
 Chegou agora para continuar o projeto? Leia este arquivo e depois o [`docs/continuar.md`](docs/continuar.md).
 
@@ -13,9 +13,9 @@ Chegou agora para continuar o projeto? Leia este arquivo e depois o [`docs/conti
 - **O jogo salvo** fica no próprio aparelho. Sozinho, todos na cidade são moradores do próprio jogo.
 - **Online**, sempre ligado para quem tem internet e 13 anos ou mais: até 200 jogadores na mesma cidade e no mesmo prédio, amigos, frases prontas, visitas, cartas, casamento e a casa doada. Sem e-mail e
   sem senha: a conta é uma chave no aparelho, com um código de recuperação.
-- **O servidor** entrega o jogo, responde `ok` em `/saude` e cuida do online quando tem banco (`DATABASE_URL`).
+- **O servidor** cuida do online quando tem banco (`DATABASE_URL`), responde `ok` em `/saude` e entrega uma página só, a `/privacidade.html`. O jogo não sai dele: a raiz e o resto respondem 404.
 - **O aplicativo de Android** traz o jogo inteiro dentro, funciona sem internet e avisa quando ele precisa de você.
-- **Nada de fora:** o three.js e as letras são servidos daqui; a política de segurança da página barra qualquer outro endereço.
+- **Nada de fora:** o three.js e as letras vão junto com o jogo; a política de segurança da página barra qualquer outro endereço.
 
 ## Pastas
 
@@ -23,7 +23,6 @@ Chegou agora para continuar o projeto? Leia este arquivo e depois o [`docs/conti
 | --- | --- |
 | `jogo/` | A página (`index.html`) e os arquivos do jogo, sem etapa de montagem. A lista está em [Dentro de `jogo/`](#dentro-de-jogo) |
 | `jogo/fontes/`, `jogo/vendor/` | As letras (licença OFL, junto) e o three.js r160 (licença MIT, junto) |
-| `jogo/icones/` | Os ícones da página, montados pelo `scripts/icones.mjs` |
 | `idiomas/` | Os textos: `pt.json` é a lista; os outros 7 seguem a mesma ordem. `[ele\|ela]` é o que muda com o sexo do bichinho. O `jogo/textos.js` sai deles, pelo `scripts/textos.mjs` |
 | `servidor/` | O servidor. A lista está em [Dentro de `servidor/`](#dentro-de-servidor) |
 | `android/` | O aplicativo: a tela, a cópia do jogo salvo, os avisos e o sinal de idade ([`docs/aplicativo.md`](docs/aplicativo.md)) |
@@ -33,8 +32,8 @@ Chegou agora para continuar o projeto? Leia este arquivo e depois o [`docs/conti
 | `docs/` | Os documentos ([Documentos](#documentos)) |
 | `.github/` | As Actions, o Dependabot e o modelo de pull request |
 
-Na raiz ficam só o que as ferramentas procuram ali: `docker-compose.yml` e `.env.exemplo` (o jogo, o banco e a
-cópia no Dokploy, e as variáveis que ele pede), `Dockerfile` e `.dockerignore` (a imagem do jogo), `package.json` e
+Na raiz ficam só o que as ferramentas procuram ali: `docker-compose.yml` e `.env.exemplo` (o servidor, o banco e a
+cópia no Dokploy, e as variáveis que ele pede), `Dockerfile` e `.dockerignore` (a imagem do servidor), `package.json` e
 `package-lock.json`, `.gitignore`, `CLAUDE.md` (as regras de quem trabalha aqui com o Claude), `SECURITY.md` e este arquivo.
 
 ### Dentro de `jogo/`
@@ -45,11 +44,11 @@ cópia no Dokploy, e as variáveis que ele pede), `Dockerfile` e `.dockerignore`
 loja de fora; `rede.js`, o online; `luz.js`, `musica.js` e `som.js`, a luz e o som; `amigos.js` e `falas.js`, os amigos e as conversas; `economia.js` e `trabalho.js`, as tarefas, o nível, a conta e os empregos; `lingua.js` e `textos.js`, os idiomas;
 `aparelho.js`, a ponte com o aplicativo; `loja.js` e `moveis.js`, as lojas e o catálogo de móveis; `painel.js`, o menu e a ficha; `fundos.js`, o fundo da tela; `bichos.js`,
 os animais de casa; `datas.js` e `paises.js`, as festas e os países; `feira.js`, as bancas entre jogadores; `novidades.js`, o que há para descobrir; `privacidade.html` e
-`privacidade.js`, a página de privacidade; `manifesto.json`, o nome e os ícones para quem põe a página na tela de início. O que cada parte lê e grava está em [`docs/fluxo/`](docs/fluxo/LEIA-ME.md).
+`privacidade.js`, a página de privacidade, a única que o servidor também entrega. O que cada parte lê e grava está em [`docs/fluxo/`](docs/fluxo/LEIA-ME.md).
 
 ### Dentro de `servidor/`
 
-`servidor.mjs` entrega o jogo; `online.mjs` cuida do online; `regras.mjs` confere tudo o que chega; `cofre.mjs`, `feira.mjs`, `aluguel.mjs` e
+`servidor.mjs` liga tudo e entrega a página de privacidade; `online.mjs` cuida do online; `regras.mjs` confere tudo o que chega; `cofre.mjs`, `feira.mjs`, `aluguel.mjs` e
 `evento.mjs` cuidam das moedas, dos negócios, das casas de férias e da meta da praça; `banco.mjs` liga o banco e roda as migrações de `sql/`;
 `copia.mjs` faz a cópia diária do banco e a volta; `cantos.mjs` é a lista, montada pelo `scripts/cantos.mjs`, dos lugares do mistério do mês.
 
@@ -57,14 +56,14 @@ os animais de casa; `datas.js` e `paises.js`, as festas e os países; `feira.js`
 
 | Comando | O que faz |
 | --- | --- |
-| `npm start` | Liga o servidor em `http://localhost:3000`. Sem banco, o jogo funciona inteiro e o online fica desligado |
+| `npm start` | Liga o servidor em `http://localhost:3000`. Sem banco, o online fica desligado |
 | `node scripts/verificar.mjs` | A conferência leve: sintaxe, textos, traduções, nada de fora, marcas, segredos e versão |
 | `node scripts/textos.mjs` | Monta o `jogo/textos.js` a partir de `idiomas/` |
 | `node scripts/cantos.mjs` | Refaz os lugares do mistério do mês, depois de mudar o mapa |
-| `node scripts/icones.mjs` | Monta os ícones da página, os do Android e o ícone e o banner da loja |
+| `node scripts/icones.mjs` | Monta os ícones do Android e o ícone e o banner da loja |
 | `node scripts/telas.mjs` | Tira as telas da página da loja |
 
-Os três últimos abrem o Chromium, como os testes.
+Os três últimos abrem o jogo no Chromium, como os testes, por um servidor de arquivos só deles (`testes/arquivos.mjs`).
 
 ## Testar
 
@@ -84,12 +83,13 @@ o comando termine sem erro.
 
 | Arquivo | O que prova |
 | --- | --- |
-| `testes/servidor.mjs` | O servidor entrega o jogo, e só o jogo |
+| `testes/servidor.mjs` | O servidor entrega a página de privacidade inteira, e nada do jogo |
 | `testes/online.mjs`, `testes/feira.mjs` | O online e os negócios, com jogadores simulados |
 | `testes/copia.mjs` | A cópia do banco é feita e volta inteira, e o servidor prova isso sozinho |
 | `testes/jogo.mjs`, `testes/mundo.mjs` | O jogo no Chromium: o aparelho, a cidade, o leste e as ilhas |
-| `testes/jogo_online.mjs` | Dois navegadores, um vendo o outro |
+| `testes/jogo_online.mjs` | Dois aparelhos, um vendo o outro, com o jogo no endereço de dentro do aplicativo e o servidor de verdade |
 | `testes/apoio.mjs` | O que os testes têm em comum |
+| `testes/arquivos.mjs` | A pasta `jogo/` aberta num navegador deste computador, só para os testes, as fotografias e o vídeo |
 
 ## Actions
 
@@ -105,8 +105,8 @@ O Dependabot só abre PR de segurança. O que se liga à mão num repositório n
 
 ## Publicar e desfazer
 
-- **O jogo e o servidor:** depois que o serviço existir no Dokploy ([`docs/dokploy.md`](docs/dokploy.md)), o orquestrador manda o
-  Deploy depois de cada Merge que mexe neles. Para desfazer, reverta o PR no GitHub (botão **Revert**), faça o Merge da reversão e outro Deploy.
+- **O servidor:** depois que o serviço existir no Dokploy ([`docs/dokploy.md`](docs/dokploy.md)), o orquestrador manda o
+  Deploy depois de cada Merge que mexe nele ou na página de privacidade. O jogo novo só chega a quem joga pelo aplicativo novo. Para desfazer, reverta o PR no GitHub (botão **Revert**), faça o Merge da reversão e outro Deploy.
 - **O banco:** as migrações de `servidor/sql/` rodam sozinhas ao ligar, uma vez cada. Reverter o PR não desfaz uma migração; o que volta o banco é
   a [cópia diária](docs/dokploy.md#a-cópia-diária-do-banco).
 - **O aplicativo:** cada versão se monta e se assina à parte ([`docs/aplicativo.md`](docs/aplicativo.md)). O celular não aceita voltar para uma versão

@@ -11,7 +11,7 @@ flowchart TD
   tem -- não --> so[Joga sozinho, sem aviso de erro] -->|tenta de novo sozinho, também no meio do passeio| tem
   tem -- sim --> sabe{Já disse a idade?}
   sabe -- não --> idade[Uma tela só: o que os outros veem, e a idade. Nada vem marcado, e não fecha sem resposta]
-  idade -->|Regras e privacidade| regras[Abre a página] --> idade
+  idade -->|Regras e privacidade| regras[Abre a página do servidor, no navegador] --> idade
   idade -->|18 ou mais| conta
   idade -->|13 a 17| aviso[Aviso: sem contato, e onde o responsável libera] --> conta
   idade -->|menos de 13| fora[Joga sozinho; a pergunta não volta]

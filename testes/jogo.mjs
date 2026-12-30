@@ -2,7 +2,8 @@
 // três da montanha vão até o fim, o ciclo de vida acontece na cidade e um jogo salvo antigo continua abrindo.
 // Uso: node testes/jogo.mjs   (SO=<parte do nome> roda só esses casos; CAPTURAS e NAVEGADOR: testes/apoio.mjs)
 import assert from 'node:assert/strict';
-import {abrir, ligar, navegador} from './apoio.mjs';
+import {abrir, navegador} from './apoio.mjs';
+import {servirJogo} from './arquivos.mjs';
 
 const casos = {
   async 'abre limpo e guarda no aparelho'({abre}) {
@@ -405,7 +406,7 @@ const casos = {
   },
 };
 
-const so = process.env.SO, s = await ligar(), nav = await navegador(), nav3 = await navegador(true);
+const so = process.env.SO, s = await servirJogo(), nav = await navegador(), nav3 = await navegador(true);
 let ruins = 0;
 for (const [nome, caso] of Object.entries(casos)) {
   if (so && !nome.includes(so)) continue;
