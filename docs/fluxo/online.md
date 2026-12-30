@@ -42,7 +42,7 @@ Nenhum destes tenta de novo em laço. O motivo fica no jogo salvo e aparece no M
 | A conta abriu em outro aparelho | O primeiro sai e não disputa | Menu › Online › "Jogar online aqui", ou a próxima ida à cidade. Aí é o outro que sai |
 | O nome tem dono e a pessoa desistiu de escolher | Joga sozinho | Menu › Online › "Escolher outro nome", ou a próxima ida |
 | A conta foi apagada | Nenhuma nasce enquanto ele fica na cidade | Na próxima ida nasce outra, vazia |
-| Usou um código e não escolheu o bichinho | Joga sozinho, e a cópia guardada fica como está | A escolha aparece sozinha a cada chegada, e em Menu › Online › "Escolher". Só escolher liga o online. A conta que este aparelho tinha antes continua guardada, mas solta os nomes |
+| Usou um código e não escolheu o bichinho | Joga sozinho, e a cópia guardada fica como está | A escolha aparece sozinha a cada chegada, e em Menu › Online › "Escolher". Só escolher liga o online. A conta que este aparelho tinha antes continua guardada. Se nunca gerou código, solta os nomes, para o bichinho daqui ficar com o dele; se gerou, ou se é a do dono do jogo, mantém, e a tela do nome pede outro |
 | Acabou o tempo do responsável | Sai do online até amanhã | Sozinho, no outro dia |
 | Menos de 13 anos | Joga sozinho | Área do responsável › "Trocar a idade" |
 

@@ -60,8 +60,13 @@ export function criarOnline(banco, {chat = false, dono: donoNome = '', bicho: do
       if (t === 'p' && predio.doDono(n)) return {nao: predio.dono(id) || predio.vaiSerDono(j) ? null : 'dono'};
       return {nao: r && r.conta !== id ? 'dono' : null};
     },
-    // O aparelho trocou de conta com um código: a que ele tinha solta os dois nomes e continua guardada.
-    'DELETE /api/nome': async p => { const id = await dono(p); porId.get(id)?.fecha(4001); await q('DELETE FROM nome WHERE conta = $1', [id]); return {ok: 1}; },
+    // O aparelho trocou de conta com um código: a que ele tinha solta os dois nomes, se ninguém pode voltar a ela. Quem gerou código pode, e a do dono do
+    // jogo nunca solta: com o nome livre, a cobertura e o modo criativo ficariam com quem o pegasse.
+    'DELETE /api/nome': async p => {
+      const id = await dono(p); await predio.pronto; if (predio.dono(id)) return {ok: 1};
+      if (!(await q('SELECT 1 FROM conta WHERE id = $1 AND codigo IS NULL', [id])).length) return {ok: 1};
+      porId.get(id)?.fecha(4001); await q('DELETE FROM nome WHERE conta = $1 AND EXISTS (SELECT 1 FROM conta WHERE id = $1 AND codigo IS NULL)', [id]); return {ok: 1};
+    },
     'POST /api/codigo': async p => { const id = await dono(p); if (!codigos.usa(rede(p))) throw erro(429, 'devagar'); const c = sorteio(16); await q('UPDATE conta SET codigo = $2 WHERE id = $1', [id, resumo(c)]); return {codigo: c.match(/.{4}/g).join('-')}; },
     'POST /api/recuperar': async p => {
       const {codigo} = await corpo(p, 200);
