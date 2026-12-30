@@ -10,8 +10,8 @@ const caso = async (n, f) => { const t = Date.now(); try { await f(); console.lo
 const ate = async (j, f, a, ms = 12000) => { const fim = Date.now() + ms; for (;;) { let r; try { r = await j.pg.evaluate(`(${f})(${JSON.stringify(a ?? null)})`); } catch {} if (r) return; if (Date.now() > fim) throw new Error(`não aconteceu: ${f} ${JSON.stringify(a) ?? ''}`); await j.pg.waitForTimeout(50); } };
 // Escolhe no menu aberto, como o jogador: pelo nome da opção, sem a marca do sexo (jogo/lingua.js).
 const toca = async (j, nome) => { await ate(j, `n=>__mopalu.PZ.T.menu?.opts.some(o=>o[0].replace(/^[\uE001\uE002]/,'')===n)`, nome); await j.jogo(({T, P}, n) => { T.menu.cur = T.menu.opts.findIndex(o => o[0].replace(/^[\uE001\uE002]/, '') === n); P.key('A'); }, nome); };
-// A pergunta da primeira chegada, que aparece sozinha. O A só vale meio segundo depois de ela abrir.
-const PERG = '()=>__mopalu.PZ.T.menu?.fixo&&__mopalu.PZ.T.menu.title==="Qual é a sua idade?"&&!__mopalu.PZ.T.menu.tecla()';
+// A pergunta da primeira chegada, que aparece sozinha. Nada vem marcado: sem uma seta antes, o A não responde.
+const PERG = '()=>__mopalu.PZ.T.menu?.fixo&&__mopalu.PZ.T.menu.title==="Qual é a sua idade?"';
 const idade = async (j, qual) => { await ate(j, PERG); await toca(j, qual); };
 const id = j => j.pg.evaluate(() => __mopalu.PZ.REDE._.conta.id);
 async function novo(nome, sexo, dono = 'J' + nome, url = s.url) {
@@ -195,8 +195,8 @@ const titulo = c => c.jogo(({T}) => T.menu?.title ?? null);
 await caso('a primeira chegada: uma tela só, a idade não se pula, e um toque põe no online', async () => {
   const c = await abrir(nav, s.url); await chega(c, 'Astro', ({S}) => { S.owner = 'JPRIMA'; S.P.name = 'PRIMA'; }); await ate(c, PERG);
   assert.deepEqual(await c.jogo(({T}) => T.menu.opts.map(o => o[0])), ['18 anos ou mais', 'De 13 a 17 anos', 'Menos de 13 anos', 'Regras e privacidade']);
-  for (const k of ['B', 'C']) { await c.jogo(({P}, q) => P.key(q), k); assert.equal(await titulo(c), 'Qual é a sua idade?', k); }
-  await c.jogo(({P}) => { P.mainMenu(); P.phrases(); P.select(); }); assert.equal(await titulo(c), 'Qual é a sua idade?', 'a cidade espera a idade'); assert.equal(await c.jogo(({P}) => P.REDE._.conta), null, 'sem idade, sem conta');
+  for (const k of ['A', 'A', 'B', 'C']) { await c.jogo(({P}, q) => P.key(q), k); assert.equal(await titulo(c), 'Qual é a sua idade?', k); }
+  await c.jogo(({P}) => { P.mainMenu(); P.phrases(); P.select(); }); assert.equal(await titulo(c), 'Qual é a sua idade?', 'a cidade espera a idade'); assert.equal(await c.jogo(({S, T}) => S.pz.faixa || T.menu.cur), -1, 'o A sem escolher não responde'); assert.equal(await c.jogo(({P}) => P.REDE._.conta), null, 'sem idade, sem conta');
   const [aba] = await Promise.all([c.pg.context().waitForEvent('page'), toca(c, 'Regras e privacidade')]); await aba.close(); assert.equal(await titulo(c), 'Qual é a sua idade?', 'volta a ela');
   // Voltou ao aparelho sem responder: a pergunta está lá na próxima chegada.
   await c.pg.click('#bhome'); await ate(c, '()=>!__mopalu.PZ.on'); await c.pg.click('#out'); await idade(c, '18 anos ou mais'); await ate(c, '()=>__mopalu.PZ.REDE.on()'); await ate(c, '()=>__mopalu.PZ.T.menu?.title==="Boas-vindas à cidade!"'); await c.jogo(({T}) => T.shut()); await c.pg.waitForTimeout(200); await c.foto('online-sinal');
@@ -219,10 +219,40 @@ await caso('sem servidor não há pergunta; ele volta, e a pergunta e o online v
 await caso('a mesma conta em dois aparelhos: um sai, não fica brigando, e volta quando a pessoa quer', async () => {
   const x = await novo('DOIS', 'M'), y = await abrir(nav, s.url), cta = await x.pg.evaluate(() => localStorage.getItem('mopalu-conta')); await y.pg.evaluate(v => localStorage.setItem('mopalu-conta', v), cta); await y.pg.reload(); await y.pg.waitForFunction(() => window.__mopalu); await y.cidade(); await y.jogo(({S}) => { S.owner = 'JDOIS'; S.P.name = 'DOIS'; }); await idade(y, '18 anos ou mais'); await ate(y, '()=>__mopalu.PZ.REDE.on()'); await ate(x, '()=>__mopalu.S.pz.par==="outro"');
   await x.pg.waitForTimeout(5000); assert.deepEqual([await x.jogo(({P}) => P.REDE._.st), await y.jogo(({P}) => P.REDE.on())], ['off', true], 'ninguém derruba ninguém'); await x.jogo(({P}) => { P.leave(); P.enter(true); }); await x.pg.waitForTimeout(600); assert.equal(await x.jogo(({P}) => P.REDE._.st), 'off', 'saiu sozinho: não toma a conta');
-  await x.jogo(({P}) => P.REDE.menu()); await toca(x, 'Jogar online aqui'); await ate(x, '()=>__mopalu.PZ.REDE.on()'); await ate(y, '()=>__mopalu.S.pz.par==="outro"'); await volta(y); await ate(y, '()=>__mopalu.PZ.REDE.on()'); await x.fechar();
+  // O mesmo com o jogo recém-aberto, sem lembrar de nada: o servidor recusa o passeio sozinho.
+  await x.jogo(({P, S}) => { P.leave(); S.pz.par = ''; S.pz.net = 1; P.enter(true); }); await x.pg.waitForTimeout(1500); assert.deepEqual([await x.jogo(({P}) => P.REDE._.st), await y.jogo(({P}) => P.REDE.on())], ['off', true], 'o passeio sozinho não toma a conta'); await x.jogo(({P}) => P.leave()); await x.jogo(({P, S}) => { S.pz.par = 'outro'; P.enter(true); });
+  await ate(x, '()=>__mopalu.PZ.REDE._.st==="off"'); await x.jogo(({P, T}) => { P.leave(); P.enter(); T.shut(); }); await ate(x, '()=>__mopalu.PZ.REDE.on()'); await ate(y, '()=>__mopalu.S.pz.par==="outro"'); await y.jogo(({P}) => P.REDE.menu()); await toca(y, 'Jogar online aqui'); await ate(y, '()=>__mopalu.PZ.REDE.on()'); await ate(x, '()=>__mopalu.S.pz.par==="outro"');
+  // No passeio sozinho, pegar o controle traz a conta de volta.
+  await x.jogo(({P}) => { P.leave(); P.enter(true); }); await x.pg.waitForTimeout(400); assert.equal(await x.jogo(({P}) => P.REDE._.st), 'off'); await x.jogo(({P}) => P.key('C')); await ate(x, '()=>__mopalu.PZ.REDE.on()'); await ate(y, '()=>__mopalu.S.pz.par==="outro"'); await volta(y); await ate(y, '()=>__mopalu.PZ.REDE.on()'); await x.fechar();
   // Apagar a conta: nenhuma nasce enquanto ele fica na cidade; na próxima ida, nasce outra.
   const antes = (await banco.q('SELECT count(*)::int AS n FROM conta'))[0].n; await y.jogo(({P, T}) => { T.shut(); P.REDE.menu(); }); await toca(y, 'Minha conta'); await toca(y, 'Apagar minha conta'); await toca(y, 'Apagar'); await toca(y, 'Certo'); await y.pg.waitForTimeout(3000); assert.deepEqual([(await banco.q('SELECT count(*)::int AS n FROM conta'))[0].n, await y.jogo(({P}) => [P.REDE._.st, P.REDE._.conta])], [antes - 1, ['off', null]]);
   await volta(y); await ate(y, '()=>__mopalu.PZ.REDE.on()'); assert.notEqual(await id(y), JSON.parse(cta).id); await y.fechar();
+});
+// Um servidor à parte: o limite de códigos por hora é por rede, e os casos de antes já gastaram o deste.
+const s5 = await ligar({DATABASE_URL: banco.url});
+// Uma conta de 18 anos, com o código dela, para os casos do código.
+const comCodigo = async (nome, resp) => { const v = await novo(nome, 'M', 'J' + nome, s5.url); if (resp) await v.jogo(({S}, r) => { S.pz.faixa = 13; S.pz.resp = r; }, resp); await v.jogo(({P}) => P.REDE.menu()); await toca(v, 'Minha conta'); await toca(v, 'Ver o código'); await ate(v, '()=>__mopalu.PZ.T.menu?.cod'); const cod = await v.jogo(({T}) => T.menu.cod); await v.pg.waitForTimeout(500); await v.fechar(); return cod; };
+const poeCodigo = async (c, cod) => { await c.jogo(({P, T}) => { T.shut(); P.REDE.menu(); }); if (await c.jogo(({P}) => P.REDE.on())) await toca(c, 'Minha conta'); await toca(c, 'Já tenho um código'); await c.pg.fill('#ty', cod); await c.pg.press('#ty', 'Enter'); await ate(c, '()=>__mopalu.PZ.T.menu?.title==="Conta recuperada!"'); };
+await caso('o código de recuperação não aumenta a idade', async () => {
+  const cod = await comCodigo('GRANDE');
+  for (const [f, qual] of [[12, 'Menos de 13 anos'], [13, 'De 13 a 17 anos']]) {
+    const c = await abrir(nav, s5.url); await c.cidade(); await c.jogo(({S}, n) => { S.owner = 'JPEQ' + n; S.P.name = 'PEQ' + n; }, f); await idade(c, qual); if (f === 13) { await ate(c, '()=>__mopalu.PZ.REDE.on()'); await c.jogo(({S}) => { S.pz.resp = {s: 'abc', ct: 0, lim: 60, d: 0, m: 0}; }); }
+    await poeCodigo(c, cod); await toca(c, 'Trazer o guardado'); await ate(c, '()=>__mopalu.S.P.name==="GRANDE"'); assert.deepEqual(await c.jogo(({S, P}) => [S.pz.faixa, P.REDE.contato()]), [f, false]);
+    await c.pg.click('#out'); if (f === 12) { await c.pg.waitForTimeout(1200); assert.deepEqual(await c.jogo(({S, P}) => [P.REDE._.st, S.pz.net, S.pz.faixa]), ['off', 0, 12]); } else { await ate(c, '()=>__mopalu.PZ.REDE.on()'); assert.deepEqual(await c.jogo(({S}) => [S.pz.resp.s, S.pz.resp.lim, S.pz.resp.ct]), ['abc', 60, 0], 'o responsável daqui'); } assert.deepEqual(c.erros, []); await c.fechar();
+  }
+  // O contrário: aqui 18, e o jogo guardado é de 13 com contato liberado. Fica 13, com o responsável de lá.
+  const cod2 = await comCodigo('MEDIO', {s: 'xyz', ct: 1, lim: 0, d: 0, m: 0}), c = await abrir(nav, s5.url); await c.cidade(); await c.jogo(({S}) => { S.owner = 'JADULTO'; S.P.name = 'ADULTO'; }); await idade(c, '18 anos ou mais'); await ate(c, '()=>__mopalu.PZ.REDE.on()'); await poeCodigo(c, cod2); await toca(c, 'Trazer o guardado'); await ate(c, '()=>__mopalu.S.P.name==="MEDIO"'); assert.deepEqual(await c.jogo(({S}) => [S.pz.faixa, S.pz.resp.s]), [13, 'xyz']); await c.fechar();
+});
+await caso('fechar o jogo na escolha do código: ela volta na chegada, e a cópia volta a subir', async () => {
+  const cod = await comCodigo('ANTIGO'), c = await abrir(nav, s5.url); await c.cidade(); await c.jogo(({S}) => { S.owner = 'JRECENTE'; S.P.name = 'RECENTE'; }); await idade(c, '18 anos ou mais'); await ate(c, '()=>__mopalu.PZ.REDE.on()'); await poeCodigo(c, cod); const cta = await id(c), guardado = async () => (await banco.q('SELECT jogo FROM conta WHERE id = $1', [cta]))[0].jogo;
+  await c.pg.reload(); await c.pg.waitForFunction(() => window.__mopalu); await c.pg.click('#out'); await ate(c, '()=>__mopalu.PZ.T.menu?.title==="Conta recuperada!"'); assert.deepEqual(await c.jogo(({P, S}) => [P.REDE._.st, S.pz.par]), ['off', 'codigo']); await toca(c, 'Decidir depois'); await c.pg.waitForTimeout(800); assert.equal(await titulo(c), null, 'uma vez por chegada'); assert.match(await guardado(), /"name":"ANTIGO"/);
+  await c.jogo(({P}) => P.REDE.menu()); assert.equal(await c.jogo(({T}) => T.menu.lines[0]), 'Falta escolher o bichinho.'); await toca(c, 'Escolher'); await toca(c, 'Decidir depois'); await volta(c); await toca(c, 'Ficar com o daqui'); await toca(c, 'Apagar o guardado'); await ate(c, '()=>__mopalu.PZ.REDE.on()'); assert.equal(await id(c), cta);
+  for (let k = 0; !/"name":"RECENTE"/.test(await guardado()); k++) { assert.ok(k < 60, 'a cópia sobe'); await c.pg.waitForTimeout(100); } assert.equal(await c.jogo(({P}) => P.REDE._.conta.dec), undefined); assert.deepEqual(c.erros, []); await c.fechar();
+});
+await s5.parar();
+await caso('numa rede lenta, sair e voltar à cidade não cria duas contas', async () => {
+  const c = await abrir(nav, s.url); let n = 0; await c.pg.route('**/api/conta', async r => { n++; await new Promise(ok => setTimeout(ok, 2500)); await r.continue(); }); await c.cidade(); await c.jogo(({S}) => { S.owner = 'JLENTA'; S.P.name = 'LENTA'; }); await idade(c, '18 anos ou mais'); await ate(c, '()=>__mopalu.PZ.REDE._.st==="liga"'); await c.pg.waitForTimeout(300); await volta(c); await volta(c); await ate(c, '()=>__mopalu.PZ.REDE.on()'); await c.pg.waitForTimeout(1000);
+  assert.deepEqual([n, await c.jogo(({P, S}) => [P.REDE.on(), S.pz.par])], [1, [true, '']]); await c.fechar();
 });
 await caso('a conta do dono com um recém-nascido macho e de corações vazios', async () => {
   const s4 = await ligar({DATABASE_URL: banco.url, DONO: 'RECEM', DONO_BICHO: 'FLORA'});

@@ -10,7 +10,8 @@ Próximo número livre: **DEC-041**.
 30/12/2026. Pedido do dono, que testou e se perdeu no Menu: o jogador entra direto no online e não escolhe; a única forma de não estar é ficar sem internet. Saem "Entrar no online" e "Sair do
 online". Muda a DEC-010 só nisso. A idade continua perguntada, uma vez, numa tela que não fecha sem resposta, porque a lei não deixa presumir nem pular, e as proteções da DEC-030 são a única
 exceção: menos de 13 fica fora, de 13 a 17 entra sem contato, e o limite de tempo do responsável vale. Quem tinha saído do online volta na próxima chegada. O que segura a conexão (a conta em
-outro aparelho, o nome sem escolha, a conta apagada) espera a próxima ida à cidade ou um toque, para dois aparelhos não se derrubarem e a conta apagada não renascer na mesma hora. O jogo
+outro aparelho, o nome sem escolha, a conta apagada) espera a próxima ida à cidade ou um toque, para dois aparelhos não se derrubarem e a conta apagada não renascer na mesma hora. Depois do código de
+recuperação, o online espera a escolha entre os dois bichinhos, que aparece a cada chegada, e o jogo guardado nunca aumenta a idade. O jogo
 que volta do backup do Android também entra, com uma conta nova: a guardada fica como está, e o código a traz. O sinal "Online" ao lado da hora diz que ele está dentro
 ([`fluxo/online.md`](fluxo/online.md)).
 

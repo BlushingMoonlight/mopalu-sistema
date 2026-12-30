@@ -111,7 +111,7 @@ function wrap(s,w){const o=[];let l="";for(const p of String(s).split(" ")){cons
 function open(title,lines,opts,x={}){menu={title,lines:[].concat(lines||[]),opts:opts&&opts.length?opts:[["Certo",shut]],cur:0,pg:0,...x};pad=null;my.path=[]}
 const shut=()=>{menu=null;lastIn=t};
 const per=()=>menu.art?3:5;
-const vis=()=>{const n=per(),o=menu.opts;menu.top=menu.top||0;if(menu.cur<menu.top)menu.top=menu.cur;if(menu.cur>=menu.top+n)menu.top=menu.cur-n+1;return o.slice(menu.top,menu.top+n)};
+const vis=()=>{const n=per(),o=menu.opts;menu.top=menu.top||0;if(menu.cur<menu.top)menu.top=Math.max(0,menu.cur);/* -1: nada marcado */if(menu.cur>=menu.top+n)menu.top=menu.cur-n+1;return o.slice(menu.top,menu.top+n)};
 const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
 function drawMenu(){if(menu.tela)return menu.tela();if(menu.grade)return PAINEL.grade(menu);const v=vis(),RH=74;h.font=F(32);const L0=menu.lines.map(s=>cap1(tr(s))),lw=Math.max(1,...L0.map(s=>h.measureText(s).width));let LZ=lw>524?Math.floor(32*524/lw):32;if(LZ<24)LZ=29;h.font=F(LZ);const L=L0.flatMap(s=>wrap(s,526)),ah=menu.art?menu.ah||190:0,H=24+52+L.length*38+ah+12+v.length*RH+10,y0=Math.max(8,Math.round((HP-H)/2));menu.box=y0;
  h.fillStyle=menu.claro?"#141b3d22":"#141b3dd9";h.fillRect(0,0,640,HP);h.fillStyle="#1b2550";h.fillRect(28,y0-4,584,H+8);h.fillRect(24,y0,592,H);h.fillStyle="#f4f6fc";h.fillRect(32,y0+4,576,H-8);
@@ -200,7 +200,7 @@ const NAOB=new Set("bike jogos surf volei mergulho esqui paredao mina furo cozin
 function key(b){lastIn=t;if(LAR.indo()||menu?.fixo&&b!=="A")return;if(menu){if(b==="A"){api.tune(api.SOM.key);menu.tecla?.(b)||menu.opts[menu.cur][1]()}else{const l=menu.opts.at(-1);b==="B"&&/^(Voltar|Sair|Fechar|Ficar|Tchau|Agora não|Só estou olhando|Só olhando)$/.test(l[0])?l[1]():shut()}return}
  if(scene)return scene.key(b);if(VIDA.dorme()&&b!=="C")return toast("Shhh… ele está na soneca.");auto=false;trip=0;if(b==="A"){api.tune(api.SOM.key);doIt(reach())}else if(b==="C"){api.tune(api.SOM.key);mainMenu()}else if(my.rest)my.rest=null;else if(my.bike&&t-bell>.6){bell=t;api.tune([[2400,70],[0,40],[2400,120]]);birds.forEach(v=>{if(!v.s&&near(my,{px:v.x,py:v.y})<5){v.s=1;v.tm=0;v.dx=my.px<v.x?1:-1}})}}
 let bell=-9,run=false;
-function nav(d){lastIn=t;if(menu?.nav||menu?.grade){menu.nav?menu.nav(d):PAINEL.anda(menu,d);api.tune([[1700,30]])}else if(menu){const n=menu.opts.length;if(d[1])menu.cur=(menu.cur+d[1]+n)%n;else menu.cur=clamp(menu.cur+d[0]*per(),0,n-1);api.tune([[1700,30]])}else if(scene?.nav){scene.nav(d[0],d[1]);api.tune([[1700,30]])}}
+function nav(d){lastIn=t;if(menu?.nav||menu?.grade){menu.nav?menu.nav(d):PAINEL.anda(menu,d);api.tune([[1700,30]])}else if(menu){const n=menu.opts.length;if(d[1])menu.cur=menu.cur<0&&d[1]<0?n-1:(menu.cur+d[1]+n)%n;else menu.cur=clamp(menu.cur+d[0]*per(),0,n-1);api.tune([[1700,30]])}else if(scene?.nav){scene.nav(d[0],d[1]);api.tune([[1700,30]])}}
 /* ---------- desenho ---------- */
 const EMO={heart:"#d8344a",note:"#3f5fd0",sun:"#e59a1c",star:"#e5b21c",anger:"#d8344a",cloud:"#6f7f95"};
 function bikeS(X,Y,f,mv,c){const m=(x,w)=>f?X+x:X+16-x-w;for(const a of[0,10]){R(m(a+1,4),Y+2,4,1,D);R(m(a+1,4),Y+7,4,1,D);R(m(a,1),Y+3,1,4,D);R(m(a+5,1),Y+3,1,4,D);R(m(a+1,4),Y+3,4,4,"#d9dee2");const k=mv?Math.floor(t*14)%2:0;R(m(a+(k?2:3),1),Y+(k?3:4),1,1,D)}R(m(3,9),Y+1,9,2,c);R(m(6,2),Y+2,2,4,c);R(m(12,2),Y-3,2,6,c);R(m(12,4),Y-4,4,1,D);R(m(3,4),Y-1,4,2,D)}

@@ -60,6 +60,8 @@ export function criarOnline(banco, {chat = false, dono: donoNome = '', bicho: do
       if (t === 'p' && predio.doDono(n)) return {nao: predio.dono(id) || predio.vaiSerDono(j) ? null : 'dono'};
       return {nao: r && r.conta !== id ? 'dono' : null};
     },
+    // O aparelho trocou de conta com um código: a que ele tinha solta os dois nomes e continua guardada.
+    'DELETE /api/nome': async p => { const id = await dono(p); porId.get(id)?.fecha(4001); await q('DELETE FROM nome WHERE conta = $1', [id]); return {ok: 1}; },
     'POST /api/codigo': async p => { const id = await dono(p); if (!codigos.usa(rede(p))) throw erro(429, 'devagar'); const c = sorteio(16); await q('UPDATE conta SET codigo = $2 WHERE id = $1', [id, resumo(c)]); return {codigo: c.match(/.{4}/g).join('-')}; },
     'POST /api/recuperar': async p => {
       const {codigo} = await corpo(p, 200);
@@ -77,6 +79,8 @@ export function criarOnline(banco, {chat = false, dono: donoNome = '', bicho: do
       const c = String(codigo ?? '').toUpperCase().replace(/[^A-Z0-9]/g, ''), [r] = c.length === 16 ? await q('SELECT id FROM conta WHERE codigo = $1', [resumo(c)]) : [];
       if (!r) throw erro(404, 'codigo'); await apaga(r.id); return {ok: 1};
     },
+    // Quem usou o código e ainda não escolheu entre os dois bichinhos: o aparelho pergunta de novo a cada chegada.
+    'GET /api/jogo': async p => { const id = await dono(p); if (!envios.usa(id)) throw erro(429, 'devagar'); const [r] = await q('SELECT jogo FROM conta WHERE id = $1', [id]); return {jogo: r?.jogo ?? null}; },
     'PUT /api/jogo': async p => {
       const id = await dono(p); if (!envios.usa(id)) throw erro(429, 'devagar');
       const {jogo} = await corpo(p, R.LIMITE.jogo * 2);
@@ -442,6 +446,8 @@ export function criarOnline(banco, {chat = false, dono: donoNome = '', bicho: do
     async function chega(ws, o) {
       const eu = R.bicho(o?.eu), c = await quem(o?.id, o?.chave);
       if (!c) return void ws.close(4401); if (!eu || !R.lugar(o.x, o.y) || o.v !== 2) return void ws.close(4400);
+      // O passeio sozinho (o.so) nunca tira a conta de quem joga em outro aparelho, nem mexe no nome dela.
+      if (o.so === 1 && porId.has(c.id)) return void ws.close(4006);
       await predio.pronto;
       // Duzentos na cidade: quem já está dentro continua, o dono sempre entra, e os outros tentam de novo daqui a pouco.
       if (lotada(c.id, eu.j)) return void ws.close(4005);
@@ -454,7 +460,7 @@ export function criarOnline(banco, {chat = false, dono: donoNome = '', bicho: do
       await q('UPDATE conta SET eu = $2, vista = now() WHERE id = $1', [p.id, eu]); await predio.emFila(() => predio.chega(p));
       clearTimeout(prazo); if (ws.readyState !== 1) return null;
       if (lotada(p.id, eu.j)) return void ws.close(4005);
-      const velho = porId.get(p.id); if (velho) { saiCasa(velho); some(velho); velho.fecha(4001); }
+      const velho = porId.get(p.id); if (velho && o.so === 1) return void ws.close(4006); if (velho) { saiCasa(velho); some(velho); velho.fecha(4001); }
       porId.set(p.id, p); p.manda(['oi', {id: p.id, chat, adulto: p.adulto ? 1 : 0, gente: porId.size}]); predio.mudou(p); predio.conta(p); aparece(p); avisaAmigos(p, ['amigoOn', p.id, p.eu]); if (calado(p)) p.manda(['calado']); evento.chega(p);
       Promise.all([mandaAmigos(p), mandaCorreio(p), cofre.chega(p), feira.chega(p), aluguel.chega(p), retorno(p)]).catch(e => { console.error('chegada:', e.message); ws.close(1011); });
       return p;
