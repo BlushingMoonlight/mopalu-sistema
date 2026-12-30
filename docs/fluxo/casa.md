@@ -52,7 +52,8 @@ flowchart TD
 
 Tudo o que está nela se compra no catálogo. As paredes e os pisos dela também entraram em Parede e piso, de graça como os outros. O que é do prédio não se vende: o
 vidro do teto ao rodapé, o rodapé e o filete de luz, a parede e o piso da cozinha, a escada, o elevador particular, a horta e as divisórias. A sala e a cozinha contam como dois cômodos na hora de
-ver se ele mexeu. No hall da escada cabe móvel só embaixo, longe da escada e do elevador.
+ver se ele mexeu. A Sala de jogos, o Jardim de inverno e a Sala de banho entram com a decoração dela quando a
+obra fica pronta; quem já tinha uma delas como a obra deixou passa para a nova. No hall da escada cabe móvel só embaixo, longe da escada e do elevador.
 
 Cada peça usa o que os móveis já faziam: sentar, deitar, ligar, regular a luz, tocar, lanchar, trocar de roupa. A novidade é a mini rampa: ele anda de skate sete segundos e desce sozinho.
 

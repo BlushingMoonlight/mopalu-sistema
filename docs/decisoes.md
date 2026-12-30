@@ -12,7 +12,7 @@ A direção é uma só: base escura de pedra, nogueira e latão, a cidade à noi
 ninguém (DEC-002). A palavra do neon é "Oba". De noite a cobertura fica à meia-luz, e o neon ilumina na cor dele.
 A decoração nova é a de fábrica: quem nunca mexeu num cômodo passa para ela sozinho, e quem mexeu fica com o que fez, com as peças novas nos guardados. O menu "Decoração de fábrica" não faz peça nascer, para não
 virar fonte de móvel para vender. A cortina mora no cômodo, não na peça: por isso toda janela tem, a casa doada leva, e a cor é que se compra. A luz dos móveis passou a acender também na sacada, em toda casa.
-Nos preços faltavam os itens de 1 a 3 meses; a conta e a tabela estão no [`fluxo/economia.md`](fluxo/economia.md#os-preços-em-dias-de-jogo).
+Nos preços faltavam os itens de desejo, que levam de 1 a 2 meses para quem joga pouco; a conta e a tabela estão no [`fluxo/economia.md`](fluxo/economia.md#os-preços-em-dias-de-jogo).
 O servidor confere só a forma da casa, não a lista de móveis: mudou só para deixar passar a cortina fechada. O aplicativo antigo deixa de mostrar a peça que não conhece, e a visita segue normal.
 
 ## DEC-039 — O servidor prova sozinho que a cópia do banco volta

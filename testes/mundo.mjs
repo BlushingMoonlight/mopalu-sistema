@@ -271,28 +271,30 @@ const casos = {
     const j = await abre({dono: true}); await j.cidade();
     const r = await j.jogo(({P, S, T}) => {
       const z = S.pz, C = P.CASA, I = P.MAIS.I, L = C.LUXO, v = {}, copia = o => JSON.parse(JSON.stringify(o)), jeito = k => JSON.stringify([z.cs[k].wall, z.cs[k].floor, z.cs[k].rm.map(m => [m.i, m.x, m.y])]), nova = k => JSON.stringify([L[k][0], L[k][1], L[k][2]]);
-      T.shut(); T.scene = null; z.casa = 1; z.lar = {t: 'ap', n: 29, i: 0, cob: 1}; C.meus();
+      T.shut(); T.scene = null; z.casa = 1; z.lar = {t: 'ap', n: 29, i: 0, cob: 1}; C.meus(); for (const k of ['jogos', 'estufa', 'spa']) { z.obras[k] = 1; C.meus(); }
       const usados = new Set(Object.values(L).flatMap(l => l[2].map(m => m[0]))), cats = I.MOV.CAT.map(c => c[0]);
-      // No catálogo, com preço, para qualquer um; e a categoria dela não tem peça que não apareça na cobertura, fora um painel de luz a mais.
+      // No catálogo, com preço, para qualquer um; e a categoria dela não tem peça que não apareça na cobertura.
       v.fora = [...usados].filter(i => !(I.FUI[i]?.p > 0) || I.FUI[i].novo && !cats.includes(I.FUI[i].cat));
       v.sobra = I.FU.filter(f => f.cat === 'cobert' && !f.c && ![...usados].some(i => I.FUI[i].b === f.b)).map(f => f.b);
       const pts = S.pts; S.pts = 99999; v.paga = [...usados].filter(i => { const n = z.fur[i] || 0; return !P.LOJA.paga(I.FUI[i]) || z.fur[i] !== n + 1; }); S.pts = pts;
       v.desejo = I.FU.filter(f => f.p >= 15000 && !f.c).length; v.teto = Math.max(...I.FU.map(f => f.p));
       // Tudo no lugar, cada peça alcançável e as passagens livres.
-      v.torto = Object.keys(L).flatMap(k => { const rm = [], nd = C.pos(C.DUPLEX, k); return L[k][2].filter(([i, x, y]) => { const ok = C.cabe(k, rm, i, x, y, nd); rm.push({i, x, y}); return !ok || !C.solto(k, rm, nd); }).map(m => k + m); });
+      v.torto = Object.keys(L).flatMap(k => { return [C.DUPLEX, C.DUPLEXO].filter(q => q.includes(k)).flatMap(q => { const rm = [], nd = C.pos(q, k); return L[k][2].filter(([i, x, y]) => { const ok = C.cabe(k, rm, i, x, y, nd); rm.push({i, x, y}); return !ok || !C.solto(k, rm, nd); }).map(m => k + m); }); });
       v.igual = Object.keys(L).filter(k => jeito(k) !== nova(k));
       // O jogo salvo de antes: a decoração antiga intacta vira a nova; o quarto mexido fica como estava; a cozinha mexida também, com a sala nova.
-      const velho = () => { for (const k in L) z.cs[k] = copia(C.eraAssim(z, k)); z.fur = {}; for (const k in L) for (const m of z.cs[k].rm) z.fur[m.i] = (z.fur[m.i] || 0) + 1; z.cobK = 1; };
+      const velho = () => { for (const k in L) z.cs[k] = copia(C.eraAssim(z, k)); z.fur = {}; for (const k in L) for (const m of z.cs[k].rm) z.fur[m.i] = (z.fur[m.i] || 0) + 1; z.cobK = 1; z.cobS = []; };
       velho(); C.meus(); v.intacta = Object.keys(L).filter(k => jeito(k) !== nova(k)); v.cobK = z.cobK;
-      velho(); z.cs.quarto.rm.pop(); z.cs.sala.rm.find(m => m.i === 'geladeira').y = 1; z.fur.sofa = 3; const q = jeito('quarto'), antes = copia(z.fur); C.meus();
-      v.mexido = [jeito('quarto') === q, z.cs.sala.rm.some(m => m.i === 'geladeira' && m.y === 1), z.cs.sala.rm.some(m => m.i === 'sofamod0'), z.cs.sala.rm.some(m => m.i === 'ilha0'), jeito('estudio') === nova('estudio')];
+      velho(); z.cs.quarto.rm.pop(); z.cs.jogos.rm.pop(); const jogos = jeito('jogos'); z.cs.sala.rm.find(m => m.i === 'geladeira').y = 1; z.fur.sofa = 3; const q = jeito('quarto'), antes = copia(z.fur); C.meus();
+      v.mexido = [jeito('quarto') === q, z.cs.sala.rm.some(m => m.i === 'geladeira' && m.y === 1), z.cs.sala.rm.some(m => m.i === 'sofamod0'), z.cs.sala.rm.some(m => m.i === 'ilha0'), jeito('estudio') === nova('estudio'), jeito('jogos') === jogos];
       v.perdeu = Object.keys(antes).filter(i => (z.fur[i] || 0) < antes[i]); v.guardou = z.fur.camap0 === 1; const f1 = JSON.stringify(z.fur); C.meus(); v.umaVez = JSON.stringify(z.fur) === f1;
       // "Decoração de fábrica" põe tudo no lugar e não faz peça nascer: a que ele vendeu não volta.
-      P.LAR.visit(); delete z.fur.bonecoa0; z.cs.sala.rm = z.cs.sala.rm.filter(m => m.i !== 'bonecoa0'); const f2 = JSON.stringify(z.fur); T.scene.key('C'); T.menu.opts.find(o => o[0] === 'Decoração de fábrica')[1](); T.menu.opts[1][1]();
-      v.fabrica = [jeito('quarto') === nova('quarto'), z.cs.sala.rm.some(m => m.i === 'bonecoa0'), z.cs.sala.rm.length === L.sala[2].length - 1, JSON.stringify(z.fur) === f2, !T.scene.wallAt(T.scene.me.x, T.scene.me.y)];
+      P.LAR.visit(); delete z.fur.bonecoa0; z.cs.sala.rm = z.cs.sala.rm.filter(m => m.i !== 'bonecoa0'); const f2 = JSON.stringify(z.fur); T.scene.me.ox = T.scene.me.x; T.scene.me.oy = T.scene.me.y; T.scene.me.sit = 1; T.scene.key('C'); T.menu.opts.find(o => o[0] === 'Decoração de fábrica')[1](); T.menu.opts[1][1]();
+      v.fabrica = [jeito('quarto') === nova('quarto'), z.cs.sala.rm.some(m => m.i === 'bonecoa0'), z.cs.sala.rm.length === L.sala[2].length - 1, JSON.stringify(z.fur) === f2, !T.scene.me.sit, !T.scene.wallAt(T.scene.me.x, T.scene.me.y)];
+      // Todo neon, luz e jogo de parede se alcança: há um lugar livre de onde o A é dele.
+      velho(); C.meus(); v.presos = []; for (const an of [0, 1]) { T.scene = null; P.LAR.visit(); if (an) T.scene.troca(); const s = T.scene; let x = 0; for (const k of s.KS) { for (const m of z.cs[k].rm.filter(m => I.FUI[m.i].l === 1 && I.FUI[m.i].u)) { let ok = false; for (let a = -20; a < I.FUI[m.i].w * 20 + 20 && !ok; a++) { s.me.x = x + m.x * 20 + a; s.me.y = 51; s.me.dir = [0, -1]; if (s.me.x < 0 || s.wallAt(s.me.x, s.me.y)) continue; const o = JSON.stringify(z.off), l = s.look(); if (l?.[0] !== I.USE[m.i]) continue; l[2](); ok = Object.keys(z.off).some(q => q === k + m.i + m.x + m.y) && JSON.stringify(z.off) !== o; } if (!ok) v.presos.push(k + ' ' + m.i); } x += C.LG[k] * 20 + 8; } }
       return v;
     });
-    assert.deepEqual(r, {fora: [], sobra: ['hexa'], paga: [], desejo: 5, teto: 30000, torto: [], igual: [], intacta: [], cobK: 2, mexido: [true, true, true, false, true], perdeu: [], guardou: true, umaVez: true, fabrica: [true, false, true, true, true]});
+    assert.deepEqual(r, {fora: [], sobra: [], paga: [], desejo: 5, teto: 30000, torto: [], igual: [], intacta: [], cobK: 2, mexido: [true, true, true, false, true, true], perdeu: [], guardou: true, umaVez: true, fabrica: [true, false, true, true, true, true], presos: []});
     return j;
   },
   async 'a cortina abre e fecha em toda casa, a visita vê, e a peça nova não quebra ninguém'({abre}) {

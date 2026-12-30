@@ -68,11 +68,11 @@ O que entra num dia, pelas regras de hoje:
 
 | De onde | Comum: 20 a 30 minutos | Dedicado: 1 hora ou mais |
 | --- | --- | --- |
-| As 3 tarefas do dia | 160 | 160 |
+| As 3 tarefas do dia, com o bônus | 180 | 180 |
 | Dois turnos de trabalho | 155 (nível 1, 70% de acerto) | 250 (nível 4 ou 5, 90%) |
 | Pedidos dos moradores, 60 a 90 cada | 75 (um) | 300 (os quatro) |
 | Pesca e rede, perto de 12 por captura | 60 (5) | 300 (25) |
-| Praia, horta, árvore, jogos, evento e leste | 80 | 300 |
+| Praia, horta, árvore, jogos, evento e leste | 60 | 280 |
 | Conta da semana, comida e sementes | menos 30 | menos 60 |
 | **Fica, arredondado** | **500** | **1.250** |
 
