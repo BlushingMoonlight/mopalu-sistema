@@ -37,7 +37,7 @@ Para o dono, uma vez só:
 1. No GitHub, em **Settings › Secrets and variables › Actions**, toque em **New repository secret**: nome `ENDERECO` e, no valor, o endereço do jogo.
    É o que faz chegar um e-mail se a cópia do banco falhar.
 2. Espere o aplicativo final, feito com o endereço (veja [`aplicativo.md`](aplicativo.md)). Nele, com o mesmo nome de jogador da variável `DONO`, entre
-   no online (Menu › Online) **antes de passar o endereço a alguém**: a cobertura fica com a primeira conta que entra com o nome. Aparece "A cobertura é sua!", os atalhos de dono abrem, as moedas viram ∞ e o bichinho fica com o nome da `DONO_BICHO`, qualquer que fosse o dele. Guarde o código em Minha conta: com ele, outro aparelho entra na mesma conta, com tudo de dono.
+   na cidade, onde o online liga sozinho depois da idade, **antes de passar o endereço a alguém**: a cobertura fica com a primeira conta que entra com o nome. Aparece "A cobertura é sua!", os atalhos de dono abrem, as moedas viram ∞ e o bichinho fica com o nome da `DONO_BICHO`, qualquer que fosse o dele. Guarde o código em Minha conta: com ele, outro aparelho entra na mesma conta, com tudo de dono.
 
 ### Quem entra primeiro com o nome da `DONO` vira o dono
 

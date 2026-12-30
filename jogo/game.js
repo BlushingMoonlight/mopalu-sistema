@@ -486,7 +486,7 @@ let typeOn=false;const TY=$("ty"),vv=window.visualViewport;
 function fit(){if(typeOn&&vv)document.documentElement.style.setProperty("--vh",Math.round(vv.height)+"px")}vv?.addEventListener("resize",fit);
 let pedeT=null;const TY0=TY.placeholder;/* pede um texto e devolve por cb: opinião, código, conversa com um amigo */
 function digita(ph,max,cb){if(!pzUI)return;closeType();pedeT=null;openType(1);pedeT=cb;TY.maxLength=max;TY.placeholder=TR(ph)}
-function openType(so){if(typeOn||!pzUI)return;if(so!==1&&!PZ.falaLivre())return PZ.phrases();typeOn=true;document.body.classList.add("typing");fit();TY.value="";TY.focus();scrollTo({top:0})}
+function openType(so){if(typeOn||!pzUI||PZ.travado)return;if(so!==1&&!PZ.falaLivre())return PZ.phrases();typeOn=true;document.body.classList.add("typing");fit();TY.value="";TY.focus();scrollTo({top:0})}
 function closeType(){if(!typeOn)return;typeOn=false;document.body.classList.remove("typing");pedeT=null;TY.maxLength=60;TY.placeholder=TR(TY0);TY.value="";PZ.setType("");TY.blur()}
 $("out").onclick=()=>{wake();goOut()};$("bsay").onclick=()=>PZ.phrases();$("bsel").onclick=()=>{wake();PZ.select()};$("bbag").onclick=()=>{if(PZ.busy())PZ.key("C");else PZ.mainMenu()};$("bhome").onclick=()=>PZ.homeBtn();
 TY.oninput=()=>pedeT||PZ.setType(TY.value);$("tyf").onsubmit=e=>{e.preventDefault();if(pedeT){const f=pedeT,s=TY.value.trim();closeType();if(s)f(s);return}if(PZ.speak(TY.value))TY.value="";else PZ.setType(TY.value);if(!TY.value)TY.focus()};$("tyx").onclick=closeType;

@@ -20,7 +20,7 @@ jobs:
   testar:
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20 # uns 7 num dia comum; o Chromium, sem o cache, já levou 10 sozinho
     env:
       BANCO_TESTE: postgres://postgres@127.0.0.1:5432/postgres
     services:
@@ -40,11 +40,21 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: node testes/online.mjs
       - run: node testes/feira.mjs
-      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+      # A chave é a versão do Playwright, e não o package-lock.json, que muda a cada versão do jogo. Guarda logo depois de instalar: a rodada que falha ou é
+      # cancelada depois disso já deixa o Chromium pronto para a próxima do mesmo PR.
+      - id: pw
+        run: echo "versao=$(node -p "require('./package-lock.json').packages['node_modules/playwright'].version")" >> "$GITHUB_OUTPUT"
+      - id: chromium
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
         with:
           path: ~/.cache/ms-playwright
-          key: chromium-${{ hashFiles('package-lock.json') }}
+          key: chromium-${{ runner.os }}-${{ steps.pw.outputs.versao }}
       - run: npx playwright install --with-deps chromium
+      - if: steps.chromium.outputs.cache-hit != 'true'
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: chromium-${{ runner.os }}-${{ steps.pw.outputs.versao }}
       - run: node testes/jogo.mjs
       - run: node testes/mundo.mjs
       - run: node testes/jogo_online.mjs
