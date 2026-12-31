@@ -64,6 +64,7 @@ cena espera ele acabar. A casa, os móveis, os pontos e os amigos passam para a 
 | Praia (`praia.js`) | O caminho ao sul da rua | Hora e maré | Achados, conchas, notas | Rua ou, pelo teleférico, montanha |
 | Montanha (`montanha.js`) | O teleférico | Hora e estação | Achados, cabras, recordes | Praia, pelo teleférico |
 | Leste (`mundo.js`, `terras.js`, `historias.js`, `enigmas.js`) | A rua da praça, para o leste | Hora, clima, o que ele já achou e fez | Caderno (missões, lendas, bilhetes, selos), mochila, estantes, passagens abertas | Rua, pelo caminho, por um marco ou pelo balão |
+| Desvios das estradas do leste (`desvios.js`): [`desvios.md`](desvios.md) | Uma pista na beira da estrada | Hora, estação, dia | O achado do dia do toco e o coração dos sinos | A mesma estrada |
 | Mar do sul e aluguel (`ilhas.js`): [`ilhas.md`](ilhas.md) | A barca, no Porto quebrado; a porta das casas de férias | O que ele já visitou e achou, as moedas, as vagas do servidor | Achados, missões, lendas, estantes, aluguel, lembranças | Terra firme, pela barca |
 | Tempo bravo (`tempo.js`) | De tempos em tempos, na cidade | Estação, hora, lugar e o teto mais perto | Pontos; se ele desmaia, a doença | Onde ele estava ou perto de casa |
 | Nomes (`nome.js`) | O começo do jogo, o nascimento, Folha › Nomes, ou o online, se o nome tem dono | O servidor, quando há | O nome do jogador e o do bichinho | Onde estava |

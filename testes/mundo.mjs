@@ -5,6 +5,7 @@ import {abrir, navegador} from './apoio.mjs';
 import {servirJogo} from './arquivos.mjs';
 
 const abreCidade = async abre => { const j = await abre(); await j.cidade(); await j.jogo(({S}) => { S.pz.mu = null; S.pz.nov = 9; }); return j; };
+const MAPA_140 = 3409441442; // onde se anda no leste: o mesmo na 1.4.0 e daqui em diante (DEC-047)
 const casos = {
   async 'tudo fica ao alcance'({abre}) {
     const j = await abreCidade(abre);
@@ -129,6 +130,32 @@ const casos = {
     const {CANTOS} = await import('../servidor/cantos.mjs');
     const m = await j.jogo(({P}, l) => { const t = P.MUNDO.T, N = t.M.N, p = [...t.O.filter(o => o.id), ...P.MUNDO.H.MO], c = {fundo: [0, 0], costa: [0, 0]}; for (let y = 0; y < t.M.NH; y++) for (let x = 44; x < N; x++) if (t.alcance[y * N + x]) { const q = c[t.regiao(x, y)]; if (q) { q[0]++; if (p.some(o => Math.abs(o.x - x) < 10 && Math.abs(o.y - y) < 11)) q[1]++; } } return [l.filter(([x, y]) => !t.alcance[y * N + x]), c.fundo[1] / c.fundo[0], c.costa[1] / c.costa[0]]; }, CANTOS);
     assert.deepEqual(m[0], []); assert.ok(m[1] >= .92 && m[2] >= .96, `cobertura ${m[1]} ${m[2]}`); return j;
+  },
+  async 'os desvios das estradas: perto, com volta, e sem mudar onde se anda'({abre}) {
+    const j = await abreCidade(abre);
+    const r = await j.jogo(({P, T, S}) => {
+      const M = P.MUNDO, t = M.T, G = t.M, N = G.N, u = M.MU(), f = [], n = {}, estrada = (x, y) => [1, 35].includes(G.at(x, y)), limpa = () => { T.shut(); T.scene = null; T.my.rest = null; T.my.dance = 0; }, corre = s => { for (let i = 0; i < s * 20; i++) T.tick(.05); };
+      // Onde se anda no leste, com as passagens fechadas: um número só, igual ao da versão 1.4.0. O aplicativo antigo e o novo dividem o mesmo mapa.
+      let h = 0; for (let y = 0; y < G.NH; y++) for (let x = 44; x < N; x++) h = Math.imul(h ^ G.solid[y * N + x] * 2 + t.alcance[y * N + x] + 1, 16777619) >>> 0; n.mapa = h;
+      u.pg = M.itens.map(o => o.i); P.lab.h = 14; n.quantos = M.desvios.length;
+      for (const d of M.desvios) {
+        const [a, b] = [d.ps[0], d.ps.at(-1)], alvo = Object.values(t.porId).find(o => o.id === 'dv_' + d.id), todas = [...(d.pecas || []), ...(d.chao || [])], ida = T.route(...a, ...b), volta = T.route(...b, ...a);
+        if (![[0, 1], [0, -1], [1, 0], [-1, 0]].some(([p, q]) => estrada(a[0] + p, a[1] + q))) f.push(d.id + ' não sai da estrada');
+        if (String(ida.at(-1)) !== String(b) || String(volta.at(-1)) !== String(a) || ida.length > 12) f.push(`${d.id}: ${ida.length} passos`);
+        // Da boca do desvio se vê a pista, e do fim, no botão A, a surpresa. Nenhuma prende.
+        if (d.c !== 2 && !todas.some(([k, x, y]) => k !== 'dvToco' && x !== alvo.x && Math.abs(x - a[0]) <= 4 && Math.abs(y - a[1]) <= 4)) f.push(d.id + ' sem pista');
+        limpa(); T.place(T.my, ...b); const q = M.reach(); if (q?.[0] !== M.nomeDe(alvo)) { f.push(`${d.id}: ${q?.[0]}`); continue; }
+        for (const h of [14, 23]) { P.lab.h = h; q[1](); corre(1); limpa(); corre(5); } P.lab.h = 14;
+        T.place(T.my, ...b); T.my.path = T.route(...b, ...a); corre(8); if (String([T.my.x, T.my.y]) !== String(a)) f.push(d.id + ' não volta');
+      }
+      // O esquilo guarda uma coisa por dia, dos campos ou do bosque, que vai para a mochila e para o álbum.
+      const o = t.porId.dv_esquilo, tem = () => Object.values(S.pz.pan).reduce((a, b) => a + b, 0), dia = () => { limpa(); const a = tem(); M.usa(o); M.usa(o); return tem() - a; }; S.t += 864e5; n.hoje = dia(); S.t += 864e5; n.amanha = dia(); limpa();
+      // Jogo salvo de antes, sem nada disto anotado.
+      S.pz.mu = JSON.parse(JSON.stringify({...M.MU(), do: null})); M.MU(); n.velho = dia(); limpa(); return {f, n};
+    });
+    assert.deepEqual(r.f, []); assert.equal(r.n.quantos, 6); assert.deepEqual([r.n.hoje, r.n.amanha, r.n.velho], [1, 1, 1]);
+    // Mudou de propósito onde se anda no leste? Confira a conversa com o aplicativo antigo (docs/fluxo/desvios.md) antes de trocar o número.
+    assert.equal(r.n.mapa, MAPA_140); return j;
   },
   async 'moradores novos, pedidos do leste, o quadro na praça e o varal'({abre}) {
     const j = await abreCidade(abre);
