@@ -6,7 +6,7 @@ deles, corrija aqui no mesmo PR. O que falta fazer para lançar mora só na list
 ## A mensagem aos moderadores
 
 ```
-Hi! I am a solo creator from Brazil. I made a free virtual pet game, an original one, not a clone and not using any brand. It was made with a lot of AI help, and I say that openly in the post. It is a beta. Would a post about it be OK here? If yes, is a link fine, or do you prefer no links or no APK files? I will follow whatever you decide. Thank you!
+Hi! I am a solo creator from Brazil. I made a free virtual pet game, an original one, not a clone and not using any brand. It was made with a lot of AI help, and I say that openly in the post. It is a free beta for Android only, and it is not in any app store: people download the app (an APK file) from the game's own page. Would a post about it be OK here? If yes, is a link to that page fine, or do you prefer no links? I will follow whatever you decide. Thank you!
 ```
 
 ## Os posts
@@ -16,7 +16,7 @@ Hi! I am a solo creator from Brazil. I made a free virtual pet game, an original
 **Título**
 
 ```
-I made a free virtual pet game where the pet can leave the device and walk around a little town (beta, made with AI help)
+I made a free virtual pet game where the pet can leave the device and walk around a little town (Android beta, made with AI help)
 ```
 
 **Texto**
@@ -28,23 +28,21 @@ Your pet lives in a small 3D device with three buttons. You feed it, clean up, g
 
 The part I like most is that it can also go outside. There is a town with a plaza, a beach and a mountain. You can fish, plant a garden, meet the residents, play games and set up your own home. You only use arrows, A and B.
 
-If you follow the road east, there is a much bigger world: woods, ruins, a canyon and a city under the ground. And from the broken harbor a ferry sails to seven islands, one of them with a grumpy little volcano. There are 97 things to collect, 44 quests, old puzzles and 19 local legends. You find out which ones are true.
+If you follow the road east, there is a much bigger world: woods, ruins, a canyon and a city under the ground. And from the broken harbor a ferry sails to seven islands, one of them with a grumpy little volcano. There are almost 100 things to collect, 44 quests, old puzzles and 19 local legends. You find out which ones are true. And from the 1st to the 5th of every month there is a small party in town, with a keepsake to take home.
 
 There are no battles. The only danger in town is wild weather: you get a warning and an arrow to the nearest roof. If your pet stays out, it can faint and get sick. On the device it does need care, and it can die if you forget about it.
 
 Some things you should know before trying it:
 
+- It is only for Android phones and tablets (Android 8.0 or newer). There is no version for other phones or for the browser.
+- It is not in any app store. You download the app from the game's page, and Android will ask if your browser may install apps. The page explains it and shows a code to check the file.
 - I used a lot of AI help to make it, including the code, the drawings and the texts. If that is not for you, I understand.
 - It is in 8 languages: English, Portuguese, Spanish, French, German, Italian, Dutch and Polish. The translations were reviewed by AI, not by native speakers, so some lines may sound strange.
 - It is a beta. There will be bugs.
 - It is free. No ads, no e-mail, no password. Your save stays on your device.
 - With internet, players aged 13 and up are online as soon as they reach the town. Everyone shares one town and one tall building, where your home has a door with your player name. You can see other players, make friends, visit homes, send letters, and even get married. Player and pet names are unique. You talk with ready-made phrases. Typing is only possible between two friends who both say they are 18 or older. Under 18, contact with others stays off until a parent or guardian allows it. Going online keeps a copy of your save, and a recovery code brings it back.
 
-What does not exist yet:
-
-- No version in the app stores.
-
-You can try it here: [LINK]
+You can try it here: https://blushingmoonlight.github.io/mopalu-website/
 
 I would love to know what confused you, what broke, and which translated lines sound wrong. Your phone model and language help a lot.
 
@@ -56,7 +54,7 @@ Thank you for reading!
 **Título**
 
 ```
-Fiz um jogo grátis de bichinho virtual em que ele sai do aparelho e passeia por uma cidadezinha (beta, feito com ajuda de IA)
+Fiz um jogo grátis de bichinho virtual em que ele sai do aparelho e passeia por uma cidadezinha (beta para Android, feito com ajuda de IA)
 ```
 
 **Texto**
@@ -68,23 +66,21 @@ O bichinho mora num aparelho 3D com três botões. Você dá comida, limpa, dá 
 
 O que eu mais gosto é que ele também sai para a rua. Tem uma cidade com praça, praia e montanha. Dá para pescar, cuidar da horta, conhecer os moradores, jogar e arrumar a própria casa. É só seta, A e B.
 
-Seguindo a rua para o leste, tem um mundo bem maior: bosque, ruínas, cânion e uma cidade debaixo da terra. E do porto quebrado sai uma barca para sete ilhas, uma delas com um vulcão que ronca. São 97 coisas para coletar, 44 missões, enigmas antigos e 19 lendas do lugar. Você descobre quais são verdade.
+Seguindo a rua para o leste, tem um mundo bem maior: bosque, ruínas, cânion e uma cidade debaixo da terra. E do porto quebrado sai uma barca para sete ilhas, uma delas com um vulcão que ronca. São quase 100 coisas para coletar, 44 missões, enigmas antigos e 19 lendas do lugar. Você descobre quais são verdade. E do dia 1 ao dia 5 de cada mês tem uma festa pequena na cidade, com uma lembrança para levar para casa.
 
 Não tem batalha. O único perigo na cidade é o tempo bravo: vem um aviso e uma seta até o teto mais perto. Se ele ficar ao relento, pode desmaiar e adoecer. No aparelho ele precisa de cuidado, sim, e pode morrer se for esquecido.
 
 Algumas coisas para saber antes de testar:
 
+- É só para celular e tablet Android (8.0 ou mais novo). Não tem versão para outros celulares nem para navegador.
+- Não está em nenhuma loja de aplicativos. Você baixa pela página do jogo, e o Android pergunta se o navegador pode instalar aplicativos. A página explica e mostra um código para conferir o arquivo.
 - Usei muita ajuda de IA para fazer, inclusive no código, nos desenhos e nos textos. Se isso não é para você, eu entendo.
 - Está em 8 idiomas: inglês, português, espanhol, francês, alemão, italiano, holandês e polonês. As traduções foram revisadas por IA, não por nativos, então alguma frase pode soar estranha.
 - É uma beta. Vai ter defeito.
 - É grátis. Sem anúncio, sem e-mail e sem senha. O jogo salvo fica no seu aparelho.
 - Com internet, quem tem 13 anos ou mais já chega à cidade online. Todo mundo divide a mesma cidade e o mesmo prédio alto, onde a sua casa tem uma porta com o seu nome de jogador. Dá para ver outros jogadores, fazer amigos, visitar casas, mandar cartas e até casar. Os nomes do jogador e do bichinho são únicos. A conversa é com frases prontas. Escrever só dá entre dois amigos que dizem ter 18 anos ou mais. Com menos de 18, o contato com os outros fica desligado até um responsável liberar. Quem entra no online tem uma cópia do jogo guardada, e um código traz tudo de volta.
 
-O que ainda não existe:
-
-- Versão nas lojas de aplicativos.
-
-Dá para testar aqui: [LINK]
+Dá para testar aqui: https://blushingmoonlight.github.io/mopalu-website/pt/
 
 Quero muito saber o que confundiu, o que quebrou e quais frases traduzidas soam erradas. O modelo do celular e o idioma ajudam bastante.
 
@@ -179,7 +175,7 @@ Tap a button and your pet steps outside. You only need arrows, A and B.
 THE LANDS TO THE EAST
 Follow the road and the world opens up: ten regions with woods, a swamp, ruins, a canyon and a city under the ground.
 
-• Collect 97 things and fill the shelves of the House of Memories.
+• Collect almost 100 things and fill the shelves of the House of Memories.
 • Help the residents with 44 quests, at your own pace.
 • Solve the riddles of eight ancient altars.
 • Follow the clues of 19 legends and find out which ones are true.
@@ -245,7 +241,7 @@ Toque num botão e ele sai para a rua. Você só precisa das setas, do A e do B.
 AS TERRAS DO LESTE
 Siga a rua e o mundo se abre: dez regiões, com bosque, pântano, ruínas, cânion e uma cidade debaixo da terra.
 
-• Colete 97 coisas e encha as estantes da Casa das Lembranças.
+• Colete quase 100 coisas e encha as estantes da Casa das Lembranças.
 • Ajude os moradores em 44 missões, no seu ritmo.
 • Resolva os enigmas de oito altares antigos.
 • Siga as pistas de 19 lendas e descubra quais são verdade.
@@ -326,9 +322,9 @@ O texto da versão, nos 8 idiomas, de até 500 letras cada. A cada versão, troq
 | --- | --- | --- |
 | Título, inglês | 22 | 30 |
 | Curta, inglês | 78 | 80 |
-| Completa, inglês | 3164 | 4000 |
+| Completa, inglês | 3172 | 4000 |
 | Título, português | 25 | 30 |
 | Curta, português | 74 | 80 |
-| Completa, português | 3085 | 4000 |
+| Completa, português | 3092 | 4000 |
 
 Contado por programa, com espaços e quebras de linha.
