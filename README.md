@@ -101,7 +101,6 @@ o comando termine sem erro.
 | `aplicativo.yml` | PR que mexe em `android/`, fora do rascunho | Os testes, o lint e a versão de teste | Nenhum |
 | `aplicativo.yml` | À mão | A versão final do aplicativo | Opcionais, para sair assinada: `MOPALU_KEYSTORE_BASE64`, `MOPALU_KEYSTORE_SENHA`, `MOPALU_ALIAS` e `MOPALU_SERVIDOR` ([`docs/aplicativo.md`](docs/aplicativo.md)) |
 | `copia.yml` | Todo dia, ou à mão | Pergunta ao servidor se a cópia do banco está em dia e se a volta dela foi provada | `ENDERECO`; sem ele, não faz nada ([`docs/dokploy.md`](docs/dokploy.md)) |
-| `limpeza-unica.yml` | À mão, só na `main`, uma vez | Apaga os ramos já juntados ou de PR fechado (`scripts/limpar_ramos.mjs`); os dois arquivos saem num PR depois de rodar | Nenhum |
 
 O Dependabot só abre PR de segurança. O que se liga à mão num repositório novo está em [`docs/continuar.md`](docs/continuar.md#o-que-se-liga-à-mão-no-github).
 
