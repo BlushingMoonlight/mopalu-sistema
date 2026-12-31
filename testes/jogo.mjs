@@ -145,6 +145,42 @@ const casos = {
     assert.deepEqual(v, {feliz: true, fora: true, cuidou: [true, true], cao: 3, cavNao: true, cav: true, desceu: true, cod: '12345', pas: 1, festas: [true, true, true, true, true]});
     return j;
   },
+  async 'as doze festas do mês: dá para chegar, fazer e guardar a lembrança, e o relógio não paga duas vezes'({abre}) {
+    const j = await abre(); await j.cidade();
+    const v = await j.jogo(({P, T, S}) => {
+      const F = P.FES, M = window.PracaMapa, z = S.pz, ruins = [], LADO = [[0, 1], [0, -1], [1, 0], [-1, 0]], dia = (y, m, d) => Date.UTC(y, m, d) / 864e5, anda = () => { T.tick(.05); T.tick(.05); };
+      const vai = (x, y) => T.my.x === x && T.my.y === y || T.route(T.my.x, T.my.y, x, y).length > 0, sai = () => { T.shut(); T.scene = null; P.TEMPO.cancela(); };
+      // Fora da janela não há festa; de 1 a 5, sempre uma, a do mês.
+      for (let m = 0; m < 12; m++) for (const [d, tem] of [[1, 1], [5, 1], [6, 0], [28, 0]]) if (!!F.festa(dia(2027, m, d)) !== !!tem || tem && F.festa(dia(2027, m, d)).id !== F.FM[m].id) ruins.push(`janela ${m + 1}/${d}`);
+      const faz = f => { for (let i = 0; i < 5; i++) { const [x, y] = f.p[i]; sai();
+        if (!f.v) { if (!vai(x, y)) ruins.push(`${f.id} ${i}: não chega`); T.place(T.my, x, y); anda(); continue; }
+        const lado = LADO.map(([a, b]) => [a, b, x + a, y + b]).filter(q => M.free(q[2], q[3]) && vai(q[2], q[3])); if (!lado.length) { ruins.push(`${f.id} ${i}: não chega`); continue; }
+        // Uma concha no mesmo lugar pega o primeiro A; o seguinte é da festa.
+        T.place(T.my, lado[0][2], lado[0][3]); T.my.dir = [-lado[0][0], -lado[0][1]]; for (let n = 0; n < 8 && !z.fm.a.includes(i); n++) { P.key('A'); if (!z.fm.a.includes(i)) sai(); T.pets.length = 0; } } };
+      for (let m = 0; m < 12; m++) {
+        const f = F.FM[m]; F.lab = dia(2027, m, 2); sai(); T.place(T.my, ...F.chega(f)); F.enter(); anda();
+        if (!T.pets.some(p => p.r?.id === f.r && p.x === f.h[0] && p.y === f.h[1])) ruins.push(`${f.id}: ninguém recebe ${JSON.stringify([T.my.x, T.my.y, T.pets.filter(p => p.r?.id === f.r).map(p => [p.x, p.y, p.path.length, !!p.mv])])}`);
+        if (!window.PracaMapa.free(...f.h) || M.free(...f.b)) ruins.push(`${f.id}: a barraca`);
+        faz(f); if (z.fm.a.length !== 5 || z.fm.g[f.id] !== 2027 || z.fur[f.mv] !== 1) ruins.push(`${f.id}: não acabou ${JSON.stringify(z.fm)}`);
+        if (!T.menu?.lines.some(s => s.startsWith('Lembrança'))) ruins.push(`${f.id}: sem lembrança`);
+        F.lab = dia(2027, m, 6); sai(); anda(); if (!M.free(...f.b) || F.act) ruins.push(`${f.id}: ficou montada`);
+      }
+      // No ano seguinte, moedas no lugar da segunda lembrança; voltar o relógio e refazer não paga nem dá outra.
+      const f = F.FM[2], paga = y => { F.lab = dia(y, 2, 3); sai(); F.enter(); anda(); const a = S.pts; faz(f); const r = [z.fur[f.mv], !!T.menu?.lines.includes('+60 moedas')]; F.lab = dia(y, 3, 9); sai(); anda(); return r; };
+      const r = {ano: paga(2028), volta: paga(2027), refaz: paga(2028)};
+      // O calendário tem as doze, e nada do dia nasce no lugar de uma festa.
+      F.lab = dia(2027, 0, 20); r.ano12 = F.ano(dia(2027, 0, 20)).length; r.livre = P.NOV.tres().every(q => !F.ocupa(...q)); F.lab = null; sai();
+      return {ruins, ...r};
+    });
+    assert.deepEqual(v, {ruins: [], ano: [1, true], volta: [1, false], refaz: [1, false], ano12: 12, livre: true});
+    // O que a festa escreve cabe na janela, nos 8 idiomas.
+    for (const l of ['pt', 'en', 'es', 'fr', 'de', 'it', 'nl', 'pl']) for (const m of [0, 7, 9]) {
+      await j.pg.evaluate(l => MopaluLang.set(l), l); await j.jogo(({P, T}, m) => { P.FES.lab = Date.UTC(2027, m, 2) / 864e5; T.shut(); T.tick(.05); P.FES.info(); }, m); await j.pg.waitForTimeout(90);
+      assert.ok(await j.jogo(({T}) => T.menu.box >= 8 && T.menu.fim <= 704), `${l} ${m}`); await j.foto(`festa-${m + 1}-${l}`);
+    }
+    await j.pg.evaluate(() => MopaluLang.set('pt')); await j.jogo(({P, T}) => { P.FES.lab = null; T.shut(); });
+    return j;
+  },
   async 'a economia: tarefas, nível, insígnias, empregos, conta e pó'({abre}) {
     const j = await abre(); await j.cidade();
     const v = await j.jogo(({P, T, S}) => {

@@ -43,7 +43,7 @@ cópia no Dokploy, e as variáveis que ele pede), `Dockerfile` e `.dockerignore`
 `vida.js`, o crescer, o casar e a despedida; `jogos.js`, os seis jogos; `praia.js` e `montanha.js`, as duas áreas; `terras.js`, `mundo.js`, `historias.js` e `enigmas.js`, o leste; `ilhas*.js`, o mar do sul e as casas de aluguel; `encontro.js`, o evento da praça em conjunto; `varal.js`, as bandeiras das estantes; `terras_arte.js` e `lendas_arte.js`, os desenhos do leste e das lendas; `tempo.js`, o tempo bravo; `nome.js`, os nomes; `tenda.js`, a
 loja de fora; `rede.js`, o online; `luz.js`, `musica.js` e `som.js`, a luz e o som; `amigos.js` e `falas.js`, os amigos e as conversas; `economia.js` e `trabalho.js`, as tarefas, o nível, a conta e os empregos; `lingua.js` e `textos.js`, os idiomas;
 `aparelho.js`, a ponte com o aplicativo; `loja.js` e `moveis.js`, as lojas e o catálogo de móveis; `salas.js`, as lojas e casas por dentro; `painel.js`, o menu e a ficha; `fundos.js`, o fundo da tela; `bichos.js`,
-os animais de casa; `datas.js` e `paises.js`, as festas e os países; `feira.js`, as bancas entre jogadores; `novidades.js`, o que há para descobrir; `privacidade.html` e
+os animais de casa; `datas.js` e `paises.js`, as festas do mundo e os países; `festas.js`, a festa de cada mês; `feira.js`, as bancas entre jogadores; `novidades.js`, o que há para descobrir; `privacidade.html` e
 `privacidade.js`, a página de privacidade, a única que o servidor também entrega. O que cada parte lê e grava está em [`docs/fluxo/`](docs/fluxo/LEIA-ME.md).
 
 ### Dentro de `servidor/`

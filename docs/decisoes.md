@@ -3,7 +3,14 @@
 Toda decisão local do Mopalu, da mais nova para a mais antiga. O próximo número entra **no topo**; decisão que muda outra marca a
 antiga como "substituída por DEC-NNN". Em assunto transversal, o ADR dos "Padrões da operação" vence a DEC.
 
-Próximo número livre: **DEC-046**.
+Próximo número livre: **DEC-048** (a DEC-047 é a dos desvios das estradas do leste).
+
+## DEC-046 — Uma festa por mês, do dia 1 ao dia 5, e uma lembrança de cada uma
+
+30/12/2026. Pedido do dono: uma festa por mês num lugar que a cidade já tem. São doze, todas do mundo do jogo, sem data, marca nem religião de ninguém ([`fluxo/festas.md`](fluxo/festas.md)). As escolhas: a janela é a
+mesma para todas, no começo do mês, que quase não encosta nas festas do mundo; cada uma é uma barraca, um morador que recebe e cinco coisas para tocar ou pegar, sem tempo contado; e a lembrança é um móvel, pelo mesmo caminho
+das coleções. Quem perde não perde nada, porque ela volta todo ano. No ano seguinte, quem já tem a lembrança ganha 60 moedas. Tudo é do aparelho: o servidor, o banco e a página de privacidade não mudam. Mexer no relógio só adianta o
+que o tempo traria e não paga duas vezes. O jogo salvo ganha um campo, o `fm`, com valor padrão.
 
 ## DEC-045 — O acabamento do mapa: dois chãos se encontram em curva, e nada fica em cima de nada
 

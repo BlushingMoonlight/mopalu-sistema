@@ -8,7 +8,7 @@ const ide=e=>e.id??"lab",naPraca=()=>X.my.x<N&&X.my.y<84;
 /* o evento de agora no jogo salvo: o que já pegou, quanto ajudou, os moradores que ajudaram e se já ganhou */
 function meu(e){const z=Z();if(z.evt?.id!==ide(e)||!z.evt.p)z.evt={id:ide(e),p:[],s:0,m:0,g:0,c:0,r:0};return z.evt}
 /* estrelas, baús e balões: o número do evento diz onde, então são os mesmos para todo mundo */
-function lugares(e){if(!e)return[];const v=meu(e);if(![1,2,4].includes(e.k))return[];const l=[],n=+e.id||7;for(let i=0;l.length<14&&i<4000;i++){const x=3+Math.floor(hash(n%9973,i,61)*(N-6)),y=3+Math.floor(hash(n%9973,i,67)*(N-6));if(free(x,y)&&X.reachT(x,y)&&!l.some(q=>Math.abs(q.x-x)+Math.abs(q.y-y)<4))l.push({x,y,i:l.length})}return l.filter(q=>!v.p.includes(q.i))}
+function lugares(e){if(!e)return[];const v=meu(e);if(![1,2,4].includes(e.k))return[];const l=[],n=+e.id||7;for(let i=0;l.length<14&&i<4000;i++){const x=3+Math.floor(hash(n%9973,i,61)*(N-6)),y=3+Math.floor(hash(n%9973,i,67)*(N-6));if(free(x,y)&&X.reachT(x,y)&&!X.FES.ocupa(x,y)&&!l.some(q=>Math.abs(q.x-x)+Math.abs(q.y-y)<4))l.push({x,y,i:l.length})}return l.filter(q=>!v.p.includes(q.i))}
 /* ---------- a turma ---------- */
 let tu=null,fes=0,cd=0,tm=0,diz=0;
 const turma=e=>{const v=meu(e);return X.REDE.on()&&tu?.id===e.id?tu:{soma:v.s+v.m,meta:META,feito:v.g,gente:v.s?1:0}};
@@ -38,10 +38,10 @@ function info(){const e=evNow();if(!e)return shut();const q=turma(e);open(EV()[e
 const linhas=()=>{const e=evNow();return[...(e?[naPraca()?["O evento de agora",info,0,"","balloon"]:["Ir para o evento",ir,0,"","balloon"]]:[]),...(volta&&naPraca()?[["Voltar para onde estava",voltar,0,"","map"]]:[])]};
 /* ---------- quem recebe quem chega: uma vez por dia ---------- */
 let rec=null;
-function recebe(){const z=Z(),d=X.dia1();if(rec===null){if(z.recD===d||X.auto||X.scene||X.menu||X.TEMPO.forte()||!naPraca()||X.my.y>43||!z.wel)return;const l=X.pets.filter(p=>p.r&&!p.bike);const p=l.find(p=>p.r.id==="bia")||l.sort((a,b)=>near(a,X.my)-near(b,X.my))[0];if(!p)return;
+function recebe(){const z=Z(),d=X.dia1();if(rec===null){if(z.recD===d||X.auto||X.scene||X.menu||X.TEMPO.forte()||!naPraca()||X.my.y>43||!z.wel)return;const l=X.pets.filter(p=>p.r&&!p.bike&&!X.FES.em(p.r.id));const p=l.find(p=>p.r.id==="bia")||l.sort((a,b)=>near(a,X.my)-near(b,X.my))[0];if(!p)return;
   z.recD=d;if(near(p,X.my)>9||near(p,X.my)<2){let ok=0;for(let q=6;q>3&&!ok;q--)for(const[a,b]of[[q,0],[-q,0],[0,q],[0,-q]])if(free(X.my.x+a,X.my.y+b)&&X.reachT(X.my.x+a,X.my.y+b)){X.place(p,X.my.x+a,X.my.y+b);ok=1;break}}rec={p,u:X.t+14};X.send(p,X.my.x,X.my.y,true);p.wait=9;return}
  const{p,u}=rec;if(near(p,X.my)<2.4){p.path=[];p.wait=7;p.flip=X.my.px>p.px?1:0;emote(p,"note",1);say(p,frase(),6);p.syU=X.t+8;p.emU=0;rec=0}else if(X.t>u)rec=0;else if(!p.path.length&&!p.mv)X.send(p,X.my.x,X.my.y,true)}
-function frase(){const e=evNow(),n=evNext(),z=Z();if(e)return`Chegou na hora! Agora tem: ${EV()[e.k][0]}.`;if(n.at-Date.now()<4*36e5)return`Às ${pad2(n.at.getHours())}:${pad2(n.at.getMinutes())} tem evento aqui: ${EV()[n.k][0]}. Venha!`;const r=X.RES.find(r=>z.req[r.id]);if(r)return`Que bom te ver! ${r.n} procura uma coisa. Passe lá quando puder.`;return"Que bom te ver! Hoje a praça está gostosa."}
+function frase(){const e=evNow(),n=evNext(),z=Z();if(e)return`Chegou na hora! Agora tem: ${EV()[e.k][0]}.`;if(n.at-Date.now()<4*36e5)return`Às ${pad2(n.at.getHours())}:${pad2(n.at.getMinutes())} tem evento aqui: ${EV()[n.k][0]}. Venha!`;const f=X.FES.festa();if(f)return`Tem festa este mês: ${f.n}. O Menu mostra o caminho.`;const r=X.RES.find(r=>z.req[r.id]);if(r)return`Que bom te ver! ${r.n} procura uma coisa. Passe lá quando puder.`;return"Que bom te ver! Hoje a praça está gostosa."}
 /* ---------- o laço ---------- */
 let avis=0,tk=0;
 function avisa(n=evNext(),d=n.at-Date.now()){if(d>0&&d<=6e5&&avis!==+n.at){avis=+n.at;toast(`Daqui a ${Math.max(1,Math.round(d/6e4))} min tem evento na praça: ${EV()[n.k][0]}`,6000)}}
