@@ -43,18 +43,19 @@ recusado, use um espelho num arquivo de inicialização do Gradle (`-I`), fora d
 
 O dono pede sempre. As regras, as medidas e os arquivos estão em [`mapa-novo.md`](mapa-novo.md).
 
-## Quando o servidor entrar no ar
+## O servidor no ar
 
-O orquestrador põe no ar pelo [`dokploy.md`](dokploy.md). O endereço nunca entra no repositório. Daí:
+O servidor está no ar desde 29/12/2026, com a cópia do banco ligada e a conta definitiva do dono criada. O endereço nunca entra no repositório. Quem o põe no ar de novo é o orquestrador, pelo
+[`dokploy.md`](dokploy.md). Depois de um Deploy, ou num servidor novo:
 
 1. Confira `/saude`, `/privacidade.html` e `/api/estado` (`"online":true`). A raiz responde 404: o jogo não sai do servidor.
-2. Teste o online com contas de nomes inventados e **apague essas contas no fim**. Nunca use o nome de jogador do dono: a cobertura fica com a
-   primeira conta que entra com ele.
+2. Teste o online com contas de nomes inventados e **apague essas contas no fim**. Nunca use o nome de jogador do dono: num banco novo, a cobertura fica com a
+   primeira conta que entra com ele. No servidor de hoje, nenhuma conta de teste.
 3. Confira a cópia diária do banco (DEC-032): `/copia` responde `em dia; volta provada em` e a data, uns 10 minutos depois de ligar (DEC-039). Em Actions, rode à mão a "Cópia do banco em dia": ela fica verde.
    A volta o servidor prova sozinho; à mão, só para pôr uma cópia em uso, pelo [`dokploy.md`](dokploy.md#a-cópia-diária-do-banco).
 4. Monte o APK com o endereço ([`aplicativo.md`](aplicativo.md)): é o mesmo para o dono e para todos.
-5. O dono instala, começa do zero (o furo de reset, atrás do aparelho, apaga tudo; instalar por cima não apaga) e cria a conta definitiva, a primeira da cidade. Ele guarda o código de recuperação. Só depois o
-   arquivo e o endereço vão para mais alguém.
+5. Só num banco novo: o dono instala, começa do zero (o furo de reset, atrás do aparelho, apaga tudo; instalar por cima não apaga) e cria a conta definitiva, a primeira da cidade. Ele guarda o código de
+   recuperação. Só depois o arquivo e o endereço vão para mais alguém.
 
 ## O que se liga à mão no GitHub
 
@@ -65,7 +66,7 @@ O código não leva os ajustes do repositório. Num repositório novo, em **Sett
 2. **Rules › Rulesets:** uma regra para a `main` que exige pull request e a conferência `conferir`, e que barra force push e apagar a `main`. Não exija
    `testar` nem `montar`: eles só rodam quando o PR mexe no que testam, e o PR de documento ficaria preso.
 3. **Actions › General:** Workflow permissions em leitura (Read repository contents).
-4. **Secrets and variables › Actions:** nenhum é preciso para a CI. O `ENDERECO` entra quando o servidor existir ([`dokploy.md`](dokploy.md#o-que-sobra-à-mão)); os da
+4. **Secrets and variables › Actions:** nenhum é preciso para a CI. O `ENDERECO` é o do servidor, para a "Cópia do banco em dia" ([`dokploy.md`](dokploy.md#o-que-sobra-à-mão)); os da
    assinatura, só se a versão final for montada por ali ([`aplicativo.md`](aplicativo.md#assinar)).
 
 ## O que não está no repositório, e por quê
@@ -74,7 +75,7 @@ O código não leva os ajustes do repositório. Num repositório novo, em **Sett
 | --- | --- | --- |
 | A chave que assina o aplicativo e a senha dela | O repositório é público | Com o dono, no arquivo `mopalu-chave-guardar.zip`. Ele anexa na sessão que for montar o APK; o caminho da linha `keystore` do `assinatura.properties` se ajusta à pasta nova |
 | A senha do banco | O mesmo | Na aba Environment do serviço, no Dokploy ([`dokploy.md`](dokploy.md)) |
-| O endereço do servidor | O mesmo | No Dokploy, depois que o serviço existir ([`dokploy.md`](dokploy.md)) |
+| O endereço do servidor | O mesmo | No Dokploy, na aba Domains do serviço ([`dokploy.md`](dokploy.md)) |
 | Os APK e o vídeo prontos | São resultado, e pesados | Saem do código: [`aplicativo.md`](aplicativo.md) e [`../video/`](../video/LEIA-ME.md) |
 
 Os textos dos posts e da loja estão em [`loja/textos.md`](loja/textos.md); as respostas dos formulários da Play Store, em [`loja/formularios.md`](loja/formularios.md).

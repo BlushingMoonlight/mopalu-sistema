@@ -106,7 +106,7 @@ O Dependabot só abre PR de segurança. O que se liga à mão num repositório n
 
 ## Publicar e desfazer
 
-- **O servidor:** depois que o serviço existir no Dokploy ([`docs/dokploy.md`](docs/dokploy.md)), o orquestrador manda o
+- **O servidor:** está no Dokploy ([`docs/dokploy.md`](docs/dokploy.md)), e o orquestrador manda o
   Deploy depois de cada Merge que mexe nele ou na página de privacidade. O jogo novo só chega a quem joga pelo aplicativo novo. Para desfazer, reverta o PR no GitHub (botão **Revert**), faça o Merge da reversão e outro Deploy.
 - **O banco:** as migrações de `servidor/sql/` rodam sozinhas ao ligar, uma vez cada. Reverter o PR não desfaz uma migração; o que volta o banco é
   a [cópia diária](docs/dokploy.md#a-cópia-diária-do-banco).
