@@ -100,6 +100,8 @@ const MAR=window.IlhasMapa({set,ret,oval,trilha,poe,at,hash,vago,solid,N,O,MURO}
 /* o cânion: marcas do tempo no chão, mais nas partes lisas; nada disso barra o caminho */
 {const CH=[["racha",4,2,1,0],["moitaS",4,1,1,0],["ossinho",2,1,1,0],["ventoM",5,2,1,0]];for(const[x,y,w,h,q]of[[139,2,18,11,.17],[139,12,11,31,.13],[146,40,28,6,.17],[139,2,35,44,.06]])MAR.semear(x,y,w,h,q,[23],CH,401+y)}
 window.CostaMapa({ret,oval,trilha,poe,at,hash,vago,N,C,O},costa,MAR.semear);
+/* os desvios das estradas: trocam peças que já barravam e pintam o chão, sem mudar onde se anda; em `limpo` não aparece coleta */
+const limpo=window.DesviosMapa({poe,perto,at,N,porId,solid});
 /* as regiões, para o nome na tela, a coleta e as lendas */
 const REG=[["bosque","Bosque dos Sussurros"],["campo","Campos dourados"],["pantano","Pântano da Névoa"],["lago","Lago Espelho"],["vila","Vila Velha"],["ruina","Ruínas do Rei"],["canion","Cânion Vermelho"],["costa","Costa Quebrada"],["vento","Campo dos Ventos"],["fundo","Fundezas"],["porto","Porto do Mundo"],["coco","Ilha dos Coqueiros"],["vulcao","Ilha do Vulcão"],["flor","Ilha das Flores"],["gelo","Ilha Gelada"],["pirata","Ilha dos Piratas"],["estrela","Ilha das Estrelas"],["ilhota","Ilhota sem nome"],["aluguel","Casas de férias"]],REGI=Object.fromEntries(REG.map((r,i)=>[r[0],i]));
 function regiao(x,y){if(x<C)return null;if(y>=F1)return y<180?x<89?"porto":x<118?"coco":x<147?"vulcao":"flor":x<78?"gelo":x<112?"pirata":x<147?"estrela":"ilhota";if(y>=NB)return"fundo";if(y>=costa(x)-6)return"costa";if(Math.hypot((x-99)/15,(y-10)/10)<1)return"lago";if(x<92)return y<26?"bosque":y<47?"campo":"pantano";if(x>=108&&x<137&&y<34)return"ruina";if(x>=138)return y<46?"canion":"vento";if(x>=106&&x<132&&y>=37&&y<58)return"vila";return x<106&&y<47?"campo":"vento"}
@@ -114,4 +116,4 @@ const ENF=new Set(["luzinha","racha","moitaS","ossinho","ventoM"]),semColeta=new
 for(let y=0;y<NH;y++)for(let x=C;x<N;x++)if(MURO.has(at(x,y)))solid[y*N+x]=1;
 /* mistura duas cores, para as cenas das lendas */
 const px=q=>[1,3,5].map(i=>parseInt(q.slice(i,i+2),16)),mix=(a,b,k)=>{const y=px(b);return"#"+px(a).map((v,i)=>Math.round(v+(y[i]-v)*k).toString(16).padStart(2,"0")).join("")};
-return{M,O,mix,perto,poe,porId,vago,MURO,MARCOS,REG,REGI,regiao,alcance,semColeta,costa,rio}})();
+return{M,O,mix,perto,poe,porId,vago,MURO,MARCOS,REG,REGI,regiao,alcance,semColeta,limpo,costa,rio}})();

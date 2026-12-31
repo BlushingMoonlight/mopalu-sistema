@@ -42,6 +42,7 @@ inteiro, a conta dá menos de meia pessoa por tela; com os mesmos 20 na praça, 
 | `jogo/mundo.js`, `jogo/ilhas.js` | O que cada coisa faz no A, a coleta do dia e os pedidos da praça |
 | `jogo/som.js` | A natureza e a música do lugar |
 | `jogo/varal.js` | A cor da bandeira da estante nova |
+| `jogo/desvios.js` | Os desvios das estradas, que não mudam onde se anda ([`fluxo/desvios.md`](fluxo/desvios.md)) |
 
 Depois: os textos novos nos 8 arquivos de `idiomas/`; as contagens do [`loja/textos.md`](loja/textos.md); `node scripts/cantos.mjs`, que refaz a lista dos lugares do mistério do mês; o fluxograma em [`fluxo/`](fluxo/LEIA-ME.md); e o `testes/mundo.mjs`. Nada
 sólido pode cobrir passo de lenda, missão, bilhete, porta ou lugar do mistério, nem isolar um pedaço do mapa.

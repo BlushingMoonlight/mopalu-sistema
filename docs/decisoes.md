@@ -3,7 +3,14 @@
 Toda decisão local do Mopalu, da mais nova para a mais antiga. O próximo número entra **no topo**; decisão que muda outra marca a
 antiga como "substituída por DEC-NNN". Em assunto transversal, o ADR dos "Padrões da operação" vence a DEC.
 
-Próximo número livre: **DEC-048** (a DEC-047 é a dos desvios das estradas do leste).
+Próximo número livre: **DEC-048**.
+
+## DEC-047 — Os desvios do leste mudam o que se vê, não onde se anda
+
+31/12/2026. Pedido do dono: nas estradas do leste só se andava reto, e olhar para o lado tem que valer a pena. Entraram seis desvios de até 12 passos, cada um com uma pista na beira da estrada e uma surpresa pequena no fim
+([`fluxo/desvios.md`](fluxo/desvios.md)). Nada de moeda, item novo, missão nem tela: a surpresa é boa de rever, e só duas rendem, uma vez por dia: um coração nos sinos e um achado, dos que já existem, no toco oco.
+A escolha que vale para os próximos: o aplicativo se instala à mão, então versões diferentes jogam juntas por um bom tempo. Por isso a peça sólida só entra onde já havia algo sólido, e o resto se atravessa. O mapa fica igual ao da 1.4.0 onde importa, ninguém
+aparece dentro de uma parede, e o servidor não muda. O preço é não poder abrir passagem nova num desvio; passagem nova é pedaço de mapa, com as regras do [`mapa-novo.md`](mapa-novo.md).
 
 ## DEC-046 — Uma festa por mês, do dia 1 ao dia 5, e uma lembrança de cada uma
 
