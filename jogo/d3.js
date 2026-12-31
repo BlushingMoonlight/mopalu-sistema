@@ -57,7 +57,7 @@ function screen(buf,ic,bell){
  let s=ic+(bell?"b":"")+"|";for(let i=0;i<960;i+=16){let n=0;for(let j=0;j<16;j++)n=n*2+buf[i+j];s+=n.toString(36)+","}
  if(s===sig)return;sig=s;dx.clearRect(0,0,TW,TH);
  for(let y=0;y<30;y++)for(let x=0;x<32;x++){dx.fillStyle=buf[y*32+x]?"#16232cf2":"#1c2a3308";dx.fillRect(MX+x*CELL+1,BAND+y*CELL+1,CELL-2,CELL-2)}
- paths.forEach((ps,i)=>{const lit=i<9?ic===i+1:bell;dx.save();dx.translate(76+(i%5)*152-39,(i<5?56:TH-56)-39);dx.scale(3.25,3.25);dx.globalAlpha=lit?.93:.09;dx.fillStyle=dx.strokeStyle="#16232c";dx.lineCap="round";for(const q of ps){if(!q.only)dx.fill(q.p,q.even?"evenodd":"nonzero");if(q.line){dx.lineWidth=q.line;dx.stroke(q.p)}}dx.restore()});
+ paths.forEach((ps,i)=>{const lit=i<9?ic===i+1:bell;dx.save();dx.translate(76+(i%5)*152-39,(i<5?56:TH-56)-39);dx.scale(3.25,3.25);dx.globalAlpha=lit?.93:.2;dx.fillStyle=dx.strokeStyle="#16232c";dx.lineCap="round";for(const q of ps){if(!q.only)dx.fill(q.p,q.even?"evenodd":"nonzero");if(q.line){dx.lineWidth=q.line;dx.stroke(q.p)}}dx.restore()});
  dt.needsUpdate=true;dirty=2}
 /* letras impressas */
 const decal=(t,h,color,font="800 92px Grandstander, sans-serif")=>{const c=document.createElement("canvas"),x=c.getContext("2d");x.font=font;c.width=Math.ceil(x.measureText(t).width)+24;c.height=128;x.font=font;x.fillStyle=color;x.textAlign="center";x.textBaseline="middle";x.fillText(t,c.width/2,68);
@@ -79,8 +79,8 @@ const back=new N.Group();back.rotation.y=Math.PI;dev.add(back);
  for(let i=0;i<4;i++){const c=new N.Mesh(new N.BoxGeometry(.36-.05*i,.022,.012),dark);c.position.set(0,-.46-.055*i,.751);back.add(c)}}
 const rh=new N.Group();{const z=surf(.62,1.05);rh.position.set(-.62,1.05,z);const q=new N.Mesh(new N.TorusGeometry(.062,.018,12,32),plastic(0xb8430f));const h=new N.Mesh(new N.CircleGeometry(.058,32),new N.MeshBasicMaterial({color:0x2b0d02}));h.position.z=.012;rh.add(q,h);back.add(rh);
  const hit=new N.Mesh(new N.SphereGeometry(.2,12,8),new N.MeshBasicMaterial({visible:false}));hit.userData.k="R";rh.add(hit);hits.push(hit)}
-/* duas orelhas de sinal: acendem ao procurar outro aparelho */
-const ear=new N.MeshPhysicalMaterial({color:0x2c5be8,roughness:.25,clearcoat:1,emissive:0x5ad0ff,emissiveIntensity:0,envMapIntensity:.9});
+/* duas orelhas redondas, no alto da casca */
+const ear=new N.MeshPhysicalMaterial({color:0x2c5be8,roughness:.25,clearcoat:1,envMapIntensity:.9});
 for(const x of[-.82,.82]){const e=new N.Mesh(new N.SphereGeometry(.34,40,28),ear);e.scale.set(1,.95,.8);e.position.set(x,1.78,0);dev.add(e)}
 /* alça e corrente de bolinhas */
 const an=new N.Vector3(1.6,.5,0);

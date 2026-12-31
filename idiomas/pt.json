@@ -5533,8 +5533,8 @@
  "Trocar a senha",
  "Pedir revisão",
  "O que aconteceu?",
- "contato ligado",
- "contato desligado",
+ "com contato",
+ "sem contato",
  "30 minutos",
  "1 hora",
  "2 horas",
@@ -5739,5 +5739,6 @@
  "Uma roda empurra a outra, e as duas moem o trigo.",
  "Cartas de navio, com a tinta borrada.",
  "O vidro da lâmpada ainda guarda um pouco de luz.",
- "A loja fechou. Até amanhã!"
+ "A loja fechou. Até amanhã!",
+ "hora de cuidar"
 ]

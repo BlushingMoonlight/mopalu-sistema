@@ -5533,8 +5533,8 @@
  "Cambiar la contraseña",
  "Pedir revisión",
  "¿Qué pasó?",
- "contacto activado",
- "contacto desactivado",
+ "con contacto",
+ "sin contacto",
  "30 minutos",
  "1 hora",
  "2 horas",
@@ -5739,5 +5739,6 @@
  "Una rueda empuja a la otra, y las dos muelen el trigo.",
  "Cartas de barcos, con la tinta corrida.",
  "El cristal de la lámpara aún guarda un poco de luz.",
- "La tienda ha cerrado. ¡Hasta mañana!"
+ "La tienda ha cerrado. ¡Hasta mañana!",
+ "hora de cuidar"
 ]

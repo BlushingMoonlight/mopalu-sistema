@@ -49,7 +49,7 @@ const grava = (f, s) => { fs.mkdirSync(path.dirname(f), {recursive: true}); fs.w
 grava(path.join(RES, 'drawable/icone_frente.xml'), vetor(BICHO));
 grava(path.join(RES, 'drawable/icone_fundo.xml'), vetor(FUNDO));
 grava(path.join(RES, 'drawable/icone_uma_cor.xml'), vetor(UMA));
-grava(path.join(RES, 'drawable/aviso.xml'), vetor(UMA, [22, 25, 64], 24));
+grava(path.join(RES, 'drawable/aviso.xml'), vetor(UMA, [14, 19.2, 80], 24));
 // Na loja o quadro é o miolo de 72, que é o que o Android mostra.
 const MIOLO = '18 18 72 72', cheio = caminhos(FUNDO) + caminhos(BICHO);
 

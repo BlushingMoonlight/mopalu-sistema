@@ -26,7 +26,7 @@ const casos = {
   },
   async 'comprar um bicho e um móvel por dentro, salvar e recarregar'({abre}) {
     const j = await abre(), A = async () => { await j.pg.keyboard.press('a'); await j.pg.waitForTimeout(150); }, menu = () => j.jogo(({T}) => T.menu && [T.menu.title, ...T.menu.opts.map(o => o[0])]), sala = () => j.jogo(({T}) => T.scene?.sala || null);
-    await j.cidade(); await j.pg.evaluate(POR); await j.jogo(({P, S}) => { S.pz.ps = Object.fromEntries(P.LAR.PASS.map(q => [q.id, 1])); S.pz.jb = 1; });
+    await j.cidade(); await j.pg.evaluate(POR); await j.jogo(({P, S}) => { S.pz.ps = Object.fromEntries(P.LAR.PASS.map(q => [q.id, 1])); S.pz.jb = 1; S.pts = 3000; /* o prêmio do passo "casa" pode ter caído antes desta linha */ });
     await j.jogo(({T}) => { T.place(T.my, 24, 42); }); await A(); assert.equal(await sala(), 'bichos'); assert.equal(await menu(), null, 'nenhum menu na porta');
     // Andando de verdade, com a seta: o bichinho sai do lugar.
     const x0 = await j.jogo(({T}) => T.scene.me.x); await j.pg.keyboard.down('ArrowRight'); await j.pg.waitForFunction(x => __mopalu.PZ.T.scene.me.x > x + 15, x0); await j.pg.keyboard.up('ArrowRight');

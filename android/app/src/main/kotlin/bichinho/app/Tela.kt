@@ -5,6 +5,7 @@ import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Color
@@ -28,6 +29,9 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.addCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.edit
+import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.toColorInt
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.JavaScriptReplyProxy
@@ -46,6 +50,7 @@ class Tela : ComponentActivity() {
     private lateinit var copia: Copia
     private lateinit var avisos: Avisos
     private lateinit var idade: Idade
+    private lateinit var cores: SharedPreferences
     private var web: WebView? = null
     private var jogo: JavaScriptReplyProxy? = null
     private var ultimoVoltar = -SAIR
@@ -58,7 +63,8 @@ class Tela : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge(SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
+        cores = getSharedPreferences("tela", MODE_PRIVATE)
+        barras()
         super.onCreate(savedInstanceState)
         copia = Copia(this)
         avisos = Avisos(this)
@@ -75,6 +81,27 @@ class Tela : ComponentActivity() {
         abrir()
     }
 
+    /** As cores do fundo escolhido no jogo; sem escolha, as do céu azul, que mudam com o claro e o escuro do sistema. */
+    private fun ceu() = cores.getInt("ceu", getColor(R.color.ceu))
+    private fun morro() = cores.getInt("morro", getColor(R.color.morro))
+
+    /** Os ícones da barra de cima ficam claros sobre um céu escuro, e escuros sobre um claro. Embaixo, o morro é sempre escuro. */
+    private fun barras() {
+        val escuro = ColorUtils.calculateLuminance(ceu()) < .18
+        enableEdgeToEdge(SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { escuro }, SystemBarStyle.dark(Color.TRANSPARENT))
+    }
+
+    private fun pintar(ceu: String, morro: String) {
+        try {
+            cores.edit { if (ceu.isEmpty() || morro.isEmpty()) clear() else putInt("ceu", ceu.toColorInt()).putInt("morro", morro.toColorInt()) }
+        } catch (e: IllegalArgumentException) {
+            return
+        }
+        barras()
+        web?.setBackgroundColor(ceu())
+        raiz.invalidate()
+    }
+
     /** O fundo atrás das barras do sistema: o céu da página em cima e o morro embaixo. O jogo fica no espaço livre entre elas. */
     private inner class Moldura : FrameLayout(this) {
         private val tinta = Paint()
@@ -82,9 +109,9 @@ class Tela : ComponentActivity() {
         init { setWillNotDraw(false) }
 
         override fun onDraw(tela: Canvas) {
-            tinta.color = getColor(R.color.ceu)
+            tinta.color = ceu()
             tela.drawRect(0f, 0f, width.toFloat(), height / 2f, tinta)
-            tinta.color = getColor(R.color.morro)
+            tinta.color = morro()
             tela.drawRect(0f, height / 2f, width.toFloat(), height.toFloat(), tinta)
         }
     }
@@ -94,7 +121,7 @@ class Tela : ComponentActivity() {
     private fun abrir() {
         val w = WebView(this)
         web = w
-        w.setBackgroundColor(getColor(R.color.ceu))
+        w.setBackgroundColor(ceu())
         w.overScrollMode = View.OVER_SCROLL_NEVER
         w.settings.apply {
             javaScriptEnabled = true
@@ -140,6 +167,7 @@ class Tela : ComponentActivity() {
                     if (!aberta) avisos.agendar()
                 }
                 "longe" -> Longe.guardar(this, m)
+                "cores" -> pintar(m.optString("ceu"), m.optString("morro"))
                 "perguntar" -> perguntar(m)
                 "idade" -> idade.pedir()
                 "ligar" -> if (m.optBoolean("v")) ligar(nosAjustes = true) else { avisos.ligado = false; responder() }
@@ -234,7 +262,8 @@ class Tela : ComponentActivity() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         // Mudou o claro ou o escuro: as cores daqui acompanham as da página.
-        enableEdgeToEdge(SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT), SystemBarStyle.dark(Color.TRANSPARENT))
+        barras()
+        web?.setBackgroundColor(ceu())
         raiz.invalidate()
     }
 

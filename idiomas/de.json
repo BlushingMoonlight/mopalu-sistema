@@ -1991,7 +1991,7 @@
  "Das Rad sagt: Dreh noch mal!",
  "Das Rad sagt: Heute wird spaziert.",
  "Pilzlampe",
- "Öffnet [sein|ihr]e Karte: Gesundheit, Talente und Sammlung.",
+ "Öffnet [seinen|ihren] Steckbrief: Gesundheit, Talente und Sammlung.",
  "Öffnet das Menü: Pflege, Karte, Rucksack und Album.",
  "Datum und Uhrzeit stellen",
  "Erwachsen",
@@ -2059,7 +2059,7 @@
  "Ein Bauer fehlt. Die Katze weiß bestimmt etwas.",
  "Phase",
  "Party",
- "Karte",
+ "Steckbrief",
  "Flamingo",
  "Spielhalle",
  "Wald",
@@ -5739,5 +5739,6 @@
  "Ein Rad schiebt das andere, und beide mahlen den Weizen.",
  "Schiffsbriefe mit verwischter Tinte.",
  "Das Lampenglas bewahrt noch ein wenig Licht.",
- "Der Laden hat zu. Bis morgen!"
+ "Der Laden hat zu. Bis morgen!",
+ "braucht Pflege"
 ]

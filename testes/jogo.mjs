@@ -64,6 +64,14 @@ const casos = {
     }
     await j.pg.evaluate(() => MopaluLang.set('pt')); await j.jogo(({T}) => T.shut()); return j;
   },
+  async 'as ondas e o botão Cidade fazem a mesma coisa, dormindo, no escuro, bebê e em pausa'({abre}) {
+    const j = await abre(); await j.cidade(); await j.jogo(({P}) => P.leave()); await j.jogo(({D}) => { D.go('main'); });
+    const vai = (quem, como) => j.pg.evaluate(async ([quem, como]) => { const D = __mopalu, S = D.S, p = S.P; D.clearQ(); Object.assign(p, {sleep: false, light: true, f: 's1'}); S.paused = false; S.pz.lar = {t: 'ap', n: 2, i: 3};
+      if (como === 'dorme') p.sleep = true; if (como === 'escuro') p.light = false; if (como === 'bebe') p.f = 'bbM'; if (como === 'sem casa') { S.pz.lar = null; p.sleep = true; }
+      await new Promise(ok => setTimeout(ok, 60)); quem === 'ondas' ? D.openIcon(5) : document.querySelector('#out').click(); await new Promise(ok => setTimeout(ok, 120)); const r = D.ui.mode + '|' + (D.ui.mode === 'praca' ? '' : document.querySelector('#hint').textContent); if (D.ui.mode === 'praca') D.go('main'); return r; }, [quem, como]);
+    for (const [como, onde] of [['bem', 'praca'], ['dorme', 'praca'], ['escuro', 'praca'], ['bebe', 'praca'], ['sem casa', 'main']]) { const a = await vai('ondas', como), b = await vai('botao', como); assert.equal(a, b, como); assert.equal(a.split('|')[0], onde, como); }
+    return j;
+  },
   async 'Select, Start e a ficha dele'({abre}) {
     const j = await abre(); await j.cidade();
     await j.pg.click('#bsel'); assert.equal(await j.jogo(({T}) => T.menu?.title), 'Cuidar dele'); await j.pg.click('#bsel'); assert.equal(await j.jogo(({T}) => T.menu), null);
@@ -300,7 +308,7 @@ const casos = {
     return j;
   },
   async 'a dica do relógio e o campo de opinião cabem numa linha nos 8 idiomas'({abre}) {
-    const j = await abre(), ruins = [], linhas = () => j.pg.evaluate(() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('#hint')); return new Set([...r.getClientRects()].map(q => Math.round(q.top))).size; });
+    const j = await abre(), ruins = [], linhas = () => j.pg.evaluate(() => { const r = document.createRange(), t = new Set(); for (const f of document.querySelectorAll('#hint span')) { r.selectNodeContents(f.firstChild); for (const q of r.getClientRects()) t.add(Math.round(q.top)); } return t.size; });
     const L = ['pt', 'en', 'es', 'fr', 'de', 'it', 'nl', 'pl'];
     for (const tela of ['antes', 'relogio']) { if (tela === 'relogio') await j.pg.keyboard.press('b'); for (const w of [360, 412]) { await j.pg.setViewportSize({width: w, height: 760}); for (const l of L) { await j.pg.evaluate(q => MopaluLang.set(q), l); await j.pg.waitForTimeout(80); await j.foto(`dica-${tela}-${w}-${l}`); if (await linhas() !== 1) ruins.push(`${tela} ${w} ${l}`); } } }
     await j.pg.evaluate(() => MopaluLang.set('pt')); await j.pg.keyboard.press('c'); await j.pg.waitForTimeout(120); await j.pg.keyboard.press('c'); await j.pg.waitForSelector('#nome[open]'); await j.pg.fill('#nmi', 'LOBO'); await j.pg.click('#nmo'); await j.cidade(); await j.pg.waitForFunction(() => document.body.classList.contains('pz'));

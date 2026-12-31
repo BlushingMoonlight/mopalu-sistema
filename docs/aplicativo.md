@@ -18,7 +18,7 @@ Nenhum arquivo do jogo. Só o online: `/api/...` e a ligação `/online`, que o 
 | Avisos da cidade | Com o online ligado e o jogo fechado, uma tarefa do Android pergunta em `GET /api/novo` quantas cartas, pedidos de amizade, vendas e vagas há (`Longe.kt`). O Android escolhe a hora, de 60 em 60 minutos ou mais; até 3 avisos por dia, e nunca das 22h às 8h |
 | Sinal de idade | Quando a pergunta da idade aparece, na primeira chegada à cidade, o jogo pede e o aplicativo pergunta à Play Store a faixa de idade (`Idade.kt`, Play Age Signals). A Play pode mostrar a pergunta dela sobre compartilhar. O jogo recebe só um número: 12 (menor de 13), 13 (de 13 a 17), 18 (adulto) ou 0 (sem sinal: não compartilhou, falta verificar a idade na Play, deu erro, passou de 10 segundos sem resposta ou o aplicativo não veio da Play). Faixa que mistura idades vale a mais nova. O `Idade.kt` entrega o número ao jogo e não guarda nem envia nada |
 | Botão Voltar | É o B na cidade e o C no aparelho. Sem nada para fechar, avisa e sai no segundo toque |
-| Tela | O céu e o morro vão até as bordas; o jogo fica no espaço livre das barras, do recorte da câmera e do teclado |
+| Tela | O céu e o morro vão até as bordas; o jogo fica no espaço livre das barras, do recorte da câmera e do teclado. O jogo diz as duas cores do fundo em uso, o aplicativo as guarda para a próxima abertura, e os ícones da barra de cima ficam claros sobre um céu escuro |
 | Queda da página | Se o Android matar a página por falta de memória, ela abre de novo do ponto salvo |
 
 A conversa entre os dois lados é o `jogo/aparelho.js`, que nos testes, fora do aplicativo, não faz nada.

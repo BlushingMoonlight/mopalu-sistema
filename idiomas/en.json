@@ -1991,7 +1991,7 @@
  "The wheel says: spin again!",
  "The wheel says: today is for a walk.",
  "Mushroom lamp",
- "Opens [his|her] card: health, talents and collection.",
+ "Opens [his|her] profile: health, talents and collection.",
  "Opens the menu: care, map, bag and album.",
  "Set date and time",
  "Adult",
@@ -2059,7 +2059,7 @@
  "A pawn is missing. The cat must know.",
  "Stage",
  "Party",
- "Card",
+ "Profile",
  "Flamingo",
  "Arcade",
  "Forest",
@@ -4384,8 +4384,8 @@
  "earned the {0} badge",
  "New badge: {0}!",
  "Badges",
- "This one shows on the door and the card.",
- "A shows this one on the door and the card.",
+ "This one shows on the door and the profile.",
+ "A shows this one on the door and the profile.",
  "Not earned yet.",
  "The power and water bill is here. See Menu, Today.",
  "Power and water bill",
@@ -5739,5 +5739,6 @@
  "One wheel pushes the other, and together they grind the wheat.",
  "Letters from ships, with smudged ink.",
  "The lamp's glass still holds a little light.",
- "The shop has closed. See you tomorrow!"
+ "The shop has closed. See you tomorrow!",
+ "time for care"
 ]

@@ -4384,8 +4384,8 @@
  "zdobył[|a] odznakę {0}",
  "Nowa odznaka: {0}!",
  "Odznaki",
- "Ta jest widoczna na drzwiach i w profilu.",
- "A pokazuje ją na drzwiach i w profilu.",
+ "Ta jest widoczna na drzwiach i na karcie.",
+ "A pokazuje ją na drzwiach i na karcie.",
  "Jeszcze niezdobyta.",
  "Przyszedł rachunek za prąd i wodę. Zobacz Menu, Dziś.",
  "Prąd i woda",
@@ -5739,5 +5739,6 @@
  "Jedno koło pcha drugie i razem mielą pszenicę.",
  "Listy ze statków z rozmazanym atramentem.",
  "Szkło lampy wciąż kryje trochę światła.",
- "Sklep jest zamknięty. Do jutra!"
+ "Sklep jest zamknięty. Do jutra!",
+ "pora na opiekę"
 ]

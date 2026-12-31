@@ -35,7 +35,7 @@ function ir(){const m=X.my;X.menuOff();if(preso())return toast("Termine aqui pri
 function voltar(){const v=volta;X.menuOff();if(!v)return;if(preso()||X.my.boat)return toast("Termine aqui primeiro.");volta=null;X.TEMPO.cancela();X.MUNDO.leva(v[0],v[1],"De volta para onde ele estava.")}
 function info(){const e=evNow();if(!e)return shut();const q=turma(e);open(EV()[e.k][0],[AJUDA[e.k],q.feito?"A turma já conseguiu!":`A turma: ${q.soma} de ${q.meta}`,...(X.REDE.on()?[`Ajudando: ${q.gente}`]:[]),meu(e).g?"O seu prêmio já veio.":`Quem ajudar ganha ${PREMIO} moedas.`],[["Certo",shut]])}
 /* as linhas do Menu: o evento, quando há, e o caminho de volta */
-const linhas=()=>{const e=evNow();return[...(e?[naPraca()?["O evento de agora",info,0,"","star"]:["Ir para o evento",ir,0,"","star"]]:[]),...(volta&&naPraca()?[["Voltar para onde estava",voltar,0,"","map"]]:[])]};
+const linhas=()=>{const e=evNow();return[...(e?[naPraca()?["O evento de agora",info,0,"","balloon"]:["Ir para o evento",ir,0,"","balloon"]]:[]),...(volta&&naPraca()?[["Voltar para onde estava",voltar,0,"","map"]]:[])]};
 /* ---------- quem recebe quem chega: uma vez por dia ---------- */
 let rec=null;
 function recebe(){const z=Z(),d=X.dia1();if(rec===null){if(z.recD===d||X.auto||X.scene||X.menu||X.TEMPO.forte()||!naPraca()||X.my.y>43||!z.wel)return;const l=X.pets.filter(p=>p.r&&!p.bike);const p=l.find(p=>p.r.id==="bia")||l.sort((a,b)=>near(a,X.my)-near(b,X.my))[0];if(!p)return;

@@ -190,7 +190,7 @@ flowchart TD
 Com 13 anos ou mais e conta, o aplicativo também pergunta ao servidor, mais ou menos de hora em hora e com o jogo fechado, se chegou carta, pedido de
 amizade, venda ou a vez dele numa casa de aluguel. São até três avisos desses por dia, também nunca das 22h às 8h, e o texto não diz de quem.
 
-Os outros avisos são: fome, tristeza, doença, sono e crescimento. O liga e desliga fica na folha, em "Avisos no celular". O botão Voltar fecha a folha; depois é o B
+Os outros avisos são: fome, tristeza, doença, sono e crescimento. O liga e desliga fica na folha, em "Avisos no celular", e na cidade, em Opções. O botão Voltar fecha a folha; depois é o B
 na cidade e o C no aparelho; sem nada para fechar, avisa, e o segundo toque sai. Em pausa, antes de nascer e depois da despedida não há
 aviso.
 

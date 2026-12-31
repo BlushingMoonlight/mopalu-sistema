@@ -29,4 +29,4 @@ const L=[
 const acha=id=>L.find(f=>f.id===id)||L[0];
 return{L,acha,svg:id=>acha(id).d(),
 /* mostra na tela, sem gravar nada */
-usa(id){const f=acha(id),r=document.documentElement.style;for(const[k,v]of[["--bg",f.bg],["--tit",f.tit],["--h2",f.pe]])v?r.setProperty(k,v):r.removeProperty(k);document.querySelector(".land").innerHTML=f.d();document.querySelectorAll("meta[name=theme-color]").forEach((m,i)=>{m.content=f.bg||["#7fd0f2","#101b3d"][i]})}}})();
+usa(id){const f=acha(id),r=document.documentElement.style;for(const[k,v]of[["--bg",f.bg],["--tit",f.tit],["--h2",f.pe]])v?r.setProperty(k,v):r.removeProperty(k);document.querySelector(".land").innerHTML=f.d();window.MopaluAparelho?.cores?.(f.bg,f.pe)}}})();
