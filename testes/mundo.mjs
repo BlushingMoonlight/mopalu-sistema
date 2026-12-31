@@ -109,7 +109,7 @@ const casos = {
     const r = await j.jogo(({P, T, S}) => {
       const M = P.MUNDO, t = M.T, G = t.M, u = M.MU(), f = [], corre = s => { for (let i = 0; i < s * 20; i++) T.tick(.05); }, r = {}, limpa = () => { T.shut(); T.scene = null; };
       limpa(); for (let x = 40; x < 47; x++) for (let y = 35; y < 39; y++) if (!G.free(x, y) && !(x === 40 && (y === 35 || y === 38))) f.push('portão ' + x + ',' + y);
-      T.place(T.my, 41, 38); T.my.dir = [0, 1]; P.key('A'); r.placa = T.menu?.lines[0].startsWith('Leste:'); limpa();
+      T.place(T.my, 39, 38); T.my.dir = [0, 1]; P.key('A'); r.placa = T.menu?.lines[0].startsWith('Leste:'); limpa();
       // A galinha: espera, foge quando ele chega perto, e só volta no outro dia, até o primeiro marco.
       const vem = () => { limpa(); T.place(T.my, 30, 37); corre(.2); const v = !!M.gal; T.place(T.my, 38, 37); corre(.3); const foge = M.gal?.i >= 0; T.place(T.my, 44, 37); corre(1); T.place(T.my, 48, 37); corre(4); return [v, foge, !!M.gal]; };
       r.gal = [vem(), vem()]; S.t += 864e5; r.gal.push(vem()); S.t += 864e5; u.ma = ['vilaM']; r.gal.push(vem());
