@@ -39,6 +39,8 @@ trilha([[123,33],[123,42]],1);trilha([[128,47],[139,47],[139,24],[143,24]],1);re
 trilha([[118,53],[118,60],[124,62]],1);trilha([[70,36],[70,46],[68,48]],1);trilha([[62,36],[62,24]],1);
 trilha([[62,24],[56,18],[56,10],[66,6],[76,10],[76,18],[84,20]],31,2);trilha([[62,24],[70,20],[76,18]],31,2);trilha([[70,20],[68,15],[65,13]],31,2);trilha([[65,13],[61,15]],31,2);trilha([[84,20],[90,18]],1);trilha([[71,9],[71,6]],31,2);
 trilha([[90,18],[88,14]],1);trilha([[108,18],[108,12],[104,18],[112,24],[112,36]],1,2,V);
+/* o calçamento da vila é inteiro: a estrada chega até ele e para; e a margem de cima do lago, sem dois dentes de água */
+ret(110,42,18,12,35);for(const x of[97,99])set(x,2,0);
 /* ---------- objetos ---------- */
 const O=[],cel=new Map(),ck=(x,y)=>(x>>3)+"_"+(y>>3),porId={};
 const poe=(k,x,y,w=1,h=1,m={})=>{const o={k,x,y,w,h,...m};if(o.s!==0)for(let j=y+h-(o.sh||h);j<y+h;j++)for(let i=x;i<x+w;i++)if(i<N&&j<NH)solid[j*N+i]=1;O.push(o);if(o.id)porId[o.id]=o;const q=ck(x+w/2,y+h);cel.has(q)?cel.get(q).push(o):cel.set(q,[o]);return o};
@@ -50,7 +52,7 @@ MARCOS.forEach(([id,n,x,y])=>poe("marco",x,y,1,1,{id,n}));
 /* vila velha */
 poe("museu",116,38,6,4,{id:"museu",door:[118,42]});poe("casaV",110,38,3,3,{id:"ferraria",q:"v3",door:[111,41]});poe("casaV",125,38,3,3,{id:"cv1",q:"v0",door:[126,41]});poe("casaV",110,51,3,3,{id:"cv2",q:"v1",door:[111,54]});poe("casaV",124,51,3,3,{id:"cv3",q:"v2",door:[125,54]});poe("poco",119,46,2,2,{id:"poco"});poe("quadro",113,44,2,1,{id:"recados"});poe("bigorna",114,41,1,1,{id:"bigorna"});for(const[x,y]of[[112,46],[126,46],[116,52],[122,52]])poe("lanterna",x,y);
 /* fazenda, moinho e espantalho */
-poe("celeiro",79,30,5,4,{id:"celeiro",door:[81,34]});poe("moinho",85,38,4,5,{id:"moinho",door:[87,43]});poe("espant",58,31,1,1,{id:"espant"});for(let x=51;x<64;x++)if(x!==57)poe("cerca",x,35,1,1);poe("balao",92,41,3,3,{id:"balao"});for(const[x,y]of[[55,42],[58,43],[53,44]])poe("abob",x,y);
+poe("celeiro",79,30,5,4,{id:"celeiro",door:[81,34]});poe("moinho",85,38,4,5,{id:"moinho",door:[87,43]});poe("espant",58,31,1,1,{id:"espant"});/* a cerca abre onde a trilha passa */for(let x=51;x<66;x++)if(x!==62&&x!==63)poe("cerca",x,35,1,1);poe("balao",92,41,3,3,{id:"balao"});for(const[x,y]of[[55,42],[58,43],[53,44]])poe("abob",x,y);
 /* bosque */
 poe("carvalho",65,9,4,4,{id:"carvalho"});poe("anel",55,6,3,3,{id:"anel",s:0});poe("casinha",70,3,3,3,{id:"casa0",door:[71,6]});poe("cogum",60,13,2,2,{});poe("cogum",73,22,2,2,{});poe("cogum",51,14,2,2,{});poe("altar",81,16,1,1,{id:"a_bosque",e:0});poe("tronco",80,18,2,2,{id:"g_tronco",g:"machado"});
 /* campos: altar do moinho */
@@ -60,9 +62,9 @@ poe("altar",69,59,1,1,{id:"a_pant",e:2});poe("sapo",66,54,1,1,{id:"sapo"});poe("
 /* lago */
 poe("altar",92,18,1,1,{id:"a_lago",e:3});poe("barquinho",109,16,2,1,{id:"barquinho"});
 /* ruínas */
-poe("pontec",94,36,9,2,{s:0});poe("rochedo",123,33,2,1,{id:"g_ruina",g:"picareta"});for(const[x,y]of[[118,28],[131,28],[120,17],[129,17],[117,21],[133,21]])poe("coluna",x,y);for(const[i,x,y]of[[0,121,21],[1,128,21],[2,121,26],[3,128,26]])poe("estatua",x,y,1,1,{id:"est"+i,i});poe("altar",124,18,1,1,{id:"a_ruina",e:4});poe("mural",125,15,2,1,{id:"mural2"});poe("escada",117,17,2,2,{id:"desce",g:"lanterna"});poe("alcapao",132,17,2,2,{id:"alcapao",s:0});
+poe("pontec",rio(36)-4,36,9,2,{s:0});poe("rochedo",123,33,2,1,{id:"g_ruina",g:"picareta"});for(const[x,y]of[[118,28],[131,28],[120,17],[129,17],[117,21],[133,21]])poe("coluna",x,y);for(const[i,x,y]of[[0,121,21],[1,128,21],[2,121,26],[3,128,26]])poe("estatua",x,y,1,1,{id:"est"+i,i});poe("altar",124,18,1,1,{id:"a_ruina",e:4});poe("mural",125,15,2,1,{id:"mural2"});poe("escada",117,17,2,2,{id:"desce",g:"lanterna"});poe("alcapao",132,17,2,2,{id:"alcapao",s:0});
 /* cânion */
-poe("ossada",150,13,5,2,{id:"ossada"});poe("gigante",163,3,8,5,{id:"gigante"});poe("arco",156,23,3,2,{id:"arco",sh:1,s:0});poe("tenda2",146,33,3,2,{id:"tenda2"});poe("altar",168,34,1,1,{id:"a_canion",e:5});poe("eco2",171,14,1,1,{id:"eco2"});poe("oasis",148,26,4,2,{id:"oasis"});for(let i=0;i<46;i++){const x=142+Math.floor(hash(i,1,55)*31),y=5+Math.floor(hash(i,2,55)*39);if(at(x,y)===23&&(y<23||y>26)&&vago(x,y,1))poe(hash(i,3,55)<.55?"cacto":"pedraV",x,y)}
+poe("ossada",150,13,5,2,{id:"ossada"});poe("gigante",163,3,8,5,{id:"gigante"});poe("arco",156,23,3,2,{id:"arco",sh:1,s:0});poe("tenda2",146,33,3,2,{id:"tenda2"});poe("altar",168,34,1,1,{id:"a_canion",e:5});poe("eco2",171,14,1,1,{id:"eco2"});poe("oasis",148,26,4,2,{id:"oasis"});for(let i=0;i<46;i++){const x=142+Math.floor(hash(i,1,55)*31),y=5+Math.floor(hash(i,2,55)*39);if(at(x,y)===23&&(y<23||y>27)&&vago(x,y,1))poe(hash(i,3,55)<.55?"cacto":"pedraV",x,y)}
 /* costa e porto */
 ret(118,62,14,3,32);ret(124,64,2,10,32);poe("navio",142,64,8,4,{id:"navio"});poe("farolV",166,57,3,4,{id:"farolV",door:[167,61]});poe("altar",153,62,1,1,{id:"a_costa",e:6});for(const[x,y,k]of[[119,63,"barril"],[120,63,"caixote"],[130,63,"barril"],[131,62,"caixote"],[128,64,"rede2"]])poe(k,x,y);poe("cabine",115,60,3,2,{id:"cabine"});
 /* campo dos ventos */
@@ -71,9 +73,10 @@ poe("portaoL",42,35,4,4,{s:0,z:18});poe("placaL",48,35,1,1,{id:"pl_leste"});poe(
 /* as casas de aluguel da terra firme (docs/fluxo/ilhas.md) */
 trilha([[73,16],[76,16]],31,1);trilha([[76,42],[76,46],[70,46]],1,1);trilha([[112,7],[112,11],[109,12]],1,1);
 poe("casaLago",110,4,4,3,{id:"alu_lago",door:[112,7]});poe("casaVinha",74,39,5,3,{id:"alu_vinha",door:[76,42]});poe("casaArv",71,13,4,3,{id:"alu_arvore",door:[73,16]});for(const y of[43,45])for(let x=78;x<84;x+=2)poe("videira",x,y,2,1);
-/* bordas e mato: árvores onde ninguém passa */
+/* bordas e mato: árvores onde ninguém passa, e nenhuma na frente do que se vem ver */
+const NAF=new Set(["arv","arvS","moitaV","junco","pedraC","pedraV","cerca","coqueiro","cacto","poste"]),frente=(x,y)=>perto(x-9,y-5,x+3,y+1).some(o=>!NAF.has(o.k)&&o.s!==0&&o.y+o.h===y&&x>=o.x-(o.w<3?1:0)&&x<o.x+o.w+(o.w<3?1:0));
 const cam=(x,y,m)=>{for(let j=y-m;j<=y+m;j++)for(let i=x-m;i<=x+m;i++){const v=at(i,j);if(v===1||v===32||v===35)return true}return false};
-for(let y=0;y<62;y++)for(let x=C;x<N;x++){const v=at(x,y);if(x<46&&y<43&&!(y>34&&y<39)||y<2||x>N-3){if(vago(x,y)&&![7,9,10].includes(v))poe(v===23?"pedraV":"arv",x,y);continue}if(!vago(x,y)||O.some(o=>o.door&&Math.abs(o.door[0]-x)<2&&Math.abs(o.door[1]-y)<2))continue;
+for(let y=0;y<62;y++)for(let x=C;x<N;x++){const v=at(x,y);if(x<46&&y<43&&!(y>34&&y<39)||y<2||x>N-3){if(vago(x,y)&&![7,9,10].includes(v))poe(v===23?"pedraV":"arv",x,y);continue}if(!vago(x,y)||O.some(o=>o.door&&Math.abs(o.door[0]-x)<2&&Math.abs(o.door[1]-y)<2)||frente(x,y))continue;
  if(v===31){let livre=false;for(const[a,b]of[[0,0],[1,0],[0,1],[-1,0],[0,-1]])if(abertos.has((y+b)*N+x+a))livre=true;if(!livre&&hash(x,y,33)<.56)poe("arv",x,y)}
  else if(v===0&&!cam(x,y,1)){const q=hash(x,y,35),d=x>108&&x<138&&y<34?.06:x>136?.035:.075;if(q<d)poe("arv",x,y);else if(q<d+.03)poe("moitaV",x,y);else if(q<d+.036)poe("pedraC",x,y)}
  else if(v===21&&!cam(x,y,1)&&hash(x,y,36)<.13)poe(hash(x,y,37)<.7?"junco":"arvS",x,y)}

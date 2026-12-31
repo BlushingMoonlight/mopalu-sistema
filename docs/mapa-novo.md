@@ -19,6 +19,7 @@ inteiro, a conta dá menos de meia pessoa por tela; com os mesmos 20 na praça, 
 7. **Um atalho de volta** que sai num lugar conhecido, e um marco de viagem.
 8. **Uma novidade por dia**, para haver motivo de voltar.
 9. **Nada de encher por encher.** Enfeite de chão não barra a passagem.
+10. **Acabamento** (DEC-045). Chão novo entra em `cor` e, se tiver borda, em `beira`, no `mapa.js`: é o que arredonda os cantos. O que tem lâmpada entra em `ACESA`, no `mundo.js`. Confira de dia, de noite e no inverno.
 
 ## As medidas
 
