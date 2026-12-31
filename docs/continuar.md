@@ -73,7 +73,7 @@ O código não leva os ajustes do repositório. Num repositório novo, em **Sett
 
 | O quê | Por quê | Onde está |
 | --- | --- | --- |
-| A chave que assina o aplicativo e a senha dela | O repositório é público | Com o dono, no arquivo `mopalu-chave-guardar.zip`. Ele anexa na sessão que for montar o APK; o caminho da linha `keystore` do `assinatura.properties` se ajusta à pasta nova |
+| A chave que assina o aplicativo e a senha dela | O repositório é público | Com o dono, fora do GitHub, no documento "Padrões da operação". A sessão que for montar o APK a pega lá, com o ok dele; o caminho da linha `keystore` do `assinatura.properties` se ajusta à pasta nova |
 | A senha do banco | O mesmo | Na aba Environment do serviço, no Dokploy ([`dokploy.md`](dokploy.md)) |
 | O endereço do servidor | O mesmo | No Dokploy, na aba Domains do serviço ([`dokploy.md`](dokploy.md)) |
 | Os APK e o vídeo prontos | São resultado, e pesados | Saem do código: [`aplicativo.md`](aplicativo.md) e [`../video/`](../video/LEIA-ME.md) |
