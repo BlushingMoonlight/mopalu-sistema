@@ -101,7 +101,7 @@ const casos = {
     });
     assert.deepEqual(v, {ruins: [], praia: 'praia', onda: true, neve: 'neve', tema: 'neve', segue: 'neve', noite: 'neve*', lenta: true, iguais: true, temas: 8, zero: [0, 0, 0], fim: {tema: null, camadas: []}});
     // Com fome e nada por perto, o A já oferece a comida.
-    assert.deepEqual(await j.jogo(({P, T, S}) => { T.place(T.my, 22, 30); T.pets.length = 0; S.pz.dig.l = []; S.P.hu = 0; S.P.call.hu = 0; P.key('A'); const m = T.menu; T.shut(); S.P.hu = 4; delete S.P.call.hu; return [m?.title, m?.opts[m.cur][0]]; }), ['Cuidar dele', 'Comer']);
+    assert.deepEqual(await j.jogo(({P, T, S}) => { T.place(T.my, 22, 30); T.pets.length = 0; S.pz.dig.l = []; S.P.hu = 0; S.P.call.hu = 0; /* um bichinho que passe voando por ali leva o primeiro A */for (let i = 0; i < 5 && !T.menu; i++) P.key('A'); const m = T.menu; T.shut(); S.P.hu = 4; delete S.P.call.hu; return [m?.title, m?.opts[m.cur][0]]; }), ['Cuidar dele', 'Comer']);
     // O teletransporte leva para casa e não deixa ele preso se a pessoa sair no meio.
     assert.equal(await j.jogo(({P, T}) => { P.LAR.quantico(); for (let i = 0; i < 40; i++) T.tick(.05); const o = !!T.scene?.own; T.scene = null; P.LAR.quantico(); T.tick(.05); P.LAR.enter(); T.tick(1); return o && !T.scene && !P.LAR.indo(); }), true);
     // Cresceu e foi dormir de uma vez: a cena de crescer espera o teletransporte e não some.
@@ -144,6 +144,82 @@ const casos = {
     });
     assert.deepEqual(v, {feliz: true, fora: true, cuidou: [true, true], cao: 3, cavNao: true, cav: true, desceu: true, cod: '12345', pas: 1, festas: [true, true, true, true, true]});
     return j;
+  },
+  async 'as doze festas do mês: dá para chegar, fazer e guardar a lembrança, e o relógio não paga duas vezes'({abre}) {
+    const j = await abre(); await j.cidade();
+    const v = await j.jogo(({P, T, S}) => {
+      const F = P.FES, M = window.PracaMapa, z = S.pz, ruins = [], LADO = [[0, 1], [0, -1], [1, 0], [-1, 0]], dia = (y, m, d) => Date.UTC(y, m, d) / 864e5, anda = () => { T.tick(.05); T.tick(.05); };
+      const vai = (x, y) => T.my.x === x && T.my.y === y || T.route(T.my.x, T.my.y, x, y).length > 0, sai = () => { T.shut(); T.scene = null; P.TEMPO.cancela(); };
+      // Fora da janela não há festa; de 1 a 5, sempre uma, a do mês.
+      for (let m = 0; m < 12; m++) for (const [d, tem] of [[1, 1], [5, 1], [6, 0], [28, 0]]) if (!!F.festa(dia(2027, m, d)) !== !!tem || tem && F.festa(dia(2027, m, d)).id !== F.FM[m].id) ruins.push(`janela ${m + 1}/${d}`);
+      const faz = f => { for (let i = 0; i < 5; i++) { const [x, y] = f.p[i]; sai();
+        if (!f.v) { if (!vai(x, y)) ruins.push(`${f.id} ${i}: não chega`); T.place(T.my, x, y); anda(); continue; }
+        const lado = LADO.map(([a, b]) => [a, b, x + a, y + b]).filter(q => M.free(q[2], q[3]) && vai(q[2], q[3])); if (!lado.length) { ruins.push(`${f.id} ${i}: não chega`); continue; }
+        // Uma concha no mesmo lugar pega o primeiro A; o seguinte é da festa.
+        T.place(T.my, lado[0][2], lado[0][3]); T.my.dir = [-lado[0][0], -lado[0][1]]; for (let n = 0; n < 8 && !z.fm.a.includes(i); n++) { P.key('A'); if (!z.fm.a.includes(i)) sai(); T.pets.length = 0; } } };
+      for (let m = 0; m < 12; m++) {
+        const f = F.FM[m]; F.lab = dia(2027, m, 2); sai(); T.place(T.my, ...F.chega(f)); F.enter(); anda();
+        if (!T.pets.some(p => p.r?.id === f.r && p.x === f.h[0] && p.y === f.h[1])) ruins.push(`${f.id}: ninguém recebe ${JSON.stringify([T.my.x, T.my.y, T.pets.filter(p => p.r?.id === f.r).map(p => [p.x, p.y, p.path.length, !!p.mv])])}`);
+        if (!window.PracaMapa.free(...f.h) || M.free(...f.b)) ruins.push(`${f.id}: a barraca`);
+        faz(f); if (z.fm.a.length !== 5 || z.fm.g[f.id] !== 2027 || z.fur[f.mv] !== 1) ruins.push(`${f.id}: não acabou ${JSON.stringify(z.fm)}`);
+        if (!T.menu?.lines.some(s => s.startsWith('Lembrança'))) ruins.push(`${f.id}: sem lembrança`);
+        F.lab = dia(2027, m, 6); sai(); anda(); if (!M.free(...f.b) || F.act) ruins.push(`${f.id}: ficou montada`);
+      }
+      // No ano seguinte, moedas no lugar da segunda lembrança; voltar o relógio e refazer não paga nem dá outra.
+      const f = F.FM[2], paga = y => { F.lab = dia(y, 2, 3); sai(); F.enter(); anda(); const a = S.pts; faz(f); const r = [z.fur[f.mv], !!T.menu?.lines.includes('+60 moedas')]; F.lab = dia(y, 3, 9); sai(); anda(); return r; };
+      const r = {ano: paga(2028), volta: paga(2027), refaz: paga(2028)};
+      // O calendário tem as doze, e nada do dia nasce no lugar de uma festa.
+      F.lab = dia(2027, 0, 20); r.ano12 = F.ano(dia(2027, 0, 20)).length; r.livre = P.NOV.tres().every(q => !F.ocupa(...q)); F.lab = null; sai();
+      return {ruins, ...r};
+    });
+    assert.deepEqual(v, {ruins: [], ano: [1, true], volta: [1, false], refaz: [1, false], ano12: 12, livre: true});
+    // O que a festa escreve cabe na janela, nos 8 idiomas.
+    for (const l of ['pt', 'en', 'es', 'fr', 'de', 'it', 'nl', 'pl']) for (const m of [0, 7, 9]) {
+      await j.pg.evaluate(l => MopaluLang.set(l), l); await j.jogo(({P, T}, m) => { P.FES.lab = Date.UTC(2027, m, 2) / 864e5; T.shut(); T.tick(.05); P.FES.info(); }, m); await j.pg.waitForTimeout(90);
+      assert.ok(await j.jogo(({T}) => T.menu.box >= 8 && T.menu.fim <= 704), `${l} ${m}`); await j.foto(`festa-${m + 1}-${l}`);
+    }
+    await j.pg.evaluate(() => MopaluLang.set('pt')); await j.jogo(({P, T}) => { P.FES.lab = null; T.shut(); });
+    return j;
+  },
+  async 'as festas do mês e o botão A: quem está na frente vem primeiro, o "Ir até lá" termina no morador, e nada tampa a mesa do sábado'({abre}) {
+    const j = await abre(); await j.cidade();
+    const v = await j.jogo(({P, T, S}) => {
+      const F = P.FES, M = window.PracaMapa, ruins = [], my = T.my, LADO = [[0, 1], [0, -1], [1, 0], [-1, 0]], perto0 = P.REDE.perto, poe = (x, y, d) => { T.shut(); T.scene = null; P.TEMPO.cancela(); T.place(my, x, y); my.dir = d; };
+      const so = f => { T.pets.splice(0, 99, ...T.pets.filter(p => p.r?.id === f.r)); };
+      for (let m = 0; m < 12; m++) {
+        const f = F.FM[m], c = F.chega(f), nome = T.RES.find(r => r.id === f.r).n; F.lab = Date.UTC(2027, m, 2) / 864e5; F.enter();
+        // Nada da festa atrás de um telhado, nem a barraca em cima ou logo na frente da mesa do evento, em [25,27], de três quadros.
+        for (const p of [f.b, [f.b[0] + 1, f.b[1]], f.h, c, ...f.p]) if (F.telhado(...p)) ruins.push(`${f.id}: ${p} atrás do telhado`);
+        for (const p of [f.h, c, ...f.p, f.b, [f.b[0] + 1, f.b[1]]]) if (p[1] === 27 && p[0] >= 24 && p[0] <= 28) ruins.push(`${f.id}: ${p} na mesa`);
+        if (f.b[0] <= 27 && f.b[0] + 1 >= 25 && f.b[1] > 27 && f.b[1] <= 29) ruins.push(`${f.id}: a barraca tampa a mesa`);
+        // O caminho de verdade, do menu até o morador, chegando de dois lados: o A fala com ele.
+        for (const d of [[3, 0], [-3, 0], [0, -3]]) { const s = [c[0] + d[0], c[1] + d[1]]; if (!M.free(...s) || !T.route(...s, ...c).length) continue; poe(...s, [0, 1]); for (let i = 0; i < 3; i++) T.tick(.05); so(f); F.info(); T.menu.opts[0][1](); for (let i = 0; i < 160; i++) { T.tick(.05); so(f); }
+          T.shut(); if (my.x !== c[0] || my.y !== c[1]) { ruins.push(`${f.id}: não chegou de ${d}`); continue; } const q = F.reach(); if (q?.[0] !== nome) ruins.push(`${f.id}: de ${d}, o A é ${q?.[0]}`); }
+        if (!f.v) { F.lab = null; T.tick(.05); continue; }
+        // Feita, a coisa só responde de frente. Por fazer, também do lado, menos com um amigo ali.
+        const z = S.pz, i = f.p.findIndex(p => LADO.some(([a, b]) => M.free(p[0] + a, p[1] + b) && !LADO.some(([k, l]) => f.h[0] === p[0] + a + k && f.h[1] === p[1] + b + l))), [a, b] = LADO.find(([a, b]) => M.free(f.p[i][0] + a, f.p[i][1] + b)), x = f.p[i][0] + a, y = f.p[i][1] + b;
+        const r = []; for (const [feita, frente, amigo] of [[0, 1, 1], [0, 0, 0], [0, 0, 1], [1, 1, 1], [1, 0, 0]]) { z.fm.a = feita ? [0, 1, 2, 3, 4] : []; P.REDE.perto = () => amigo ? ['ANA', () => {}] : null; const livre = LADO.find(([k, l]) => (k !== -a || l !== -b) && M.free(x + k, y + l)) || [a, b]; poe(x, y, frente ? [-a, -b] : livre); r.push(F.reach()?.[0] === f.v ? 1 : 0); }
+        P.REDE.perto = perto0; if (r.join('') !== '11010') ruins.push(`${f.id}: ${r}`); z.fm.a = []; F.lab = null; T.shut(); T.tick(.05);
+      }
+      return ruins;
+    });
+    assert.deepEqual(v, []); return j;
+  },
+  async 'o paredão da montanha barra, a escada passa, e ninguém fica preso nele'({abre}) {
+    const j = await abre(); await j.cidade();
+    const v = await j.jogo(({P, T}) => {
+      const M = window.PracaMapa, N = M.N, MT = M.MT, r = {livres: 0, sem: [], preso: []}, visto = new Set([(MT + 59) * N + 21]), fila = [[21, MT + 59]];
+      while (fila.length) { const [x, y] = fila.pop(); for (const [a, b] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) { const k = (y + b) * N + x + a; if (x + a < 44 && y + b >= MT && M.free(x + a, y + b) && !visto.has(k)) { visto.add(k); fila.push([x + a, y + b]); } } }
+      // Tudo o que era alcançável fora do paredão na 1.4.0, quadro a quadro, continua.
+      r.alcance = visto.size;
+      for (let y = MT; y < MT + 64; y++) for (let x = 0; x < 44; x++) { const k = y * N + x; if (M.at(x, y) === 14) { if (M.free(x, y)) r.livres++; } else if (M.free(x, y) && !visto.has(k)) r.sem.push([x, y - MT]); }
+      // Se alguma coisa o puser em cima da pedra, ele sai andando; e o amigo da 1.4.0 que anda por cima dela aparece ao lado, num quadro livre, e segue.
+      T.shut(); for (const [x, y] of [[5, MT + 10], [30, MT + 25], [30, MT + 26], [3, MT + 41]]) { T.place(T.my, x, y); const p = T.route(x, y, 26, MT + 24); if (String(p.at(-1)) !== String([26, MT + 24])) r.preso.push([x, y - MT]); }
+      const A = P.REDE._.R; A.entra(['ANT', {f: T.my.f, n: 'ANA', g: 'F', w: {}, st: 'adult'}, 30, MT + 27, 0]); const e = () => P.REDE._.gente.get('ANT');
+      for (const y of [26, 25, 24, 23]) { A.anda([['ANT', 30, MT + y, 0]]); for (let i = 0; i < 60; i++) T.tick(.05); }
+      r.amigo = e() && [e().x, e().y - MT]; return r;
+    });
+    assert.deepEqual(v, {livres: 0, sem: [], preso: [], alcance: 2009, amigo: [30, 23]}); return j;
   },
   async 'a economia: tarefas, nível, insígnias, empregos, conta e pó'({abre}) {
     const j = await abre(); await j.cidade();
@@ -371,7 +447,7 @@ const casos = {
     const j = await abre(); await j.cidade();
     const r = await j.jogo(({P, T, S}) => {
       const E = P.ENC, v = {}, corre = s => { for (let i = 0; i < s * 20; i++) T.tick(.05); }, op = n => { const o = T.menu?.opts.find(q => q[0] === n); if (!o) throw Error(`sem "${n}": ${T.menu?.opts.map(q => q[0])}`); o[1](); };
-      S.pz.eco.v = 1; S.pz.eco.xp = 1e7; S.pz.recD = P.Z().vir.d || 1; E.enter(); T.pets.length = 0; T.place(T.my, 22, 24);
+      S.pz.eco.v = 1; S.pz.eco.xp = 1e7; S.pz.recD = P.Z().vir.d || 1; for (const q of P.LAR.PASS) S.pz.ps[q.id] = 1; /* um primeiro passo feito de passagem também paga */E.enter(); T.pets.length = 0; T.place(T.my, 22, 24);
       // Os horários: quatro por dia, na ordem.
       const h = P.T.evNext().at.getUTCHours(); v.hora = [7, 15, 19, 23].includes(h);
       // Os mesmos lugares para todos, e o que ele pegou não volta.

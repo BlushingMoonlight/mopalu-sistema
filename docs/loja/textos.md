@@ -1,6 +1,6 @@
 # Os textos do lançamento
 
-Os posts, a mensagem aos moderadores e a página da loja, em inglês e português, prontos para colar. Mudou o jogo de um jeito que contradiga um
+Os posts, a mensagem aos moderadores e a página da loja, em inglês e português (o texto da versão, nos 8 idiomas), prontos para colar. Mudou o jogo de um jeito que contradiga um
 deles, corrija aqui no mesmo PR. O que falta fazer para lançar mora só na lista única (o documento "Lista de tarefas").
 
 ## A mensagem aos moderadores
@@ -174,6 +174,7 @@ Tap a button and your pet steps outside. You only need arrows, A and B.
 • Beach: walk the sand, look for shells and visit the island when the tide allows.
 • Mountain: ride the cable car, relax in the hot springs and explore the mine.
 • Games: rides, races and other group games with the residents.
+• Parties: from the 1st to the 5th of every month, a small party with a keepsake to take home.
 
 THE LANDS TO THE EAST
 Follow the road and the world opens up: ten regions with woods, a swamp, ruins, a canyon and a city under the ground.
@@ -239,6 +240,7 @@ Toque num botão e ele sai para a rua. Você só precisa das setas, do A e do B.
 • Praia: ande na areia, procure conchas e visite a ilha quando a maré deixar.
 • Montanha: suba de teleférico, descanse nas termas e explore a mina.
 • Jogos: voltas de bicicleta, corridas e outros jogos em grupo com os moradores.
+• Festas: do dia 1 ao dia 5 de cada mês, uma festa pequena, com uma lembrança para levar para casa.
 
 AS TERRAS DO LESTE
 Siga a rua e o mundo se abre: dez regiões, com bosque, pântano, ruínas, cânion e uma cidade debaixo da terra.
@@ -271,15 +273,62 @@ BOM SABER
 Cuide do seu bichinho, abra a porta e veja quem está na praça hoje.
 ```
 
+### O que há de novo na 1.5.0
+
+O texto da versão, nos 8 idiomas, de até 500 letras cada. A cada versão, troque este.
+
+```
+<en-US>
+• A party every month, from the 1st to the 5th, with a keepsake to take home.
+• Six little side paths on the roads to the east. Look around!
+• On the mountain, the cliffs are solid now: take the stairs.
+</en-US>
+<pt-BR>
+• Uma festa por mês, do dia 1 ao dia 5, com uma lembrança para levar para casa.
+• Seis caminhos curtos nas estradas do leste. Olhe para os lados!
+• Na montanha, o paredão agora barra: suba pela escada.
+</pt-BR>
+<es-ES>
+• Una fiesta cada mes, del día 1 al 5, con un recuerdo para llevar a casa.
+• Seis senderos cortos en los caminos del este. ¡Mira a los lados!
+• En la montaña, el paredón ahora cierra el paso: sube por la escalera.
+</es-ES>
+<fr-FR>
+• Une fête par mois, du 1er au 5, avec un souvenir à rapporter à la maison.
+• Six petits détours sur les routes de l'est. Regarde bien autour de toi !
+• À la montagne, la falaise bloque le passage : prends l'escalier.
+</fr-FR>
+<de-DE>
+• Jeden Monat ein Fest, vom 1. bis 5., mit einem Andenken für zu Hause.
+• Sechs kleine Abstecher an den Straßen im Osten. Schau dich um!
+• Auf dem Berg versperrt die Felswand jetzt den Weg: Nimm die Treppe.
+</de-DE>
+<it-IT>
+• Una festa ogni mese, dall'1 al 5, con un ricordo da portare a casa.
+• Sei piccole deviazioni lungo le strade dell'est. Guardati intorno!
+• In montagna la parete ora blocca il passaggio: usa la scala.
+</it-IT>
+<nl-NL>
+• Elke maand een feest, van de 1e tot de 5e, met een aandenken voor thuis.
+• Zes korte zijpaden langs de wegen in het oosten. Kijk om je heen!
+• Op de berg houdt de rotswand je nu tegen: neem de trap.
+</nl-NL>
+<pl-PL>
+• Co miesiąc zabawa, od 1. do 5. dnia, z pamiątką do domu.
+• Sześć krótkich ścieżek przy drogach na wschodzie. Rozglądaj się!
+• W górach skalna ściana już nie przepuszcza: wejdź schodami.
+</pl-PL>
+```
+
 ### Contagem
 
 | Texto | Caracteres | Limite |
 | --- | --- | --- |
 | Título, inglês | 22 | 30 |
 | Curta, inglês | 78 | 80 |
-| Completa, inglês | 3037 | 4000 |
+| Completa, inglês | 3164 | 4000 |
 | Título, português | 25 | 30 |
 | Curta, português | 74 | 80 |
-| Completa, português | 2973 | 4000 |
+| Completa, português | 3085 | 4000 |
 
 Contado por programa, com espaços e quebras de linha.

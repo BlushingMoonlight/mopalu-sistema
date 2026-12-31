@@ -3,7 +3,27 @@
 Toda decisão local do Mopalu, da mais nova para a mais antiga. O próximo número entra **no topo**; decisão que muda outra marca a
 antiga como "substituída por DEC-NNN". Em assunto transversal, o ADR dos "Padrões da operação" vence a DEC.
 
-Próximo número livre: **DEC-046**.
+Próximo número livre: **DEC-049**.
+
+## DEC-048 — O paredão da montanha barra
+
+31/12/2026. Os paredões da montanha eram só desenho, e ele andava por cima da pedra fora da escada. Agora barram, e de um degrau ao outro só se passa pela escada. Nada deixou de ser alcançável: os 2.009 quadros da montanha fora da pedra são os mesmos, e o `testes/jogo.mjs`
+guarda esse número. O jogo salvo não guarda a posição dele na cidade, e, se algo o puser em cima da pedra, ele sai andando. Quem está na 1.4.0 ainda anda por cima dela; o servidor não confere o chão, e quem está na 1.5.0 vê esse amigo num quadro livre ao lado, até ele descer.
+O contrário não acontece: o aplicativo novo só fica onde o antigo também pode ficar.
+
+## DEC-047 — Os desvios do leste mudam o que se vê, não onde se anda
+
+31/12/2026. Pedido do dono: nas estradas do leste só se andava reto, e olhar para o lado tem que valer a pena. Entraram seis desvios de até 12 passos, cada um com uma pista na beira da estrada e uma surpresa pequena no fim
+([`fluxo/desvios.md`](fluxo/desvios.md)). Nada de moeda, item novo, missão nem tela: a surpresa é boa de rever, e só duas rendem, uma vez por dia: um coração nos sinos e um achado, dos que já existem, no toco oco.
+A escolha que vale para os próximos: o aplicativo se instala à mão, então versões diferentes jogam juntas por um bom tempo. Por isso a peça sólida só entra onde já havia algo sólido, e o resto se atravessa. O mapa fica igual ao da 1.4.0 onde importa, ninguém
+aparece dentro de uma parede, e o servidor não muda. O preço é não poder abrir passagem nova num desvio; passagem nova é pedaço de mapa, com as regras do [`mapa-novo.md`](mapa-novo.md).
+
+## DEC-046 — Uma festa por mês, do dia 1 ao dia 5, e uma lembrança de cada uma
+
+30/12/2026. Pedido do dono: uma festa por mês num lugar que a cidade já tem. São doze, todas do mundo do jogo, sem data, marca nem religião de ninguém ([`fluxo/festas.md`](fluxo/festas.md)). As escolhas: a janela é a
+mesma para todas, no começo do mês, que quase não encosta nas festas do mundo; cada uma é uma barraca, um morador que recebe e cinco coisas para tocar ou pegar, sem tempo contado; e a lembrança é um móvel, pelo mesmo caminho
+das coleções. Quem perde não perde nada, porque ela volta todo ano. No ano seguinte, quem já tem a lembrança ganha 60 moedas. Tudo é do aparelho: o servidor, o banco e a página de privacidade não mudam. Mexer no relógio só adianta o
+que o tempo traria e não paga duas vezes. O jogo salvo ganha um campo, o `fm`, com valor padrão.
 
 ## DEC-045 — O acabamento do mapa: dois chãos se encontram em curva, e nada fica em cima de nada
 

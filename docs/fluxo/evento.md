@@ -29,7 +29,8 @@ flowchart TD
 | Sexta | Show de música | Cada dança no palco |
 | Sábado | Feira | Arrumar a mesa; levar alguma coisa vale por dois |
 
-Estrelas, baús e balões nascem nos mesmos lugares para todo mundo, e cada um pega os seus.
+Estrelas, baús e balões nascem nos mesmos lugares para todo mundo, e cada um pega os seus. A partir da 1.5.0 eles desviam dos lugares das
+festas do mês, então quem está na 1.4.0 pode ver alguns em outro lugar. Isso não muda a soma: o servidor conta quantos, não onde.
 
 ## Quem soma
 

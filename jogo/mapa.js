@@ -79,6 +79,8 @@ for(const[x,y]of[[18,5],[25,5],[35,9],[10,4]])o("varal",undefined,x,y,3,1,null,{
 const tapa=(x,y)=>O.some(q=>q.y>=MT&&(q.k==="varal"&&x>=q.x&&x<q.x+3&&y+MT>=q.y&&y+MT<q.y+3||["lamp","sign","furo"].includes(q.k)&&q.x===x&&y+MT>q.y&&y+MT<q.y+3))||x===5&&y>14&&y<19;
 const lv=(x,y)=>{for(let j=y-1;j<=y+1;j++)for(let i=x-1;i<=x+1;i++){if(i<0||i>=C)continue;const v=at(i,MT+j);if(v===1||v>=13)return false;if(solid[(MT+j)*N+i])return false}return true};
 for(let y=2;y<64;y++)for(let x=0;x<C;x++){const v=at(x,MT+y);if(v!==0&&v!==12)continue;if(y>61||y>41&&(x<2||x>C-3)){if(!solid[(MT+y)*N+x])o("pine",undefined,x,y,1,1);continue}if(hash(x,y,61)<(y>41?.085:y<10?.045:.17))if(lv(x,y)&&!tapa(x,y)&&!O.some(q=>q.door&&Math.abs(q.door[0]-x)<2&&Math.abs(q.door[1]-MT-y)<2))o("pine",undefined,x,y,1,1);else if(hash(x,y,62)<(y<10?.22:.1)&&lv(x,y)&&v===12)o("rocha",undefined,x,y,1,1)}}
+/* o paredão da montanha barra: de um degrau ao outro, só pela escada (DEC-048) */
+for(let y=MT;y<NF;y++)for(let x=0;x<C;x++)if(at(x,y)===14)solid[y*N+x]=1;
 /* cores por estação: 0 verão, 1 outono, 2 inverno, 3 primavera */
 const PAL=[{g:"#8cc56a",g2:"#7ab559",g3:"#a5d683",t:["#2f7a43","#3f9455","#1f5a33"]},{g:"#c2b964",g2:"#aca451",g3:"#d3cb7d",t:["#c9702b","#e0953d","#94491d"]},{g:"#e6eff2",g2:"#cfdde4",g3:"#ffffff",t:["#4d8a74","#e9f4f6","#2f6353"]},{g:"#9bd07c",g2:"#86bf66",g3:"#b9e39c",t:["#ee9fb9","#f8c4d3","#c46f8e"]}];
 const D="#33291f";
