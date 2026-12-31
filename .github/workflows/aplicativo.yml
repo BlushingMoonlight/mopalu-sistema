@@ -55,7 +55,7 @@ jobs:
           else
             echo "::warning::Sem os segredos da assinatura: o arquivo sai sem assinatura e não instala no celular."
           fi
-          ./gradlew testReleaseUnitTest lintRelease assembleRelease bundleRelease --no-configuration-cache
+          ./gradlew testDebugUnitTest lintRelease assembleRelease bundleRelease --no-configuration-cache
           rm -f "$RUNNER_TEMP/mopalu.p12"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.event_name == 'workflow_dispatch'
