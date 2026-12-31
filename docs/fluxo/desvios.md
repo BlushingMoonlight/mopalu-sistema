@@ -5,7 +5,7 @@ sem missão, sem prazo, sem moeda e sem aviso de que existem. O código é o [`j
 
 ```mermaid
 flowchart LR
-  estrada[Andar na estrada] -->|vê a pista| trilha[Trilha de 6 a 12 passos] --> fim[A surpresa, no botão A]
+  estrada[Andar na estrada] -->|vê a pista| trilha[Trilha de 5 a 12 passos] --> fim[A surpresa, no botão A]
   fim -->|a mesma trilha, ou o campo aberto| estrada
   fim -->|sinos, uma vez por dia| coracao[Um coração]
   fim -->|toco oco, uma vez por dia| mochila[(Mochila e álbum)]
@@ -19,6 +19,8 @@ flowchart LR
 | Pipa presa | Estrada da vila ao porto, à esquerda | Um pedaço da rabiola numa moita | Puxou, ela dá duas voltas no ar e prende de novo | Igual |
 | Toco oco | Estrada do cânion, à esquerda | Um rabo que balança atrás da árvore | O esquilo guardou um achado dos campos ou do bosque: um por dia, igual o dia todo | Só os olhos, e o achado também sai |
 | Lagarto | Estrada do cânion, à direita | O rastro da cauda e dos pés | Troca de pé na pedra quente, e os dois dançam | Dorme na pedra |
+
+Com um amigo ao lado, ou a cavalo, a surpresa só responde quando ele olha para ela; do lado, o A é do amigo.
 
 ## O que entra e o que sai
 

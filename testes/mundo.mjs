@@ -148,12 +148,15 @@ const casos = {
         for (const h of [14, 23]) { P.lab.h = h; q[1](); corre(1); limpa(); corre(5); } P.lab.h = 14;
         T.place(T.my, ...b); T.my.path = T.route(...b, ...a); corre(8); if (String([T.my.x, T.my.y]) !== String(a)) f.push(d.id + ' não volta');
       }
+      // Com um amigo ao lado, ou da sela, a surpresa só responde de frente: do lado, o A é do amigo.
+      { const p0 = P.REDE.perto, d = M.desvios.find(d => d.id === 'porta'), b = d.ps.at(-1), o = t.porId.dv_porta, ve = (dir, amigo, cav) => { limpa(); T.place(T.my, ...b); T.my.dir = dir; T.my.cav = cav; P.REDE.perto = () => amigo ? ['ANA', () => {}] : null; const r = M.reach()?.[0] === M.nomeDe(o) ? 1 : 0; T.my.cav = null; P.REDE.perto = p0; return r; };
+        n.amigo = [ve([0, -1], 1), ve([0, 1], 1), ve([0, 1], 0), ve([0, 1], 0, {}), ve([0, -1], 0, {})]; }
       // O esquilo guarda uma coisa por dia, dos campos ou do bosque, que vai para a mochila e para o álbum.
       const o = t.porId.dv_esquilo, tem = () => Object.values(S.pz.pan).reduce((a, b) => a + b, 0), dia = () => { limpa(); const a = tem(); M.usa(o); M.usa(o); return tem() - a; }; S.t += 864e5; n.hoje = dia(); S.t += 864e5; n.amanha = dia(); limpa();
       // Jogo salvo de antes, sem nada disto anotado.
       S.pz.mu = JSON.parse(JSON.stringify({...M.MU(), do: null})); M.MU(); n.velho = dia(); limpa(); return {f, n};
     });
-    assert.deepEqual(r.f, []); assert.equal(r.n.quantos, 6); assert.deepEqual([r.n.hoje, r.n.amanha, r.n.velho], [1, 1, 1]);
+    assert.deepEqual(r.f, []); assert.equal(r.n.quantos, 6); assert.deepEqual(r.n.amigo, [1, 0, 1, 0, 1]); assert.deepEqual([r.n.hoje, r.n.amanha, r.n.velho], [1, 1, 1]);
     // Mudou de propósito onde se anda no leste? Confira a conversa com o aplicativo antigo (docs/fluxo/desvios.md) antes de trocar o número.
     assert.equal(r.n.mapa, MAPA_140); return j;
   },

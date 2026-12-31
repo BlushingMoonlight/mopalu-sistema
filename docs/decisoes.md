@@ -3,7 +3,13 @@
 Toda decisão local do Mopalu, da mais nova para a mais antiga. O próximo número entra **no topo**; decisão que muda outra marca a
 antiga como "substituída por DEC-NNN". Em assunto transversal, o ADR dos "Padrões da operação" vence a DEC.
 
-Próximo número livre: **DEC-048**.
+Próximo número livre: **DEC-049**.
+
+## DEC-048 — O paredão da montanha barra
+
+31/12/2026. Os paredões da montanha eram só desenho, e ele andava por cima da pedra fora da escada. Agora barram, e de um degrau ao outro só se passa pela escada. Nada deixou de ser alcançável: os 2.009 quadros da montanha fora da pedra são os mesmos, e o `testes/jogo.mjs`
+guarda esse número. O jogo salvo não guarda a posição dele na cidade, e, se algo o puser em cima da pedra, ele sai andando. Quem está na 1.4.0 ainda anda por cima dela; o servidor não confere o chão, e quem está na 1.5.0 vê esse amigo num quadro livre ao lado, até ele descer.
+O contrário não acontece: o aplicativo novo só fica onde o antigo também pode ficar.
 
 ## DEC-047 — Os desvios do leste mudam o que se vê, não onde se anda
 
