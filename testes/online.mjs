@@ -51,7 +51,7 @@ await caso('nome de jogador e de bichinho têm um dono só', async () => {
   assert.deepEqual([await livre('j', 'MARINA'), await livre('p', 'PIPOCA'), await livre('p', 'MARINA'), await livre('j', 'MARINA', p.c), await livre('j', 'X')], ['dono', 'dono', null, null, 'forma']);
   // Quem chega com o nome de outro não entra: recebe quais nomes trocar.
   const recusa = async o => { const c = await api('POST', 'conta'), ws = new WebSocket(s.url.replace('http', 'ws') + '/online'); let m; ws.on('message', d => { m = JSON.parse(d); }); ws.on('open', () => ws.send(JSON.stringify(['ola', {v: 2, ...c, eu: eu(o), x: 22, y: 24}]))); const k = await new Promise(ok => ws.on('close', ok)); return [k, m]; };
-  assert.deepEqual(await recusa({j: 'MARINA', n: 'PIPOCA'}), [4004, ['nomes', {j: 'dono', p: 'dono'}]]); assert.deepEqual(await recusa({j: 'FUCK', n: 'LIVRE1'}), [4004, ['nomes', {j: 'feia'}]]); assert.deepEqual(await recusa({j: 'ADMIN', n: 'EQUIPE'}), [4004, ['nomes', {j: 'feia', p: 'feia'}]]); assert.deepEqual(await recusa({j: 'PALU', n: 'PALU'}), [4004, ['nomes', {j: 'forma'}]]);
+  assert.deepEqual(await recusa({j: 'MARINA', n: 'PIPOCA'}), [4004, ['nomes', {j: 'dono', p: 'dono'}]]); assert.deepEqual(await recusa({j: 'FUCK', n: 'LIVRE1'}), [4004, ['nomes', {j: 'feia'}]]); assert.deepEqual(await recusa({j: '4799999999', n: 'INSTAJOAO'}), [4004, ['nomes', {j: 'feia', p: 'feia'}]], 'contato no nome'); assert.deepEqual(await recusa({j: 'ADMIN', n: 'EQUIPE'}), [4004, ['nomes', {j: 'feia', p: 'feia'}]]); assert.deepEqual(await recusa({j: 'PALU', n: 'PALU'}), [4004, ['nomes', {j: 'forma'}]]);
   // Trocar de nome já dentro: solta o antigo; o que é de outro não vale, e os demais seguem vendo o de antes.
   const q = await jogador({j: 'OUTRA', n: 'BOLHA'}); p.limpa(); q.manda('eu', eu({j: 'OUTRA', n: 'PIPOCA'})); assert.deepEqual((await q.espera('nomes'))[1], {p: 'dono'}); assert.equal((await p.espera('eu'))[2].n, 'BOLHA');
   q.manda('eu', eu({j: 'OUTRA', n: 'ESPUMA'})); assert.equal((await p.espera('eu'))[2].n, 'ESPUMA'); assert.deepEqual([await livre('p', 'BOLHA'), await livre('p', 'ESPUMA')], [null, 'dono']);
@@ -63,6 +63,9 @@ await caso('a conta, a cópia do jogo e a recuperação', async () => {
   assert.equal((await api('GET', 'estado')).online, true);
   const c = await api('POST', 'conta'); assert.match(c.id, /^[A-Z2-9]{10}$/);
   assert.equal((await api('PUT', 'jogo', c, {jogo: '{"v":1}'})).st, 200); assert.equal((await api('PUT', 'jogo', {...c, chave: 'x'}, {jogo: '{}'})).st, 401); assert.equal((await api('PUT', 'jogo', c, {jogo: 'x'})).st, 400);
+  // Cópias pela metade seguram memória: uma rede só tem algumas subindo ao mesmo tempo, e a que para no meio devolve o lugar.
+  { const rede1 = {'x-forwarded-for': '10.8.8.8'}, meias = []; for (let i = 0; i < 6; i++) { const r = http.request(s.url + '/api/jogo', {method: 'PUT', headers: {...rede1, authorization: `Bearer ${c.id}.${c.chave}`, 'content-length': 50_000}}); r.on('error', () => {}); r.write('{"jogo":"{'); meias.push(r); }
+    await dorme(200); assert.equal((await api('PUT', 'jogo', c, {jogo: '{"v":1}'}, rede1)).st, 429); assert.equal((await api('PUT', 'jogo', c, {jogo: '{"v":1}'})).st, 200, 'outra rede continua'); for (const r of meias) r.destroy(); await dorme(200); assert.equal((await api('PUT', 'jogo', c, {jogo: '{"v":1}'}, rede1)).st, 200); }
   assert.equal((await api('PUT', 'jogo', c, {jogo: '{' + 'a'.repeat(900_000)}).catch(() => ({st: 413}))).st, 413);
   const {codigo} = await api('POST', 'codigo', c); assert.match(codigo, /^(\w{4}-){3}\w{4}$/);
   const n = await api('POST', 'recuperar', null, {codigo: codigo.toLowerCase().replaceAll('-', ' ')}); assert.equal(n.id, c.id); assert.equal(n.jogo, '{"v":1}');

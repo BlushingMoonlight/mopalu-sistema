@@ -7,6 +7,7 @@ import WebSocket from 'ws';
 import {bancoVazio} from './apoio.mjs';
 import {abrirBanco} from '../servidor/banco.mjs';
 import {criarOnline} from '../servidor/online.mjs';
+import {LIMITE} from '../servidor/regras.mjs';
 import {CHANCE, RAROS, REGRA, mesDe, precoMax, semanaDe} from '../servidor/feira.mjs';
 
 assert.equal(mesDe(new Date('2027-01-01T02:59:00Z')), '2026-12'); assert.equal(mesDe(new Date('2027-01-01T03:00:00Z')), '2027-01');
@@ -31,16 +32,19 @@ async function jogador(j, moedas = 1000, c) {
   await new Promise(ok => ws.on('open', ok)); p.manda('ola', {v: 2, f: 18, ...c, eu: eu({j, n: 'B' + j}), x: 22, y: 24}); await p.espera('meus');
   if (moedas) { p.manda('cofre', moedas, 1); await p.espera('cofre'); await p.espera('cofre'); } await dorme(60); p.limpa(); return p;
 }
+/** Faz a conta parecer criada há `quanto`. */
+const idade = (quanto, ...l) => banco.q('UPDATE conta SET criada = now() - $2::interval WHERE id = ANY($1)', [l.map(p => p.id), quanto]);
 const calmo = async () => { await dorme(2100); };
 const caso = async (n, f) => { const t = Date.now(); try { await f(); console.log(`ok   ${n} (${Date.now() - t} ms)`); } catch (e) { console.error(`RUIM ${n}: ${e.stack}`); process.exitCode = 1; } };
 const A = await jogador('ANA'), B = await jogador('BETO'), C = await jogador('CAIO', 0);
 
 await caso('peça rara: o servidor sorteia, numera e não repete', async () => {
-  const unico = Object.keys(RAROS).filter(i => RAROS[i] === 1); sorte = [0, 0]; A.manda('sorte'); assert.deepEqual(await A.espera('achou'), ['achou', unico[0], 1, 1]);
+  const unico = Object.keys(RAROS).filter(i => RAROS[i] === 1); sorte = [0, 0]; A.manda('sorte'); await dorme(150); assert.equal(A.tem('achou').length, 0, 'conta nova ainda não tira a sorte');
+  await idade('4 days', A, B); sorte = [0, 0]; A.manda('sorte'); assert.deepEqual(await A.espera('achou'), ['achou', unico[0], 1, 1]);
   const [r] = (await A.espera('raros'))[1]; assert.deepEqual(r.slice(1, 5), [unico[0], 1, 1, 'ANA']); assert.match(r[5], /^\d\d\/\d\d$/);
   sorte = [0, 0]; B.manda('sorte'); assert.equal((await B.espera('achou'))[1], unico[1], 'a única que saiu não sai de novo');
   sorte = [CHANCE[0][1] + CHANCE[1][1] + .0001, 0]; B.manda('sorte'); const l = await B.espera('achou'); assert.equal(l[3], 50); await dorme(50); B.limpa();
-  await banco.q('UPDATE sorte SET n = $2 WHERE conta = $1', [B.id, REGRA.tentativas]); sorte = [0, 0]; B.manda('sorte'); await dorme(150); assert.equal(B.tem('achou').length, 0, 'tentativas do dia'); sorte = [];
+  await banco.q('UPDATE sorte SET n = $2 WHERE conta = $1', [B.id, REGRA.tentativas]); sorte = [0, 0]; B.manda('sorte'); await dorme(150); assert.equal(B.tem('achou').length, 0, 'tentativas do dia'); sorte = []; await idade('0 days', A, B);
 });
 await caso('vender a rara: sai de casa, muda de dono e guarda quem achou', async () => {
   const [k] = await banco.q('SELECT id, item FROM peca WHERE dono = $1', [A.id]); A.limpa(); A.manda('vende', 1, 'raro', Number(k.id), 900); assert.deepEqual(await A.espera('negocio'), ['negocio', 1, 1]); assert.deepEqual((await A.espera('raros'))[1], []);
@@ -83,7 +87,18 @@ await caso('tema da semana: inscreve, vota em até cinco e paga uma vez', async 
   A.limpa(); B.limpa(); A.manda('tema', 'entra', casa); assert.equal((await A.espera('tema'))[3], 1); B.manda('tema', 'vota', B.id); B.manda('tema', 'vota', A.id); assert.deepEqual(await B.espera('votou'), ['votou', 1]); const t = await B.espera('tema'); assert.deepEqual([t[2][0][0], t[2][0][5], t[5]], [A.id, 1, 4]); B.manda('tema', 'vota', A.id); assert.deepEqual(await B.espera('votou'), ['votou', 0]);
   B.manda('tema', 'casa', A.id); assert.deepEqual((await B.espera('vitrine'))[3].cs.sala.rm.map(m => m.i), ['sofa'], 'rara que não é dele não aparece');
   const s = semanaDe(); await banco.q('UPDATE tema SET semana = $1', [s - 1]); await banco.q("UPDATE voto SET chave = $1 WHERE chave LIKE 'tema:%'", ['tema:' + (s - 1)]); const a0 = await A.saldo(), c = A.c;
-  for (const ganha of [300, 0]) { A.ws.close(); await dorme(120); Object.assign(A, await jogador('ANA', 0, c)); assert.equal(await A.saldo(), a0 + 300, String(ganha)); }
+  A.ws.close(); await dorme(120); Object.assign(A, await jogador('ANA', 0, c)); assert.equal(await A.saldo(), a0, 'só com voto de conta nova não há pódio'); await idade('4 days', B);
+  for (const ganha of [300, 0]) { A.ws.close(); await dorme(120); Object.assign(A, await jogador('ANA', 0, c)); assert.equal(await A.saldo(), a0 + 300, String(ganha)); } await idade('0 days', B);
+});
+await caso('conta nova gasta aos poucos também no pedido de ajuda, e uma rede tem um tanto de sorte por dia', async () => {
+  const N = await jogador('NINA', 10_000); for (const num of [1, 2]) { N.manda('pede', num, 'limpa', null, 1, 800); await dorme(120); }
+  assert.deepEqual(await N.espera('nao'), ['nao', 'novata']); assert.equal(await N.saldo(), 9200, 'o que não passou não é cobrado');
+  const [n] = await banco.q('SELECT id FROM negocio WHERE conta = $1', [N.id]); N.manda('fecha', Number(n.id)); await dorme(120); N.manda('pede', 3, 'limpa', null, 1, 800); await N.espera('negocio'); await dorme(100); assert.equal(await N.saldo(), 9200, 'pedido cancelado não conta como gasto');
+  await idade('4 days', N); await banco.q('DELETE FROM sorte'); N.limpa(); const de = {'x-forwarded-for': '10.9.9.9'}, lig = [];
+  for (let k = 0; k < 2; k++) { const c = k ? await (await fetch(`http://127.0.0.1:${porta}/api/conta`, {method: 'POST', headers: de})).json() : N.c; if (!k) { N.ws.close(); await dorme(120); } lig.push(c); }
+  await banco.q("UPDATE conta SET criada = now() - interval '4 days' WHERE id = ANY($1)", [lig.map(c => c.id)]); LIMITE.sorteRede = 3;
+  for (const [k, c] of lig.entries()) { const ws = new WebSocket(`ws://127.0.0.1:${porta}/online`, {headers: de}); await new Promise(ok => ws.on('open', ok)); ws.send(JSON.stringify(['ola', {v: 2, f: 18, ...c, eu: eu({j: 'REDE' + k, n: 'BREDE' + k}), x: 22, y: 24}])); await dorme(200); for (let i = 0; i < 2; i++) ws.send('["sorte"]'); await dorme(150); ws.close(); }
+  LIMITE.sorteRede = 120; assert.equal((await banco.q('SELECT sum(n)::int AS n FROM sorte'))[0].n, 3, 'as contas de uma rede somam'); await banco.q('DELETE FROM conta WHERE id = ANY($1)', [lig.map(c => c.id)]);
 });
 await caso('gostar da casa só depois de visitar', async () => { B.limpa(); B.manda('gostei', A.id); await dorme(120); assert.equal(B.tem('votou').length, 0); assert.equal((await banco.q("SELECT 1 FROM placar WHERE tipo = 'casa'")).length, 0); });
 await caso('casa de aluguel: divide, cobra todos ou ninguém, enche e tem fila', async () => {
@@ -104,7 +119,7 @@ await caso('o que a revisão achou: folga fracionada, uma ajuda por vez, vez gua
   await banco.q("INSERT INTO fila (tipo, conta) VALUES ('farol', $1), ('farol', $2)", [A.id, B.id]); B.manda('aluguel'); A.manda('aluguel'); await dorme(250); assert.equal((await banco.q("SELECT count(*)::int AS n FROM fila WHERE chamado IS NOT NULL"))[0].n, 1, 'uma vaga, um chamado'); const [vz] = await banco.q('SELECT conta FROM fila WHERE chamado IS NOT NULL'), quem = [A, B].find(x => x.id === vz.conta); quem.ws.close(); await dorme(150);
   const w = new WebSocket(`ws://127.0.0.1:${porta}/online`); await new Promise((ok, nao) => { setTimeout(() => nao(new Error('entrou e não soube da vez')), 3000); w.on('open', () => w.send(JSON.stringify(['ola', {v: 2, f: 18, ...quem.c, eu: eu({j: quem === A ? 'ANA' : 'BETO', n: quem === A ? 'BANA' : 'BBETO'}), x: 22, y: 24}]))); w.on('message', d => JSON.parse(d)[0] === 'vez' && ok()); }); w.close(); await dorme(150); Object.assign(quem, await jogador(quem === A ? 'ANA' : 'BETO', 0, quem.c));
   await o.faxina(); assert.equal((await banco.q('SELECT count(*)::int AS n FROM aluguel'))[0].n, 0, 'casa sem ninguém fica livre'); await banco.q('DELETE FROM fila');
-  const s = semanaDe() - 3; await banco.q("DELETE FROM voto WHERE chave LIKE 'tema:%'"); await banco.q('DELETE FROM tema'); await banco.q("INSERT INTO tema (semana, conta, casa) VALUES ($1, $2, '{}')", [s, A.id]); await banco.q('INSERT INTO voto (chave, de, para) VALUES ($1, $2, $3)', ['tema:' + s, B.id, A.id]); await dorme(60); const a0 = await A.saldo(); await religa(A, 'ANA'); assert.equal(await A.saldo(), a0 + 300, 'voltou três semanas depois e recebeu');
+  const s = semanaDe() - 3; await banco.q("DELETE FROM voto WHERE chave LIKE 'tema:%'"); await banco.q('DELETE FROM tema'); await banco.q("INSERT INTO tema (semana, conta, casa) VALUES ($1, $2, '{}')", [s, A.id]); await idade('4 days', B); await banco.q('INSERT INTO voto (chave, de, para) VALUES ($1, $2, $3)', ['tema:' + s, B.id, A.id]); await dorme(60); const a0 = await A.saldo(); await religa(A, 'ANA'); assert.equal(await A.saldo(), a0 + 300, 'voltou três semanas depois e recebeu');
 });
 await caso('mistério do mês: o servidor diz se está perto, cinco por dia, e o primeiro leva a única', async () => {
   const mes = (await banco.q("SELECT to_char(now() - interval '3 hours', 'YYYY-MM-01') AS m"))[0].m; await banco.q('INSERT INTO misterio (mes, x, y) VALUES ($1, 24, 44) ON CONFLICT (mes) DO UPDATE SET x = 24, y = 44, conta = NULL, item = NULL, achado = NULL', [mes]);

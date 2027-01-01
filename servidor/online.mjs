@@ -29,13 +29,19 @@ export function criarOnline(banco, {chat = false, dono: donoNome = '', bicho: do
   const {q, tx} = banco, sal = crypto.randomBytes(16);
   const rede = p => resumo(Buffer.concat([sal, Buffer.from(String(p.headers['x-forwarded-for'] ?? p.socket.remoteAddress).split(',').at(-1).trim())])).toString('base64url').slice(0, 16);
   const novas = new PorRede(20 / 3600, 20), codigos = new PorRede(10 / 3600, 10), envios = new PorRede(1 / 20, 15), falhas = new PorRede(1 / 10, 10), usos = new PorRede(1 / 10, 10), nomes = new PorRede(1, 40);
+  // Quantas contas uma rede abre num dia, e quantas cópias do jogo sobem ao mesmo tempo: cada uma ocupa memória e disco.
+  const novasDia = new PorRede(R.LIMITE.contasDia / 86400, R.LIMITE.contasDia), subindo = new Map(); let subindo0 = 0;
+  async function sobeUm(p, f) {
+    const k = rede(p), n = subindo.get(k) ?? 0; if (subindo0 >= R.LIMITE.copias || n >= R.LIMITE.copiasRede) throw erro(429, 'devagar');
+    subindo.set(k, n + 1); subindo0++; try { return await f(); } finally { subindo0--; const m = subindo.get(k) - 1; m ? subindo.set(k, m) : subindo.delete(k); }
+  }
 
   // ---------- pedidos comuns ----------
   const corpo = (p, max) => new Promise((ok, nao) => {
     let n = 0; const l = [];
     p.on('data', d => { n += d.length; if (n > max) { nao(Object.assign(new Error('grande demais'), {st: 413})); p.destroy(); } else l.push(d); });
     p.on('end', () => { try { const o = l.length ? JSON.parse(Buffer.concat(l).toString('utf8')) : {}; ok(o && typeof o === 'object' ? o : {}); } catch { nao(Object.assign(new Error('não entendi'), {st: 400})); } });
-    p.on('error', nao);
+    p.on('error', nao); p.on('close', () => nao(erro(400, 'parou no meio')));            // depois do fim, não muda nada
   });
   const erro = (st, m) => Object.assign(new Error(m), {st});
   async function quem(id, chave) {
@@ -47,7 +53,7 @@ export function criarOnline(banco, {chat = false, dono: donoNome = '', bicho: do
   const rotas = {
     'GET /api/estado': async () => ({online: true, chat, gente: porId.size}),
     'POST /api/conta': async p => {
-      if (!novas.usa(rede(p))) throw erro(429, 'devagar');
+      if (!novas.usa(rede(p)) || !novasDia.usa(rede(p))) throw erro(429, 'devagar');
       const chave = crypto.randomBytes(32).toString('base64url');
       for (let i = 0; i < 5; i++) { const id = sorteio(10); if ((await q('INSERT INTO conta (id, chave) VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING id', [id, resumo(chave)])).length) return {id, chave}; }
       throw erro(500, 'sorteio');
@@ -88,7 +94,7 @@ export function criarOnline(banco, {chat = false, dono: donoNome = '', bicho: do
     'GET /api/jogo': async p => { const id = await dono(p); if (!envios.usa(id)) throw erro(429, 'devagar'); const [r] = await q('SELECT jogo FROM conta WHERE id = $1', [id]); return {jogo: r?.jogo ?? null}; },
     'PUT /api/jogo': async p => {
       const id = await dono(p); if (!envios.usa(id)) throw erro(429, 'devagar');
-      const {jogo} = await corpo(p, R.LIMITE.jogo * 2);
+      const {jogo} = await sobeUm(p, () => corpo(p, R.LIMITE.jogo * 2));
       if (typeof jogo !== 'string' || jogo.length > R.LIMITE.jogo || jogo[0] !== '{') throw erro(400, 'jogo');
       await q('UPDATE conta SET jogo = $2, jogo_em = now(), vista = now() WHERE id = $1', [id, jogo.replaceAll('\u0000', '')]); return {ok: 1};
     },
@@ -126,7 +132,7 @@ export function criarOnline(banco, {chat = false, dono: donoNome = '', bicho: do
     const nao = {};
     for (const [t, n] of [['j', eu.j], ['p', eu.n]]) {
       if (n === 'PALU') { if (t === 'j') nao.j = 'forma'; continue; }
-      if (!R.nomeLimpo(n) || R.nomeEquipe(n)) { nao[t] = 'feia'; continue; }
+      if (!R.nomeLimpo(n) || R.nomeEquipe(n) || R.nomeContato(n)) { nao[t] = 'feia'; continue; }
       // O nome do bichinho do dono é só dele: outra conta escolhe outro, e a que já o usava perde a reserva quando ele chega.
       if (t === 'p' && predio.doDono(n)) { if (nao.j || !predio.dono(id) && !predio.vaiSerDono(eu.j)) { nao.p = 'dono'; continue; } await q("DELETE FROM nome WHERE tipo = 'p' AND nome = $1 AND conta <> $2", [n, id]); }
       try { await q('INSERT INTO nome (tipo, nome, conta) VALUES ($1, $2, $3) ON CONFLICT (conta, tipo) DO UPDATE SET nome = excluded.nome', [t, n, id]); } catch (e) { if (e.code !== '23505') throw e; nao[t] = 'dono'; }

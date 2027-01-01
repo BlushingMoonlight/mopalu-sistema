@@ -48,7 +48,7 @@ export function criarFeira({q, tx, cofre, on, ve, amigos, viuCasa, sorteia = () 
   /** Os pódios que ainda estão guardados: três meses de placar e quatro semanas de tema. Quem ficou fora recebe quando volta, uma vez só. */
   async function podios(p) {
     const l = await q("SELECT tipo, pos::int, to_char(mes, 'YYYY-MM') AS mes FROM (SELECT mes, tipo, conta, row_number() OVER (PARTITION BY mes, tipo ORDER BY pontos DESC, em) AS pos FROM placar WHERE mes < $1::date AND pontos > 0) t WHERE conta = $2 AND pos <= 3 ORDER BY mes DESC", [mesDe() + '-01', p.id]);
-    const ts = await q("SELECT semana, pos::int, pago FROM (SELECT t.semana, t.conta, t.pago, row_number() OVER (PARTITION BY t.semana ORDER BY count(v.de) DESC, t.em) AS pos, count(v.de) AS n FROM tema t LEFT JOIN voto v ON v.para = t.conta AND v.chave = 'tema:' || t.semana WHERE t.semana < $1 AND t.semana IN (SELECT semana FROM tema WHERE conta = $2) GROUP BY t.semana, t.conta, t.pago, t.em) x WHERE conta = $2 AND pos <= 3 AND n > 0 ORDER BY pos", [semanaDe(), p.id]);
+    const ts = await q("SELECT semana, pos::int, pago FROM (SELECT t.semana, t.conta, t.pago, row_number() OVER (PARTITION BY t.semana ORDER BY count(v.de) DESC, t.em) AS pos, count(v.de) AS n FROM tema t LEFT JOIN voto v ON v.para = t.conta AND v.chave = 'tema:' || t.semana AND EXISTS (SELECT 1 FROM conta c WHERE c.id = v.de AND c.criada <= v.em - $3 * interval '1 day') WHERE t.semana < $1 AND t.semana IN (SELECT semana FROM tema WHERE conta = $2) GROUP BY t.semana, t.conta, t.pago, t.em) x WHERE conta = $2 AND pos <= 3 AND n > 0 ORDER BY pos", [semanaDe(), p.id, REGRA.diasSorte]);
     let ganhou = 0, primeiro = false;
     for (const t of ts) if (!t.pago) await tx(async f => {
       if (!(await f('UPDATE tema SET pago = true WHERE semana = $1 AND conta = $2 AND NOT pago RETURNING 1', [t.semana, p.id])).length) return;
@@ -65,6 +65,16 @@ export function criarFeira({q, tx, cofre, on, ve, amigos, viuCasa, sorteia = () 
       ON CONFLICT (mes, tipo, conta) DO UPDATE SET pontos = x.pontos + greatest(0, least($4::int, $5::int - CASE WHEN x.dia = $6::date THEN x.hoje ELSE 0 END)), hoje = least($5::int, $4::int + CASE WHEN x.dia = $6::date THEN x.hoje ELSE 0 END), dia = $6::date, em = now()`, [mesDe() + '-01', tipo, id, n, teto, new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10)]);
   }
   const idade = async id => (await q('SELECT floor(extract(epoch FROM now() - criada) / 86400)::int AS d FROM conta WHERE id = $1', [id]))[0]?.d ?? 0;
+  /** Conta com uns dias de vida: só ela tira a sorte e pesa nos votos, para muitas contas novas de uma pessoa só não valerem por muita gente. */
+  const madura = async id => await idade(id) >= REGRA.diasSorte;
+  /** As tentativas de sorte de uma rede no dia, somadas as contas dela. Só na memória. */
+  const redes = {dia: '', m: new Map()};
+  function sobraRede(p) { const d = hojeBR(); if (redes.dia !== d) { redes.dia = d; redes.m.clear(); } const n = (redes.m.get(p.rede) ?? 0) + 1; redes.m.set(p.rede, n); return n <= R.LIMITE.sorteRede; }
+  /** Conta de poucos dias gasta aos poucos com os outros: senão cada conta nova traria as moedas do começo dela para a mesma pessoa. */
+  async function aosPoucos(p, f) {
+    const [g] = await f("SELECT extract(epoch FROM now() - c.criada)::int / 86400 AS dias, (SELECT coalesce(-sum(delta), 0)::int FROM extrato WHERE conta = c.id AND (motivo IN ('compra', 'devolução') OR motivo LIKE 'pedido %')) AS gasto FROM conta c WHERE c.id = $1", [p.id]);
+    if (g.dias < 7 && g.gasto > REGRA.gastoNovo * (1 + g.dias)) throw Object.assign(new Error('novata'), {nao: 'novata'});
+  }
   const some = (p, o) => p.bloq.has(o) || p.bloqPor.has(o);
   const nao = (p, m) => p.manda(['nao', m]);
 
@@ -91,7 +101,7 @@ export function criarFeira({q, tx, cofre, on, ve, amigos, viuCasa, sorteia = () 
   }
   /** O aparelho diz que resolveu a lenda, e o servidor não tem como ver: por isso uma chance por dia, e só com a conta madura. As outras esperam. */
   async function lendas(p) {
-    if (await idade(p.id) < REGRA.diasSorte) return;
+    if (!await madura(p.id)) return;
     const r = await q(`UPDATE feito SET tirada = $2::date WHERE conta = $1 AND chave = (SELECT chave FROM feito WHERE conta = $1 AND tirada IS NULL ORDER BY em, chave LIMIT 1)
       AND NOT EXISTS (SELECT 1 FROM feito WHERE conta = $1 AND tirada = $2::date) RETURNING 1`, [p.id, hojeBR()]);
     if (r.length && sorteia() < REGRA.sorteLenda) await entrega(p, 10);
@@ -108,7 +118,7 @@ export function criarFeira({q, tx, cofre, on, ve, amigos, viuCasa, sorteia = () 
       if (d > 1) return p.manda(['cavou', d <= 5 ? 3 : d <= 14 ? 2 : d <= 32 ? 1 : 0, Math.abs(dx) > Math.abs(dy) ? dx > 0 ? 1 : 3 : dy > 0 ? 2 : 0, resta]);
       await q('UPDATE cavada SET achou = true WHERE mes = $1::date AND conta = $2', [m, p.id]);
       // O primeiro do mês, com a conta madura, leva a peça única; acabaram as únicas, uma das dez.
-      const primeiro = !s.achado && await idade(p.id) >= REGRA.diasSorte, item = primeiro ? await entrega(p, 1) ?? await entrega(p, 10) : null;
+      const primeiro = !s.achado && await madura(p.id), item = primeiro ? await entrega(p, 1) ?? await entrega(p, 10) : null;
       if (primeiro) await q('UPDATE misterio SET conta = $2, item = $3, achado = now() WHERE mes = $1::date', [m, p.id, item]);
       await cofre.muda(p.id, 200, 'mistério'); p.manda(['desvendou', primeiro ? 1 : 0, item ?? '']); await cofre.mostra(p);
     }),
@@ -119,7 +129,7 @@ export function criarFeira({q, tx, cofre, on, ve, amigos, viuCasa, sorteia = () 
     }),
     /** Achou alguma coisa no jogo: tenta a sorte. Quem sorteia é o servidor. */
     sorte: p => emFila(async () => {
-      if (!p.sorte.usa()) return;
+      if (!p.sorte.usa() || !await madura(p.id) || !sobraRede(p)) return;
       const dia = new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10);
       const [s] = await q('INSERT INTO sorte AS s (conta, dia, n) VALUES ($1, $2::date, 1) ON CONFLICT (conta) DO UPDATE SET dia = $2::date, n = CASE WHEN s.dia = $2::date THEN s.n + 1 ELSE 1 END RETURNING n', [p.id, dia]);
       if (s.n > REGRA.tentativas) return;
@@ -152,9 +162,9 @@ export function criarFeira({q, tx, cofre, on, ve, amigos, viuCasa, sorteia = () 
         if ((await f('SELECT 1 FROM negocio WHERE conta = $1 AND num = $2', [p.id, num])).length) return 'ok';
         const [n] = await f("SELECT count(*) FILTER (WHERE estado = 'aberto')::int AS a, count(*) FILTER (WHERE em > now() - interval '20 hours')::int AS h FROM negocio WHERE conta = $1 AND lado = 'pede'", [p.id]);
         if (n.a >= REGRA.pedidos || n.h >= REGRA.novos) return 'bancas';
-        if (!await cofre.muda(p.id, -preco, `pedido ${num}`, f)) return 'saldo';
+        if (!await cofre.muda(p.id, -preco, `pedido ${num}`, f)) return 'saldo'; await aosPoucos(p, f);
         await f(`INSERT INTO negocio (conta, num, lado, tipo, item, qtd, preco, ate) VALUES ($1, $2, 'pede', $3, $4, $5, $6, now() + $7 * interval '1 day')`, [p.id, num, tipo, item ?? null, qtd, preco, REGRA.diasPede]); return 'ok';
-      }));
+      })).catch(e => { if (e.nao) return e.nao; throw e; });
       if (r !== 'ok') return nao(p, r); p.manda(['negocio', num, 1]); await cofre.mostra(p); await meus(p);
     },
     /** O que há na feira ou no quadro de pedidos. O nome traduzido quem procura é o aparelho, que manda os itens que casam. */
@@ -177,9 +187,7 @@ export function criarFeira({q, tx, cofre, on, ve, amigos, viuCasa, sorteia = () 
         const [n] = await f("SELECT * FROM negocio WHERE id = $1 AND lado = 'vende' AND estado = 'aberto' AND ate > now() FOR UPDATE", [id]);
         if (!n || n.conta === p.id || some(p, n.conta)) return {nao: 'vendido'};
         if (!await cofre.muda(p.id, -n.preco, 'compra', f)) return {nao: 'saldo'};
-        // Conta de poucos dias gasta aos poucos: senão cada conta nova traria as moedas do começo dela para a mesma pessoa.
-        const [g] = await f("SELECT extract(epoch FROM now() - c.criada)::int / 86400 AS dias, (SELECT coalesce(-sum(delta), 0)::int FROM extrato WHERE conta = c.id AND motivo = 'compra') AS gasto FROM conta c WHERE c.id = $1", [p.id]);
-        if (g.dias < 7 && g.gasto > REGRA.gastoNovo * (1 + g.dias)) throw Object.assign(new Error('novata'), {nao: 'novata'});
+        await aosPoucos(p, f);
         // Vendedor sem cofre: joga fora a transação inteira, e o comprador fica com as moedas dele.
         if (!await cofre.muda(n.conta, n.preco - Math.floor(n.preco * REGRA.taxa), 'venda', f)) throw Object.assign(new Error('venda'), {nao: 'vendido'});
         if (n.peca) await f('UPDATE peca SET dono = $2 WHERE id = $1', [n.peca, p.id]);
@@ -230,7 +238,7 @@ export function criarFeira({q, tx, cofre, on, ve, amigos, viuCasa, sorteia = () 
       if (!p.contato) return nao(p, 'resp');
       if (typeof id !== 'string' || id === p.id || !viuCasa(p, id)) return;
       if (!(await q('INSERT INTO voto (chave, de, para) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING RETURNING 1', ['casa:' + mesDe(), p.id, id])).length) return p.manda(['votou', 0]);
-      await soma(id, 'casa', 1, 200); p.manda(['votou', 1]); const o = on(id); if (o?.contato && ve(p, o)) o.manda(['gostou', p.eu.n]);
+      if (await madura(p.id)) await soma(id, 'casa', 1, 200); p.manda(['votou', 1]); const o = on(id); if (o?.contato && ve(p, o)) o.manda(['gostou', p.eu.n]);
     },
     /** O tema da semana: inscreve a casa, vê as inscritas e vota em até cinco. */
     async tema(p, acao, v) {

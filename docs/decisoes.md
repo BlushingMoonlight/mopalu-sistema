@@ -3,7 +3,14 @@
 Toda decisão local do Mopalu, da mais nova para a mais antiga. O próximo número entra **no topo**; decisão que muda outra marca a
 antiga como "substituída por DEC-NNN". Em assunto transversal, o ADR dos "Padrões da operação" vence a DEC.
 
-Próximo número livre: **DEC-051**.
+Próximo número livre: **DEC-052**.
+
+## DEC-051 — Muitas contas novas não valem por muita gente
+
+01/01/2027. Criar conta não pede nada, e continua assim. Por isso o que é contado no mundo todo passa a olhar a idade da conta e a rede: a sorte das peças raras e o peso do voto pedem 3 dias de conta, como já
+era com as lendas; as contas de uma rede dividem 120 tentativas de sorte por dia; e o gasto aos poucos da primeira semana vale também para o pedido de ajuda. Uma rede cria até 60 contas por dia, a cópia
+do jogo tem até 200 mil letras (a de quem joga muito fica longe disso) e só algumas sobem ao mesmo tempo. O nome com telefone ou aplicativo de conversa é recusado também na chegada. É tudo no servidor:
+quem está no aplicativo de hoje não precisa atualizar. Da rede, só fica um resumo na memória, como nos outros limites.
 
 ## DEC-050 — As últimas falas ficam até 10 minutos na memória, e a Política diz todos os prazos
 
