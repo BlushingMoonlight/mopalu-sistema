@@ -421,9 +421,9 @@ export function criarOnline(banco, {chat = false, dono: donoNome = '', bicho: do
       const [ja] = await q("SELECT 1 FROM denuncia WHERE de = $1 AND contra = $2 AND criada > now() - interval '24 hours'", [p.id, id]);
       if (!ja) await q('INSERT INTO denuncia (de, contra, motivo, falas) SELECT $1, id, $3, $4 FROM conta WHERE id = $2', [p.id, id, motivo, JSON.stringify([...(o ? [o.eu?.n] : []), ...(o?.falas ?? [])])]);
       // Três pessoas em um dia: a conta fica um dia sem falar, até alguém olhar. Só pesa quem esteve com ela, tem conta há mais de um dia e
-      // está em outra rede: uma pessoa com três contas não cala ninguém. A denúncia fica guardada de qualquer jeito.
+      // está em outra rede, e cada conta pesa uma vez: uma pessoa com três contas não cala ninguém. A denúncia fica guardada de qualquer jeito.
       const [eu] = await q("SELECT 1 FROM conta WHERE id = $1 AND criada < now() - interval '1 day'", [p.id]);
-      if (eu && p.viu.has(id)) { const m = pesos.get(id) ?? new Map(); m.set(p.rede, Date.now()); for (const [r, t] of m) if (t < Date.now() - 864e5) m.delete(r); pesos.set(id, m); if (pesos.size > 5000) pesos.delete(pesos.keys().next().value); }
+      if (eu && p.viu.has(id)) { const m = pesos.get(id) ?? new Map(); for (const [r, v] of m) if (v.t < Date.now() - 864e5) m.delete(r); if (![...m].some(([r, v]) => v.de === p.id && r !== p.rede)) m.set(p.rede, {t: Date.now(), de: p.id}); pesos.set(id, m); if (pesos.size > 5000) pesos.delete(pesos.keys().next().value); }
       if ((pesos.get(id)?.size ?? 0) >= 3) { pesos.delete(id); const [c] = await q("UPDATE conta SET silencio_ate = greatest(silencio_ate, now() + interval '24 hours') WHERE id = $1 RETURNING silencio_ate", [id]); if (o && c) { o.silencio = +c.silencio_ate; o.manda(['calado']); }
         for (const d of await q("UPDATE denuncia SET efeito = 'silencio' WHERE contra = $1 AND motivo <> 'revisao' AND criada > now() - interval '24 hours' RETURNING de", [id])) if (on(d.de)) await retorno(on(d.de)); }
       await fazer.bloqueia(p, id); p.manda(['denunciou']);

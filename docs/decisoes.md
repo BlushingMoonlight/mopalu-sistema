@@ -9,7 +9,7 @@ Próximo número livre: **DEC-050**.
 
 31/12/2026. A denúncia gastava o mesmo limite dos pedidos de amizade, visita e casamento. Quem tinha acabado de pedir várias coisas, ou denunciava a quarta pessoa em seguida, apertava o botão e nada acontecia: nem denúncia, nem
 bloqueio, nem aviso. Agora ela tem um limite só dela, de 12 seguidas e mais uma a cada 6 segundos, e, passando disso, o jogo avisa. O pedido de amizade, a campainha, o pedido de casamento e a revisão também respondem quando não
-passam; antes a tela dizia "Pedido enviado." e o pedido não tinha ido. E quem religa antes de a ligação velha cair leva junto as últimas falas e quem viu, para a denúncia não chegar vazia. Os textos são os que o jogo já tinha, então vale também
+passam; antes a tela dizia "Pedido enviado." e o pedido não tinha ido. E quem religa antes de a ligação velha cair leva junto as últimas falas e quem viu, para a denúncia não chegar vazia. Para calar alguém, cada conta pesa uma vez. Os textos são os que o jogo já tinha, então vale também
 para quem está no aplicativo antigo. Nada novo é guardado.
 
 ## DEC-048 — O paredão da montanha barra

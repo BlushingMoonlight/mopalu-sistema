@@ -281,6 +281,11 @@ await caso('a denúncia nunca se perde calada, e todo pedido recusado tem respos
   const r = l[4]; r.manda('frase', 3); await d.espera('frase'); const r2 = await jogador({n: 'R5X', j: 'RELIGA'}, r.c); await r.fechou; d.manda('denuncia', r.id, 'fala'); await d.espera('denunciou'); assert.ok((await conta(r.id))[0].falas.includes('frase 3'), 'a denúncia chegou sem as falas');
   for (const p of [d, r2, ...l]) p.ws.close(); await dorme(100);
 });
+await caso('cada conta pesa uma vez: uma só, religando, não cala ninguém', async () => {
+  const alvo = await jogador({n: 'PESOA'}), eu = {n: 'PESOB', j: 'PESOB'}, l = [await jogador(eu)]; await dorme(600); await banco.q("UPDATE conta SET criada = now() - interval '2 days' WHERE id = $1", [l[0].id]);
+  for (let i = 0; i < 3; i++) { if (i) { l.push(await jogador(eu, l[0].c)); await l[i - 1].fechou; } l[i].manda('denuncia', alvo.id, 'fala'); await l[i].espera('denunciou'); }
+  await dorme(100); assert.equal(alvo.tem('calado').length, 0, 'uma conta sozinha calou alguém'); assert.equal((await banco.q('SELECT silencio_ate FROM conta WHERE id = $1', [alvo.id]))[0].silencio_ate, null); alvo.ws.close(); l[2].ws.close(); await dorme(100);
+});
 await caso('quem denunciou fica sabendo, e quem ficou calado pede revisão', async () => {
   const alvo = await jogador({n: 'CHATO'}), l = []; for (const n of ['D1', 'D2', 'D3']) l.push(await jogador({n: n + 'X'})); await dorme(600); await banco.q("UPDATE conta SET criada = now() - interval '2 days' WHERE id = ANY($1)", [l.map(p => p.id)]);
   l[0].manda('denuncia', alvo.id, 'fala'); await l[0].espera('denunciou'); const c = l[0].c; l[0].ws.close(); for (const p of l.slice(1)) { p.manda('denuncia', alvo.id, 'fala'); await p.espera('denunciou'); } await alvo.espera('calado'); await l[2].espera('retorno');
