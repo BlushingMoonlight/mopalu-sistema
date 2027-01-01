@@ -1791,7 +1791,7 @@
  "Delete the account?",
  "Delete my account",
  "Delete my account",
- "Chats go through the server and are not kept, except in a report. Your internet address is used on the spot, against abuse, and the game does not store it.",
+ "Chats go through the server and are not kept, except in a report. The last lines stay only in the server's memory for up to 10 minutes after the person leaves, so that a report does not arrive empty. Your internet address is used on the spot, against abuse, and the game does not store it.",
  "Server backups may take another 30 days to disappear.",
  "Block",
  "Block {0}?",
@@ -4854,10 +4854,10 @@
  "Only for ages 18 and over, and only between friends.",
  "I'm 18 or older",
  "Account deleted. A new one is made on your next trip to town.",
- "In effect since December 30, 2026. The game is free, has no ads and sells no data.",
+ "In effect since January 1, 2027. The game is free, has no ads and sells no data.",
  "your country, if you choose to share it, and your door decorations, which other players see;",
  "what you put up for sale or asked for at the market, the rare pieces you found, with your player name on them, your monthly points and your votes;",
- "the home you entered in the weekly theme, for four weeks;",
+ "the home you entered in the weekly theme, until four weeks after the theme ends;",
  "whether you said you are 18 or older, so you can write to friends;",
  "In town, chat uses ready-made phrases. Only people aged 18 or older write in their own words, and only to a friend who is too.",
  "Ferry",
@@ -5827,5 +5827,6 @@
  "Only shells. Tomorrow the squirrel hides something else.",
  "The squirrel hid it here and forgot.",
  "Asleep on the stone, still warm from the sun.",
- "One foot, then the other. The hot-ground dance!"
+ "One foot, then the other. The hot-ground dance!",
+ "What you sold, bought or asked for at the market goes after 60 days. Monthly points and votes go after 3 months. Digs in the mystery go after 2 months, and who solved it after 13 months. A house given away goes 30 days after delivery."
 ]

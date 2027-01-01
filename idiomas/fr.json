@@ -1791,7 +1791,7 @@
  "Supprimer le compte ?",
  "Supprimer mon compte",
  "Supprimer mon compte",
- "Les discussions passent par le serveur et ne sont pas gardées, sauf dans un signalement. L'adresse internet sert sur le moment, contre les abus, et le jeu ne la garde pas.",
+ "Les discussions passent par le serveur et ne sont pas gardées, sauf dans un signalement. Les dernières phrases restent seulement dans la mémoire du serveur, jusqu'à 10 minutes après le départ de la personne, pour que le signalement n'arrive pas vide. L'adresse internet sert sur le moment, contre les abus, et le jeu ne la garde pas.",
  "Les sauvegardes du serveur peuvent mettre 30 jours de plus à disparaître.",
  "Bloquer",
  "Bloquer {0} ?",
@@ -4854,10 +4854,10 @@
  "Réservé aux 18 ans et plus, et entre amis.",
  "J'ai 18 ans ou plus",
  "Compte supprimé. Un nouveau sera créé à ta prochaine visite en ville.",
- "En vigueur depuis le 30 décembre 2026. Le jeu est gratuit, sans publicité, et ne vend aucune donnée.",
+ "En vigueur depuis le 1er janvier 2027. Le jeu est gratuit, sans publicité, et ne vend aucune donnée.",
  "ton pays, si tu veux le dire, et les décorations de ta porte, que les autres joueurs voient ;",
  "ce que tu as mis en vente ou demandé au marché, les pièces rares que tu as trouvées, avec ton nom de joueur dessus, tes points du mois et tes votes ;",
- "la maison que tu as inscrite au thème de la semaine, pendant quatre semaines ;",
+ "la maison que tu as inscrite au thème de la semaine, jusqu'à quatre semaines après la fin du thème ;",
  "si tu as dit avoir 18 ans ou plus, pour pouvoir écrire aux amis ;",
  "En ville, on parle avec des phrases prêtes. Seules les personnes de 18 ans ou plus écrivent avec leurs propres mots, et seulement à un ami qui les a aussi.",
  "Bac",
@@ -5827,5 +5827,6 @@
  "Que des coquilles. Demain, l'écureuil cachera autre chose.",
  "L'écureuil l'a caché ici, puis l'a oublié.",
  "Endormi sur la pierre encore tiède de soleil.",
- "Un pied, puis l'autre. La danse du sol chaud !"
+ "Un pied, puis l'autre. La danse du sol chaud !",
+ "Ce que tu as vendu, acheté ou demandé au marché part après 60 jours. Les points du mois et les votes, après 3 mois. Les fouilles du mystère, après 2 mois, et qui l'a résolu, après 13 mois. La maison offerte, 30 jours après sa remise."
 ]

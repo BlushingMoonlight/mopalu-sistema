@@ -1791,7 +1791,7 @@
  "Eliminare l'account?",
  "Elimina il mio account",
  "Elimina il mio account",
- "Le conversazioni passano dal server e non vengono conservate, tranne in una segnalazione. L'indirizzo internet serve sul momento, contro gli abusi, e il gioco non lo conserva.",
+ "Le conversazioni passano dal server e non vengono conservate, tranne in una segnalazione. Le ultime frasi restano solo nella memoria del server fino a 10 minuti dopo che la persona è uscita, perché la segnalazione non arrivi vuota. L'indirizzo internet serve sul momento, contro gli abusi, e il gioco non lo conserva.",
  "Le copie di sicurezza del server possono impiegare altri 30 giorni a sparire.",
  "Blocca",
  "Bloccare {0}?",
@@ -4854,10 +4854,10 @@
  "Solo dai 18 anni in su e solo tra amici.",
  "Ho 18 anni o più",
  "Account eliminato. Ne nasce uno nuovo alla prossima visita in città.",
- "In vigore dal 30 dicembre 2026. Il gioco è gratis, non ha pubblicità e non vende nessun dato.",
+ "In vigore dal 1° gennaio 2027. Il gioco è gratis, non ha pubblicità e non vende nessun dato.",
  "il tuo paese, se vuoi dirlo, e le decorazioni della tua porta, che gli altri giocatori vedono;",
  "ciò che hai messo in vendita o chiesto al mercato, i pezzi rari che hai trovato, con sopra il tuo nome di giocatore, i tuoi punti del mese e i tuoi voti;",
- "la casa che hai iscritto al tema della settimana, per quattro settimane;",
+ "la casa che hai iscritto al tema della settimana, fino a quattro settimane dopo la fine del tema;",
  "se hai detto di avere 18 anni o più, per poter scrivere agli amici;",
  "In città si parla con frasi pronte. Solo chi ha 18 anni o più scrive con parole sue, e solo a un amico che li ha anche lui.",
  "Traghetto",
@@ -5827,5 +5827,6 @@
  "Solo gusci. Domani lo scoiattolo nasconde altro.",
  "Lo scoiattolo l'ha messo qui e se n'è scordato.",
  "Dorme sulla pietra, ancora calda di sole.",
- "Un piede, poi l'altro. La danza del suolo caldo!"
+ "Un piede, poi l'altro. La danza del suolo caldo!",
+ "Ciò che hai venduto, comprato o chiesto al mercato sparisce dopo 60 giorni. I punti del mese e i voti, dopo 3 mesi. Gli scavi del mistero, dopo 2 mesi, e chi l'ha risolto, dopo 13 mesi. La casa donata, 30 giorni dopo la consegna."
 ]

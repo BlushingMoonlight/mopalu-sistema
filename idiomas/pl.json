@@ -1791,7 +1791,7 @@
  "Usunąć konto?",
  "Usuń moje konto",
  "Usuń moje konto",
- "Rozmowy przechodzą przez serwer i nie są zapisywane, chyba że w zgłoszeniu. Adres internetowy służy tylko chwilowo, przeciw nadużyciom, a gra go nie zapisuje.",
+ "Rozmowy przechodzą przez serwer i nie są zapisywane, chyba że w zgłoszeniu. Ostatnie wypowiedzi zostają tylko w pamięci serwera do 10 minut po wyjściu tej osoby, żeby zgłoszenie nie było puste. Adres internetowy służy tylko chwilowo, przeciw nadużyciom, a gra go nie zapisuje.",
  "Kopie zapasowe serwera mogą znikać jeszcze przez 30 dni.",
  "Zablokuj",
  "Zablokować: {0}?",
@@ -4854,10 +4854,10 @@
  "Tylko od 18 lat i tylko między przyjaciółmi.",
  "Mam 18 lat lub więcej",
  "Konto usunięte. Nowe powstanie przy następnej wizycie w mieście.",
- "Obowiązuje od 30 grudnia 2026. Gra jest darmowa, nie ma reklam i nie sprzedaje żadnych danych.",
+ "Obowiązuje od 1 stycznia 2027. Gra jest darmowa, nie ma reklam i nie sprzedaje żadnych danych.",
  "twój kraj, jeśli zechcesz go podać, i ozdoby twoich drzwi, które widzą inni gracze;",
  "to, co wystawiasz lub o co prosisz na targu, znalezione rzadkie przedmioty z twoją nazwą gracza, twoje punkty miesiąca i głosy;",
- "dom zgłoszony do tematu tygodnia, przez cztery tygodnie;",
+ "dom zgłoszony do tematu tygodnia, do czterech tygodni po zakończeniu tematu;",
  "informację, że masz co najmniej 18 lat, jeśli ją podasz, aby móc pisać do przyjaciół;",
  "W mieście rozmawia się gotowymi zdaniami. Własnymi słowami piszą tylko osoby od 18 lat, i tylko do przyjaciela, który też ma tyle lat.",
  "Prom",
@@ -5827,5 +5827,6 @@
  "Same łupiny. Jutro wiewiórka schowa coś innego.",
  "Wiewiórka schowała to tutaj i zapomniała.",
  "Śpi na kamieniu, wciąż ciepłym od słońca.",
- "Jedna noga, potem druga. Taniec na gorącej ziemi!"
+ "Jedna noga, potem druga. Taniec na gorącej ziemi!",
+ "To, co sprzedano, kupiono lub o co proszono na targu, znika po 60 dniach. Punkty miesiąca i głosy po 3 miesiącach. Kopania w tajemnicy po 2 miesiącach, a kto ją rozwiązał, po 13 miesiącach. Podarowany dom znika 30 dni po przekazaniu."
 ]
