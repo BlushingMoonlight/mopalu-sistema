@@ -271,6 +271,21 @@ await caso('com menos de 18, só passeia até o responsável liberar o contato',
   for (let i = 0; i < 8; i++) j.manda('contato', 1); j.manda('contato', 0); await dorme(200); assert.equal(j.tem('contato').at(-1)[1], 0, 'desligar vale sempre');
   await dorme(6500); k.manda('visita', j.id); assert.equal((await k.espera('nao'))[1], 'longe'); j.ws.close(); k.ws.close();
 });
+await caso('a denúncia nunca se perde calada, e todo pedido recusado tem resposta', async () => {
+  const d = await jogador({n: 'VITIMA'}), l = []; for (const n of ['R1X', 'R2X', 'R3X', 'R4X', 'R5X']) l.push(await jogador({n})); await dorme(600); const conta = async id => (await banco.q('SELECT falas FROM denuncia WHERE contra = $1', [id]));
+  // Quem acabou de gastar os pedidos ainda denuncia, e mais de três de uma vez: a pessoa também some da tela.
+  for (const p of l) d.manda('amigo', 'pedir', p.id); d.manda('amigo', 'pedir', l[0].id); d.limpa(); d.manda('visita', l[0].id); assert.deepEqual(await d.espera('nao'), ['nao', 'calma']);
+  for (const p of l.slice(0, 4)) { d.manda('denuncia', p.id, 'incomoda'); await d.espera('denunciou'); assert.equal((await conta(p.id)).length, 1); assert.equal((await banco.q('SELECT 1 FROM bloqueio WHERE de = $1 AND para = $2', [d.id, p.id])).length, 1); }
+  d.manda('amigo', 'pedir', 'ninguem'); assert.equal((await d.espera('nao'))[0], 'nao');
+  // Quem foi denunciado religou antes de a ligação velha cair: as falas dele continuam indo junto.
+  const r = l[4]; r.manda('frase', 3); await d.espera('frase'); const r2 = await jogador({n: 'R5X', j: 'RELIGA'}, r.c); await r.fechou; d.manda('denuncia', r.id, 'fala'); await d.espera('denunciou'); assert.ok((await conta(r.id))[0].falas.includes('frase 3'), 'a denúncia chegou sem as falas');
+  for (const p of [d, r2, ...l]) p.ws.close(); await dorme(100);
+});
+await caso('cada conta pesa uma vez: uma só, religando, não cala ninguém', async () => {
+  const alvo = await jogador({n: 'PESOA'}), eu = {n: 'PESOB', j: 'PESOB'}, l = [await jogador(eu)]; await dorme(600); await banco.q("UPDATE conta SET criada = now() - interval '2 days' WHERE id = $1", [l[0].id]);
+  for (let i = 0; i < 3; i++) { if (i) { l.push(await jogador(eu, l[0].c)); await l[i - 1].fechou; } l[i].manda('denuncia', alvo.id, 'fala'); await l[i].espera('denunciou'); }
+  await dorme(100); assert.equal(alvo.tem('calado').length, 0, 'uma conta sozinha calou alguém'); assert.equal((await banco.q('SELECT silencio_ate FROM conta WHERE id = $1', [alvo.id]))[0].silencio_ate, null); alvo.ws.close(); l[2].ws.close(); await dorme(100);
+});
 await caso('quem denunciou fica sabendo, e quem ficou calado pede revisão', async () => {
   const alvo = await jogador({n: 'CHATO'}), l = []; for (const n of ['D1', 'D2', 'D3']) l.push(await jogador({n: n + 'X'})); await dorme(600); await banco.q("UPDATE conta SET criada = now() - interval '2 days' WHERE id = ANY($1)", [l.map(p => p.id)]);
   l[0].manda('denuncia', alvo.id, 'fala'); await l[0].espera('denunciou'); const c = l[0].c; l[0].ws.close(); for (const p of l.slice(1)) { p.manda('denuncia', alvo.id, 'fala'); await p.espera('denunciou'); } await alvo.espera('calado'); await l[2].espera('retorno');
