@@ -130,7 +130,8 @@ O ponto fraco: a idade e o responsável são declarados, sem documento, e o dia 
 ## Limites
 
 20 cartas por dia, 3 para a mesma pessoa e um presente por amigo; uma casa doada por semana; 100 amigos; 3 visitas ao mesmo tempo. Quem abre a
-conta em outro aparelho sai do primeiro. Conta parada há 18 meses é apagada.
+conta em outro aparelho sai do primeiro. Uma rede cria até 20 contas por hora e 60 por dia; a cópia do jogo tem até 200 mil letras, e poucas sobem ao mesmo
+tempo: a que não couber vai na próxima vez. O nome não leva telefone nem nome de aplicativo de conversa, e quem confere é também o servidor. Conta parada há 18 meses é apagada.
 
 ## Minha conta
 

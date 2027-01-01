@@ -16,7 +16,7 @@ flowchart TD
 
 O nome procurado casa no idioma de quem procura. Escolher o vendedor mostra só a banca dele. A oferta mostra as últimas cinco vendas. São até 8 bancas abertas e 20 anúncios novos por dia.
 O limite de preço cresce com o nível, e conta nova não alcança preço alto. Na primeira semana a conta gasta aos poucos: 1000 moedas no primeiro dia e mais
-1000 a cada dia. O servidor não sabe se um móvel comum foi mesmo comprado na loja: por
+1000 a cada dia, somando o que compra e o que paga em pedido de ajuda. O servidor não sabe se um móvel comum foi mesmo comprado na loja: por
 isso só a peça rara tem garantia de ser única.
 
 ## Pedir e dar ajuda
@@ -38,6 +38,8 @@ flowchart LR
 ```
 
 São 16 desenhos: 3 com uma só no mundo, 5 com 10 e 8 com 50. O nome de quem achou fica na peça depois de vendida; quem apaga a conta some dela.
+A sorte só é tirada com 3 dias de conta, e as contas de uma mesma rede dividem 120 tentativas por dia; quem passa disso não é avisado, como em
+qualquer tentativa sem nada.
 Cada lenda resolvida dá uma chance em doze de achar uma, uma vez por lenda, uma
 lenda por dia e só com 3 dias de conta; as outras esperam a vez.
 Sem o servidor confirmar, a peça não aparece em casa nem na visita.
@@ -54,6 +56,7 @@ Sem o servidor confirmar, a peça não aparece em casa nem na visita.
 | Tema da semana | A casa inscrita, com até cinco votos por pessoa | 300, 200 e 100 moedas e insígnia; o primeiro leva uma peça das que existem em dez |
 | Mistério do mês ([`novidades.md`](novidades.md)) | Cavar nas terras do leste, cinco vezes por dia | 200 moedas e insígnia; o primeiro leva uma peça única |
 
+O voto de conta com menos de 3 dias é aceito, mas não conta para o pódio do tema nem para a casa mais querida.
 Quem ficou fora recebe quando volta: o pódio do mês espera três meses, e o do tema, quatro semanas.
 O mês vira no dia 1º e a semana na segunda-feira, à meia-noite de Brasília.
 
