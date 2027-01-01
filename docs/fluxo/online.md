@@ -66,6 +66,8 @@ flowchart LR
   perfil --> bloqueia[Bloquear ou denunciar] --> some[Um some para o outro]
 ```
 
+Pedido que não passa (amizade, campainha, casamento, revisão ou denúncia em excesso) sempre tem resposta na tela. A denúncia tem um limite só dela (DEC-049).
+
 ## Com menos de 18 anos
 
 ```mermaid

@@ -3,7 +3,14 @@
 Toda decisão local do Mopalu, da mais nova para a mais antiga. O próximo número entra **no topo**; decisão que muda outra marca a
 antiga como "substituída por DEC-NNN". Em assunto transversal, o ADR dos "Padrões da operação" vence a DEC.
 
-Próximo número livre: **DEC-049**.
+Próximo número livre: **DEC-050**.
+
+## DEC-049 — A denúncia tem o limite dela, e todo pedido recusado tem resposta
+
+31/12/2026. A denúncia gastava o mesmo limite dos pedidos de amizade, visita e casamento. Quem tinha acabado de pedir várias coisas, ou denunciava a quarta pessoa em seguida, apertava o botão e nada acontecia: nem denúncia, nem
+bloqueio, nem aviso. Agora ela tem um limite só dela, de 12 seguidas e mais uma a cada 6 segundos, e, passando disso, o jogo avisa. O pedido de amizade, a campainha, o pedido de casamento e a revisão também respondem quando não
+passam; antes a tela dizia "Pedido enviado." e o pedido não tinha ido. E quem religa antes de a ligação velha cair leva junto as últimas falas e quem viu, para a denúncia não chegar vazia. Os textos são os que o jogo já tinha, então vale também
+para quem está no aplicativo antigo. Nada novo é guardado.
 
 ## DEC-048 — O paredão da montanha barra
 
