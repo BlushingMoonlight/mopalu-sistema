@@ -38,6 +38,7 @@ export function criarOnline(banco, {chat = false, dono: donoNome = '', bicho: do
 
   // ---------- pedidos comuns ----------
   const corpo = (p, max) => new Promise((ok, nao) => {
+    if (p.destroyed) return nao(erro(400, 'parou no meio'));                                // caiu antes de chegar aqui: o 'close' já passou
     let n = 0; const l = [];
     p.on('data', d => { n += d.length; if (n > max) { nao(Object.assign(new Error('grande demais'), {st: 413})); p.destroy(); } else l.push(d); });
     p.on('end', () => { try { const o = l.length ? JSON.parse(Buffer.concat(l).toString('utf8')) : {}; ok(o && typeof o === 'object' ? o : {}); } catch { nao(Object.assign(new Error('não entendi'), {st: 400})); } });

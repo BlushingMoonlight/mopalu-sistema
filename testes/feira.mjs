@@ -97,8 +97,17 @@ await caso('conta nova gasta aos poucos também no pedido de ajuda, e uma rede t
   await idade('4 days', N); await banco.q('DELETE FROM sorte'); N.limpa(); const de = {'x-forwarded-for': '10.9.9.9'}, lig = [];
   for (let k = 0; k < 2; k++) { const c = k ? await (await fetch(`http://127.0.0.1:${porta}/api/conta`, {method: 'POST', headers: de})).json() : N.c; if (!k) { N.ws.close(); await dorme(120); } lig.push(c); }
   await banco.q("UPDATE conta SET criada = now() - interval '4 days' WHERE id = ANY($1)", [lig.map(c => c.id)]); LIMITE.sorteRede = 3;
-  for (const [k, c] of lig.entries()) { const ws = new WebSocket(`ws://127.0.0.1:${porta}/online`, {headers: de}); await new Promise(ok => ws.on('open', ok)); ws.send(JSON.stringify(['ola', {v: 2, f: 18, ...c, eu: eu({j: 'REDE' + k, n: 'BREDE' + k}), x: 22, y: 24}])); await dorme(200); for (let i = 0; i < 2; i++) ws.send('["sorte"]'); await dorme(150); ws.close(); }
-  LIMITE.sorteRede = 120; assert.equal((await banco.q('SELECT sum(n)::int AS n FROM sorte'))[0].n, 3, 'as contas de uma rede somam'); await banco.q('DELETE FROM conta WHERE id = ANY($1)', [lig.map(c => c.id)]);
+  // Cada tentativa que vale tira um número do `sorte`: o que saiu de lá é o que a rede deixou sortear.
+  const tenta = async (k, n) => { const ws = new WebSocket(`ws://127.0.0.1:${porta}/online`, {headers: de}); await new Promise(ok => ws.on('open', ok)); ws.send(JSON.stringify(['ola', {v: 2, f: 18, ...lig[k], eu: eu({j: 'REDE' + k, n: 'BREDE' + k}), x: 22, y: 24}])); await dorme(200); sorte = Array(50).fill(.999); for (let i = 0; i < n; i++) ws.send('["sorte"]'); await dorme(150); ws.close(); const foi = 50 - sorte.length; sorte = []; return foi; };
+  await banco.q('INSERT INTO sorte (conta, dia, n) VALUES ($1, $2::date, $3)', [lig[0].id, new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10), REGRA.tentativas]);
+  assert.equal(await tenta(0, 5), 0, 'já passou das dele'); assert.equal(await tenta(1, 2), 2, 'e não gastou as da outra conta da rede');
+  await banco.q('DELETE FROM sorte'); assert.equal(await tenta(0, 2), 1, 'as contas de uma rede somam'); LIMITE.sorteRede = 120; await banco.q('DELETE FROM conta WHERE id = ANY($1)', [lig.map(c => c.id)]);
+});
+await caso('envio que cai enquanto o banco responde devolve o lugar', async () => {
+  const lento = criarOnline({...banco, q: async (...a) => { await dorme(80); return banco.q(...a); }}), h2 = http.createServer((p, r) => lento.api(p).then(([st, cab, c]) => { if (!r.destroyed) { r.writeHead(st, cab); r.end(c); } }));
+  await new Promise(ok => h2.listen(0, ok)); const u = `http://127.0.0.1:${h2.address().port}/api/jogo`, cab = {'x-forwarded-for': '10.9.9.8', authorization: `Bearer ${A.id}.${A.c.chave}`};
+  for (let i = 0; i < LIMITE.copiasRede + 1; i++) { const r = http.request(u, {method: 'PUT', headers: {...cab, 'content-length': 50_000}}); r.on('error', () => {}); r.write('{'); await dorme(30); r.destroy(); }
+  await dorme(200); assert.equal((await fetch(u, {method: 'PUT', headers: cab, body: '{"jogo":"{}"}'})).status, 200); lento.fim(); h2.closeAllConnections(); h2.close();
 });
 await caso('gostar da casa só depois de visitar', async () => { B.limpa(); B.manda('gostei', A.id); await dorme(120); assert.equal(B.tem('votou').length, 0); assert.equal((await banco.q("SELECT 1 FROM placar WHERE tipo = 'casa'")).length, 0); });
 await caso('casa de aluguel: divide, cobra todos ou ninguém, enche e tem fila', async () => {

@@ -129,10 +129,10 @@ export function criarFeira({q, tx, cofre, on, ve, amigos, viuCasa, sorteia = () 
     }),
     /** Achou alguma coisa no jogo: tenta a sorte. Quem sorteia é o servidor. */
     sorte: p => emFila(async () => {
-      if (!p.sorte.usa() || !await madura(p.id) || !sobraRede(p)) return;
+      if (!p.sorte.usa() || !await madura(p.id)) return;
       const dia = new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 10);
       const [s] = await q('INSERT INTO sorte AS s (conta, dia, n) VALUES ($1, $2::date, 1) ON CONFLICT (conta) DO UPDATE SET dia = $2::date, n = CASE WHEN s.dia = $2::date THEN s.n + 1 ELSE 1 END RETURNING n', [p.id, dia]);
-      if (s.n > REGRA.tentativas) return;
+      if (s.n > REGRA.tentativas || !sobraRede(p)) return;                       // a da rede só conta a que ainda é dele
       let v = sorteia(), qual = 0; for (const [n, c] of CHANCE) { if (v < c) { qual = n; break; } v -= c; } if (!qual) return;
       await entrega(p, qual);
     }),
