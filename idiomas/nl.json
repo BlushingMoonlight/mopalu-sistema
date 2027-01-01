@@ -1791,7 +1791,7 @@
  "Account verwijderen?",
  "Mijn account verwijderen",
  "Mijn account verwijderen",
- "Gesprekken gaan via de server en worden niet bewaard, behalve in een melding. Het internetadres wordt alleen op dat moment gebruikt, tegen misbruik, en het spel bewaart het niet.",
+ "Gesprekken gaan via de server en worden niet bewaard, behalve in een melding. De laatste zinnen blijven alleen in het geheugen van de server, tot 10 minuten nadat de persoon weggaat, zodat een melding niet leeg aankomt. Het internetadres wordt alleen op dat moment gebruikt, tegen misbruik, en het spel bewaart het niet.",
  "Back-ups van de server kunnen nog 30 dagen langer blijven.",
  "Blokkeren",
  "{0} blokkeren?",
@@ -4854,10 +4854,10 @@
  "Alleen voor 18 jaar en ouder, en alleen tussen vrienden.",
  "Ik ben 18 of ouder",
  "Account verwijderd. Bij je volgende bezoek aan de stad komt er een nieuw.",
- "Geldig sinds 30 december 2026. Het spel is gratis, heeft geen reclame en verkoopt geen gegevens.",
+ "Geldig sinds 1 januari 2027. Het spel is gratis, heeft geen reclame en verkoopt geen gegevens.",
  "je land, als je dat wilt vertellen, en de versiering van je deur, die andere spelers zien;",
  "wat je op de markt te koop zette of vroeg, de zeldzame stukken die je vond, met je spelersnaam erop, je maandpunten en je stemmen;",
- "het huis dat je voor het weekthema aanmeldde, vier weken lang;",
+ "het huis dat je voor het weekthema aanmeldde, tot vier weken nadat het thema is afgelopen;",
  "of je hebt gezegd dat je 18 of ouder bent, zodat je vrienden kunt schrijven;",
  "In de stad praat je met vaste zinnen. Alleen wie 18 of ouder is, schrijft in eigen woorden, en alleen aan een vriend die dat ook is.",
  "Veerboot",
@@ -5827,5 +5827,6 @@
  "Alleen doppen. Morgen verstopt de eekhoorn iets anders.",
  "De eekhoorn verstopte het hier en vergat het.",
  "Slaapt op de steen, nog warm van de zon.",
- "Eén voet, dan de andere. De dans van de hete grond!"
+ "Eén voet, dan de andere. De dans van de hete grond!",
+ "Wat je op de markt verkocht, kocht of vroeg, verdwijnt 60 dagen na de afsluiting, en het vakantiehuis 60 dagen na het einde van de huur. De maandpunten en stemmen na 3 maanden. De graafpogingen bij het mysterie na 2 maanden, en wie het oploste na 13 maanden. Een weggegeven huis binnen 30 dagen na de overdracht."
 ]

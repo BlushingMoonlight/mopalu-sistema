@@ -1791,7 +1791,7 @@
  "Konto löschen?",
  "Mein Konto löschen",
  "Mein Konto löschen",
- "Gespräche laufen über den Server und werden nicht gespeichert, außer in einer Meldung. Die Internetadresse dient nur im Moment dem Schutz vor Missbrauch, das Spiel speichert sie nicht.",
+ "Gespräche laufen über den Server und werden nicht gespeichert, außer in einer Meldung. Die letzten Sätze bleiben nur im Arbeitsspeicher des Servers, bis zu 10 Minuten nachdem die Person gegangen ist, damit eine Meldung nicht leer ankommt. Die Internetadresse dient nur im Moment dem Schutz vor Missbrauch, das Spiel speichert sie nicht.",
  "Sicherungen des Servers können weitere 30 Tage bestehen.",
  "Blockieren",
  "{0} blockieren?",
@@ -4854,10 +4854,10 @@
  "Nur ab 18 Jahren und nur unter Freunden.",
  "Ich bin 18 oder älter",
  "Konto gelöscht. Beim nächsten Stadtbesuch entsteht ein neues.",
- "Gültig seit dem 30. Dezember 2026. Das Spiel ist kostenlos, hat keine Werbung und verkauft keine Daten.",
+ "Gültig seit dem 1. Januar 2027. Das Spiel ist kostenlos, hat keine Werbung und verkauft keine Daten.",
  "dein Land, wenn du es verraten möchtest, und den Schmuck deiner Tür, den andere Spieler sehen;",
  "was du auf dem Markt angeboten oder gesucht hast, die seltenen Stücke, die du gefunden hast, mit deinem Spielernamen darauf, deine Monatspunkte und deine Stimmen;",
- "das Haus, das du zum Wochenthema angemeldet hast, vier Wochen lang;",
+ "das Haus, das du zum Wochenthema angemeldet hast, bis vier Wochen nach dem Ende des Themas;",
  "ob du angegeben hast, 18 oder älter zu sein, damit du Freunden schreiben kannst;",
  "In der Stadt redet man mit fertigen Sätzen. Nur wer 18 oder älter ist, schreibt mit eigenen Worten, und nur an einen Freund, der es auch ist.",
  "Fähre",
@@ -5827,5 +5827,6 @@
  "Nur Schalen. Morgen versteckt das Eichhörnchen etwas Neues.",
  "Das Eichhörnchen hat es hier versteckt und vergessen.",
  "Schläft auf dem Stein, der noch warm von der Sonne ist.",
- "Ein Fuß, dann der andere. Der Tanz auf heißem Boden!"
+ "Ein Fuß, dann der andere. Der Tanz auf heißem Boden!",
+ "Was du auf dem Markt verkauft, gekauft oder gesucht hast, verschwindet 60 Tage nach dem Abschluss, das Ferienhaus 60 Tage nach dem Ende der Miete. Monatspunkte und Stimmen nach 3 Monaten. Grabungen beim Rätsel nach 2 Monaten, und wer es gelöst hat, nach 13 Monaten. Ein verschenktes Haus spätestens 30 Tage nach der Übergabe."
 ]

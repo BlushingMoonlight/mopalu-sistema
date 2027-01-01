@@ -1791,7 +1791,7 @@
  "Apagar a conta?",
  "Apagar a minha conta",
  "Apagar minha conta",
- "As conversas passam pelo servidor e não ficam guardadas, a não ser numa denúncia. O endereço de internet é usado na hora, contra abuso, e não é guardado pelo jogo.",
+ "As conversas passam pelo servidor e não ficam guardadas, a não ser numa denúncia. As últimas falas ficam só na memória do servidor por até 10 minutos depois que a pessoa sai, para a denúncia não chegar vazia. O endereço de internet é usado na hora, contra abuso, e não é guardado pelo jogo.",
  "As cópias de segurança do servidor podem levar mais 30 dias para sumir.",
  "Bloquear",
  "Bloquear {0}?",
@@ -4854,10 +4854,10 @@
  "Só para maiores de 18 anos, e só entre amigos.",
  "Tenho 18 anos ou mais",
  "Conta apagada. Uma nova nasce na próxima ida à cidade.",
- "Vale desde 30 de dezembro de 2026. O jogo é grátis, não tem anúncio e não vende dado nenhum.",
+ "Vale desde 1º de janeiro de 2027. O jogo é grátis, não tem anúncio e não vende dado nenhum.",
  "o seu país, se você quiser contar, e os enfeites da sua porta, que os outros jogadores veem;",
  "o que você pôs à venda ou pediu na feira, as peças raras que achou, com o seu nome de jogador nelas, os seus pontos do mês e os seus votos;",
- "a casa que você inscreveu no tema da semana, por quatro semanas;",
+ "a casa que você inscreveu no tema da semana, até quatro semanas depois de o tema acabar;",
  "se você disse que tem 18 anos ou mais, para poder escrever aos amigos;",
  "Na cidade, a conversa é por frases prontas. Só quem tem 18 anos ou mais escreve com as próprias palavras, e só para um amigo que também tem.",
  "Barca",
@@ -5827,5 +5827,6 @@
  "Só cascas. Amanhã o esquilo esconde outra coisa.",
  "O esquilo guardou aqui e esqueceu.",
  "Dormindo na pedra, que ainda guarda o sol.",
- "Um pé, depois o outro. A dança do chão quente!"
+ "Um pé, depois o outro. A dança do chão quente!",
+ "O que você vendeu, comprou ou pediu na feira sai 60 dias depois de encerrado, e a casa de férias, 60 dias depois do fim do aluguel. Os pontos do mês e os votos, em 3 meses. As cavadas do mistério, em 2 meses, e quem resolveu, em 13 meses. A casa doada, em até 30 dias depois de entregue."
 ]

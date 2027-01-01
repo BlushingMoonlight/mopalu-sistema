@@ -25,7 +25,7 @@ class PorRede {
   usa(k, q) { let b = this.m.get(k); if (!b) { if (this.m.size > 20_000) this.m.clear(); this.m.set(k, b = new Balde(this.por, this.folga)); } return b.usa(q); }
 }
 
-export function criarOnline(banco, {chat = false, dono: donoNome = '', bicho: donoBicho = '', aoApagar, sorteia, horaEvento, hojeEvento} = {}) {
+export function criarOnline(banco, {chat = false, dono: donoNome = '', bicho: donoBicho = '', aoApagar, sorteia, horaEvento, hojeEvento, guardaFalas = 10 * 60_000} = {}) {
   const {q, tx} = banco, sal = crypto.randomBytes(16);
   const rede = p => resumo(Buffer.concat([sal, Buffer.from(String(p.headers['x-forwarded-for'] ?? p.socket.remoteAddress).split(',').at(-1).trim())])).toString('base64url').slice(0, 16);
   const novas = new PorRede(20 / 3600, 20), codigos = new PorRede(10 / 3600, 10), envios = new PorRede(1 / 20, 15), falhas = new PorRede(1 / 10, 10), usos = new PorRede(1 / 10, 10), nomes = new PorRede(1, 40);
@@ -117,7 +117,7 @@ export function criarOnline(banco, {chat = false, dono: donoNome = '', bicho: do
   };
   /** Apaga a conta; a casa que ela ainda não tinha aceitado volta para o dono. */
   async function apaga(id) {
-    aoApagar?.(id); porId.get(id)?.fecha(4002);
+    aoApagar?.(id); esqueceFalas(id); const p = porId.get(id); if (p) { p.apagada = true; p.fecha(4002); }
     const l = await q("UPDATE doacao SET estado = 'volta' WHERE para = $1 AND estado = 'espera' RETURNING de", [id]); await q('DELETE FROM conta WHERE id = $1', [id]); await aluguel.orfaos(); predio.esquece([id]);
     for (const {de} of l) if (on(de)) await mandaCorreio(on(de));
   }
@@ -160,6 +160,10 @@ export function criarOnline(banco, {chat = false, dono: donoNome = '', bicho: do
   const viu = (a, b) => { if (a.viu.size < 3000) a.viu.add(b.id); };
   const calado = p => p.silencio > Date.now();
   const on = id => porId.get(id);
+  // As últimas falas de quem saiu: só na memória, por até 10 minutos, para a denúncia (docs/fluxo/online.md). O prazo está na página de privacidade.
+  const saiu = new Map();
+  const esqueceFalas = id => { const s = saiu.get(id); if (!s) return null; clearTimeout(s.fim); saiu.delete(id); return s.falas; };
+  const guarda = p => { esqueceFalas(p.id); if (p.falas.length && !p.apagada) saiu.set(p.id, {n: p.eu?.n, falas: p.falas, fim: setTimeout(() => saiu.delete(p.id), guardaFalas).unref()}); };
   /** Refaz a lista de quem `p` vê: no mesmo espaço, na rua até 24 passos (30 para sair, para não piscar), amigo primeiro. */
   function olha(p) {
     const l = [];
@@ -419,7 +423,7 @@ export function criarOnline(banco, {chat = false, dono: donoNome = '', bicho: do
     async denuncia(p, id, motivo) {
       if (typeof id !== 'string' || id === p.id || !R.MOTIVOS.includes(motivo)) return; if (!p.avisa.usa()) return p.manda(['nao', 'calma']); const o = on(id);
       const [ja] = await q("SELECT 1 FROM denuncia WHERE de = $1 AND contra = $2 AND criada > now() - interval '24 hours'", [p.id, id]);
-      if (!ja) await q('INSERT INTO denuncia (de, contra, motivo, falas) SELECT $1, id, $3, $4 FROM conta WHERE id = $2', [p.id, id, motivo, JSON.stringify([...(o ? [o.eu?.n] : []), ...(o?.falas ?? [])])]);
+      if (!ja) await q('INSERT INTO denuncia (de, contra, motivo, falas) SELECT $1, id, $3, $4 FROM conta WHERE id = $2', [p.id, id, motivo, JSON.stringify(o ? [o.eu?.n, ...o.falas] : saiu.has(id) ? [saiu.get(id).n, ...saiu.get(id).falas] : [])]);
       // Três pessoas em um dia: a conta fica um dia sem falar, até alguém olhar. Só pesa quem esteve com ela, tem conta há mais de um dia e
       // está em outra rede, e cada conta pesa uma vez: uma pessoa com três contas não cala ninguém. A denúncia fica guardada de qualquer jeito.
       const [eu] = await q("SELECT 1 FROM conta WHERE id = $1 AND criada < now() - interval '1 day'", [p.id]);
@@ -452,7 +456,7 @@ export function criarOnline(banco, {chat = false, dono: donoNome = '', bicho: do
       espera++; fila = fila.then(async () => { if (!p) { if (m[0] === 'ola') p = await chega(ws, m[1]); return; } if (Object.hasOwn(fazer, m[0]) && porId.get(p.id) === p) { if (fechado(p, m)) return p.manda(['nao', 'resp']); await fazer[m[0]](p, ...m.slice(1, 7)); } }).catch(e => console.error('online:', m[0], e.message)).finally(() => { espera--; });
     });
     ws.abuso = 0;
-    ws.on('close', () => { clearTimeout(prazo); fila = fila.then(() => { if (!p) return; saiCasa(p); if (porId.get(p.id) !== p) return; some(p); porId.delete(p.id); predio.mudou(p); avisaAmigos(p, ['amigoOff', p.id]); return q('UPDATE conta SET vista = now() WHERE id = $1', [p.id]); }).catch(() => {}); });
+    ws.on('close', () => { clearTimeout(prazo); fila = fila.then(() => { if (!p) return; saiCasa(p); if (porId.get(p.id) !== p) return; some(p); porId.delete(p.id); guarda(p); predio.mudou(p); avisaAmigos(p, ['amigoOff', p.id]); return q('UPDATE conta SET vista = now() WHERE id = $1', [p.id]); }).catch(() => {}); });
     async function chega(ws, o) {
       const eu = R.bicho(o?.eu), c = await quem(o?.id, o?.chave);
       if (!c) return void ws.close(4401); if (!eu || !R.lugar(o.x, o.y) || o.v !== 2) return void ws.close(4400);
@@ -470,7 +474,7 @@ export function criarOnline(banco, {chat = false, dono: donoNome = '', bicho: do
       await q('UPDATE conta SET eu = $2, vista = now() WHERE id = $1', [p.id, eu]); await predio.emFila(() => predio.chega(p));
       clearTimeout(prazo); if (ws.readyState !== 1) return null;
       if (lotada(p.id, eu.j)) return void ws.close(4005);
-      const velho = porId.get(p.id); if (velho && o.so === 1) return void ws.close(4006); if (velho) { /* a mesma pessoa religou: as últimas falas dela e quem ela viu vêm junto, para a denúncia não chegar vazia */ p.falas = velho.falas; p.viu = velho.viu; saiCasa(velho); some(velho); velho.fecha(4001); }
+      const velho = porId.get(p.id); if (velho && o.so === 1) return void ws.close(4006); if (velho) { /* a mesma pessoa religou: as últimas falas dela e quem ela viu vêm junto, para a denúncia não chegar vazia */ p.falas = velho.falas; p.viu = velho.viu; saiCasa(velho); some(velho); velho.fecha(4001); } else p.falas = esqueceFalas(p.id) ?? p.falas;
       porId.set(p.id, p); p.manda(['oi', {id: p.id, chat, adulto: p.adulto ? 1 : 0, gente: porId.size}]); predio.mudou(p); predio.conta(p); aparece(p); avisaAmigos(p, ['amigoOn', p.id, p.eu]); if (calado(p)) p.manda(['calado']); evento.chega(p);
       Promise.all([mandaAmigos(p), mandaCorreio(p), cofre.chega(p), feira.chega(p), aluguel.chega(p), retorno(p)]).catch(e => { console.error('chegada:', e.message); ws.close(1011); });
       return p;

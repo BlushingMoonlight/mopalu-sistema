@@ -281,6 +281,20 @@ await caso('a denúncia nunca se perde calada, e todo pedido recusado tem respos
   const r = l[4]; r.manda('frase', 3); await d.espera('frase'); const r2 = await jogador({n: 'R5X', j: 'RELIGA'}, r.c); await r.fechou; d.manda('denuncia', r.id, 'fala'); await d.espera('denunciou'); assert.ok((await conta(r.id))[0].falas.includes('frase 3'), 'a denúncia chegou sem as falas');
   for (const p of [d, r2, ...l]) p.ws.close(); await dorme(100);
 });
+await caso('quem sai logo depois de falar ainda é denunciado com as falas; passado o prazo, ou apagada a conta, nada fica', async () => {
+  // Um servidor aqui dentro, com o prazo curto.
+  const o = criarOnline(banco, {guardaFalas: 1500}), h = http.createServer((p, r) => o.api(p).then(([st, cab, c]) => { r.writeHead(st, cab); r.end(c); })); h.on('upgrade', o.sobe); await new Promise(ok => h.listen(0, ok)); const url = s.url; s.url = `http://127.0.0.1:${h.address().port}`;
+  try {
+    const d = await jogador({n: 'OUVE'}), f = []; for (const n of ['SAI', 'VOLTA', 'TARDE', 'APAGA']) f.push(await jogador({n})); const [sai, volta, tarde, apaga] = f; await dorme(600);
+    for (const p of f) { p.manda('frase', 3); await d.espera('frase'); }
+    const falas = async p => { d.manda('denuncia', p.id, 'fala'); await d.espera('denunciou'); return (await banco.q('SELECT falas FROM denuncia WHERE contra = $1', [p.id]))[0]?.falas; }, fecha = async p => { p.ws.close(); await p.fechou; await dorme(150); };
+    await fecha(sai); assert.deepEqual(await falas(sai), ['SAI', 'frase 3'], 'a denúncia de quem saiu chegou vazia');
+    await fecha(volta); const v2 = await jogador({n: 'VOLTA'}, volta.c); await dorme(1700); assert.deepEqual(await falas(volta), ['VOLTA', 'frase 3'], 'quem saiu e voltou perdeu as falas');
+    await fecha(tarde); await dorme(1700); assert.deepEqual(await falas(tarde), [], 'as falas passaram do prazo');
+    apaga.manda('frase', 4); await dorme(100); assert.equal((await fetch(s.url + '/api/conta', {method: 'DELETE', headers: {authorization: `Bearer ${apaga.c.id}.${apaga.c.chave}`}})).status, 200); await apaga.fechou; await dorme(150); assert.equal(await falas(apaga), undefined);
+    d.ws.close(); v2.ws.close(); await dorme(150);
+  } finally { o.fim(); h.close(); s.url = url; }
+});
 await caso('cada conta pesa uma vez: uma só, religando, não cala ninguém', async () => {
   const alvo = await jogador({n: 'PESOA'}), eu = {n: 'PESOB', j: 'PESOB'}, l = [await jogador(eu)]; await dorme(600); await banco.q("UPDATE conta SET criada = now() - interval '2 days' WHERE id = $1", [l[0].id]);
   for (let i = 0; i < 3; i++) { if (i) { l.push(await jogador(eu, l[0].c)); await l[i - 1].fechou; } l[i].manda('denuncia', alvo.id, 'fala'); await l[i].espera('denunciou'); }
