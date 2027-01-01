@@ -8,7 +8,7 @@ Próximo número livre: **DEC-051**.
 ## DEC-050 — As últimas falas ficam até 10 minutos na memória, e a Política diz todos os prazos
 
 31/12/2026, decisão do dono. Quando a pessoa sai do online, as últimas 20 falas dela ficam só na memória do servidor por até 10 minutos, para uma denúncia feita logo depois chegar com elas. Não vão para o banco sem denúncia, somem
-se o servidor reinicia e somem na hora se a conta é apagada. A página de privacidade passa a dizer isso e os prazos que faltavam: a feira, os pontos do mês, os votos, o mistério e a casa doada. O prazo da casa inscrita no tema foi
+se o servidor reinicia e somem na hora se a conta é apagada. A página de privacidade passa a dizer isso e os prazos que faltavam: a feira, a casa de férias, os pontos do mês, os votos, o mistério e a casa doada. O prazo da casa inscrita no tema foi
 acertado para o que o servidor já fazia: quatro semanas depois de o tema acabar.
 
 ## DEC-049 — A denúncia tem o limite dela, e todo pedido recusado tem resposta
