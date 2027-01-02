@@ -5828,5 +5828,13 @@
  "L'écureuil l'a caché ici, puis l'a oublié.",
  "Endormi sur la pierre encore tiède de soleil.",
  "Un pied, puis l'autre. La danse du sol chaud !",
- "Ce que tu as vendu, acheté ou demandé au marché part 60 jours après la clôture, et la maison de vacances, 60 jours après la fin de la location. Les points du mois et les votes, après 3 mois. Les fouilles du mystère, après 2 mois, et qui l'a résolu, après 13 mois. La maison offerte, au plus tard 30 jours après sa remise."
+ "Ce que tu as vendu, acheté ou demandé au marché part 60 jours après la clôture, et la maison de vacances, 60 jours après la fin de la location. Les points du mois et les votes, après 3 mois. Les fouilles du mystère, après 2 mois, et qui l'a résolu, après 13 mois. La maison offerte, au plus tard 30 jours après sa remise.",
+ "Heure du coucher",
+ "Tôt",
+ "Normale",
+ "Tard",
+ "[Il|Elle] dort jusqu'à {0}. L'heure du coucher se change dans le Menu.",
+ "Nouveau : [il|elle] se couche maintenant à {0}. Pour changer, ouvre le Menu.",
+ "Pendant son sommeil, [il|elle] ne sort pas et ne joue pas. Se coucher plus tard, c'est aussi se lever plus tard. À partir de 22 h, la lumière oubliée s'éteint toute seule et ne compte pas comme un oubli. L'alerte de sommeil n'arrive que pour un coucher avant 22 h 30.",
+ "La lumière s'est éteinte toute seule"
 ]

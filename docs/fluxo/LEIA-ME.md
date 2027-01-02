@@ -18,7 +18,7 @@ flowchart TD
   cidade --> praia[Praia e ilha]
   cidade --> montanha[Montanha, termas e mina]
   cidade --> leste[Terras do leste e Fundezas] -->|barca| sul[Mar do sul]
-  aparelho -->|botão do menu| folha[Folha: fundo, idioma, som, pausa, hora, ajuda]
+  aparelho -->|botão do menu| folha[Folha: fundo, idioma, hora de dormir, som, pausa, hora, ajuda]
   cidade -->|Start| menu[Menu]
   cidade -->|Select, ou o A quando ele precisa e não há nada por perto| cuidados[Cuidar dele] --> ficha[Ficha dele]
   menu --> ficha
@@ -50,6 +50,31 @@ flowchart LR
 
 Crescer, casar, nascer e se despedir acontecem onde ele estiver: no aparelho ou na cidade. Se houver um jogo aberto na cidade, a
 cena espera ele acabar. A casa, os móveis, os pontos e os amigos passam para a geração seguinte.
+
+### A hora de dormir
+
+```mermaid
+flowchart TD
+  folha[Folha › Hora de dormir] --> escolha
+  opcoes[Cidade: Menu › Opções › Hora de dormir, um toque troca] --> escolha
+  escolha[Cedo, Normal ou Tarde] --> guarda[(Salvo no aparelho)] --> acordado{A hora nova é de ele estar acordado?}
+  acordado -- sim --> levanta[Levanta na hora]
+  acordado -- não --> noite
+  guarda --> noite[Chega a hora: boceja meia hora antes e dorme] --> luz{Apagou a luz?}
+  luz -- sim --> manha[Acorda]
+  luz -- não --> dez{Ele dorme às 22h ou depois?}
+  dez -- sim --> sozinha[Uma hora depois a luz apaga sozinha, sem contar descuido] --> manha
+  dez -- não --> descuido[Uma hora depois conta um descuido] --> manha
+```
+
+| Escolha | Dorme | Acorda |
+| --- | --- | --- |
+| Cedo | Entre 20h e 22h15, conforme a fase | Entre 7h e 10h |
+| Normal, a de quem não escolheu | 23h | Entre 9h e 10h |
+| Tarde | 1h da manhã | Entre 11h e meio-dia |
+
+Da folha são três toques (menu, Hora de dormir, a escolha). Bebê cochila como sempre, e a conta de dono não dorme. Dormindo, a dica diz até que horas. Quem já jogava passa para o Normal: se ele estava dormindo
+na hora de atualizar, continua até a manhã, e a novidade aparece uma vez na tela do aparelho. Nada disso sai do aparelho.
 
 ## Cada parte
 

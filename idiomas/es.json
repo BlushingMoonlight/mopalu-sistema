@@ -5828,5 +5828,13 @@
  "La ardilla lo guardó aquí y lo olvidó.",
  "Durmiendo en la piedra, que aún guarda el sol.",
  "Un pie, luego el otro. ¡El baile del suelo caliente!",
- "Lo que vendiste, compraste o pediste en la feria se borra 60 días después de cerrarse, y la casa de vacaciones, 60 días después del fin del alquiler. Los puntos del mes y los votos, en 3 meses. Las excavaciones del misterio, en 2 meses, y quién lo resolvió, en 13 meses. La casa regalada, hasta 30 días después de entregada."
+ "Lo que vendiste, compraste o pediste en la feria se borra 60 días después de cerrarse, y la casa de vacaciones, 60 días después del fin del alquiler. Los puntos del mes y los votos, en 3 meses. Las excavaciones del misterio, en 2 meses, y quién lo resolvió, en 13 meses. La casa regalada, hasta 30 días después de entregada.",
+ "Hora de dormir",
+ "Temprano",
+ "Normal",
+ "Tarde",
+ "Durmiendo hasta las {0}. La hora de dormir se cambia en el Menú.",
+ "Novedad: ahora se duerme a las {0}. Para cambiarlo, abre el Menú.",
+ "Mientras duerme, no sale de casa ni juega. Quien se duerme más tarde también se despierta más tarde. Desde las 22:00, la luz olvidada se apaga sola y no cuenta como descuido. El aviso de sueño solo llega a quien se duerme antes de las 22:30.",
+ "La luz se apagó sola"
 ]
