@@ -5828,5 +5828,13 @@
  "Wiewiórka schowała to tutaj i zapomniała.",
  "Śpi na kamieniu, wciąż ciepłym od słońca.",
  "Jedna noga, potem druga. Taniec na gorącej ziemi!",
- "To, co sprzedano, kupiono lub o co proszono na targu, znika 60 dni po zamknięciu, a dom wakacyjny 60 dni po końcu najmu. Punkty miesiąca i głosy po 3 miesiącach. Kopania w tajemnicy po 2 miesiącach, a kto ją rozwiązał, po 13 miesiącach. Podarowany dom znika najpóźniej 30 dni po przekazaniu."
+ "To, co sprzedano, kupiono lub o co proszono na targu, znika 60 dni po zamknięciu, a dom wakacyjny 60 dni po końcu najmu. Punkty miesiąca i głosy po 3 miesiącach. Kopania w tajemnicy po 2 miesiącach, a kto ją rozwiązał, po 13 miesiącach. Podarowany dom znika najpóźniej 30 dni po przekazaniu.",
+ "Pora snu",
+ "Wcześnie",
+ "Normalnie",
+ "Późno",
+ "Śpi do {0}. Porę snu zmienisz w Menu.",
+ "Nowość: teraz chodzi spać o {0}. Zmienisz to w Menu.",
+ "Śpiąc, nie wychodzi z domu i nie gra. Kto później chodzi spać, ten też później wstaje. Od 22:00 do 8:00 telefon milczy: zapomniane światło i wezwanie bez odpowiedzi nie liczą się jako zaniedbanie. Powiadomienie o senności przychodzi tylko przy porze snu przed 22:30.",
+ "Światło zgasło samo"
 ]

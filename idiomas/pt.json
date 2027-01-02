@@ -5828,5 +5828,13 @@
  "O esquilo guardou aqui e esqueceu.",
  "Dormindo na pedra, que ainda guarda o sol.",
  "Um pé, depois o outro. A dança do chão quente!",
- "O que você vendeu, comprou ou pediu na feira sai 60 dias depois de encerrado, e a casa de férias, 60 dias depois do fim do aluguel. Os pontos do mês e os votos, em 3 meses. As cavadas do mistério, em 2 meses, e quem resolveu, em 13 meses. A casa doada, em até 30 dias depois de entregue."
+ "O que você vendeu, comprou ou pediu na feira sai 60 dias depois de encerrado, e a casa de férias, 60 dias depois do fim do aluguel. Os pontos do mês e os votos, em 3 meses. As cavadas do mistério, em 2 meses, e quem resolveu, em 13 meses. A casa doada, em até 30 dias depois de entregue.",
+ "Hora de dormir",
+ "Cedo",
+ "Normal",
+ "Tarde",
+ "Dormindo até as {0}. A hora de dormir muda no Menu.",
+ "Novidade: agora [ele|ela] dorme às {0}. Para mudar, abra o Menu.",
+ "Dormindo, [ele|ela] não sai de casa nem joga. Quem dorme mais tarde também acorda mais tarde. Das 22h às 8h o celular não avisa: a luz esquecida e o chamado sem resposta não contam como descuido. O aviso de sono só chega a quem dorme antes das 22h30.",
+ "A luz apagou sozinha"
 ]

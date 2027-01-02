@@ -5828,5 +5828,13 @@
  "The squirrel hid it here and forgot.",
  "Asleep on the stone, still warm from the sun.",
  "One foot, then the other. The hot-ground dance!",
- "What you sold, bought or asked for at the market goes 60 days after it closes, and the vacation house 60 days after the rental ends. Monthly points and votes go after 3 months. Digs in the mystery go after 2 months, and who solved it after 13 months. A house given away goes within 30 days of delivery."
+ "What you sold, bought or asked for at the market goes 60 days after it closes, and the vacation house 60 days after the rental ends. Monthly points and votes go after 3 months. Digs in the mystery go after 2 months, and who solved it after 13 months. A house given away goes within 30 days of delivery.",
+ "Bedtime",
+ "Early",
+ "Normal",
+ "Late",
+ "Sleeping until {0}. You can change bedtime in the Menu.",
+ "New: [he|she] now goes to bed at {0}. To change it, open the Menu.",
+ "While asleep, [he|she] can't go out or play. Going to bed later also means waking up later. From 10 pm to 8 am the phone stays quiet: a forgotten light or an unanswered call doesn't count as neglect. The sleepy alert only comes for bedtimes before 10:30 pm.",
+ "The light went off by itself"
 ]

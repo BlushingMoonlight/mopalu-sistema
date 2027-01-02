@@ -5828,5 +5828,13 @@
  "Lo scoiattolo l'ha messo qui e se n'è scordato.",
  "Dorme sulla pietra, ancora calda di sole.",
  "Un piede, poi l'altro. La danza del suolo caldo!",
- "Ciò che hai venduto, comprato o chiesto al mercato sparisce 60 giorni dopo la chiusura, e la casa vacanza 60 giorni dopo la fine dell'affitto. I punti del mese e i voti, dopo 3 mesi. Gli scavi del mistero, dopo 2 mesi, e chi l'ha risolto, dopo 13 mesi. La casa donata, entro 30 giorni dalla consegna."
+ "Ciò che hai venduto, comprato o chiesto al mercato sparisce 60 giorni dopo la chiusura, e la casa vacanza 60 giorni dopo la fine dell'affitto. I punti del mese e i voti, dopo 3 mesi. Gli scavi del mistero, dopo 2 mesi, e chi l'ha risolto, dopo 13 mesi. La casa donata, entro 30 giorni dalla consegna.",
+ "Ora della nanna",
+ "Presto",
+ "Normale",
+ "Tardi",
+ "Dorme fino alle {0}. L'ora della nanna si cambia nel Menu.",
+ "Novità: ora va a dormire alle {0}. Per cambiare, apri il Menu.",
+ "Mentre dorme non esce e non gioca. Chi va a dormire più tardi si sveglia anche più tardi. Dalle 22 alle 8 il telefono non avvisa: la luce dimenticata e la chiamata senza risposta non contano come trascuratezza. L'avviso di sonno arriva solo a chi va a dormire prima delle 22:30.",
+ "La luce si è spenta da sola"
 ]
