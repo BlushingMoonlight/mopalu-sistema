@@ -55,6 +55,7 @@ O passeio que ele faz sozinho (Opções › "Sair sozinho") não toma a conta do
 ```mermaid
 flowchart LR
   perto[Perto de alguém, A] --> perfil[A ficha dela]
+  lista[Menu › Online › Quem passou por aqui] --> perfil
   perfil --> oi[Cumprimentar e frases prontas]
   perfil --> amizade[Pedir amizade] -->|a outra aceita| amigo[Amigos]
   amigo --> visita[Tocar a campainha] -->|o dono abre| casa[Os dois na casa dele]
@@ -67,6 +68,11 @@ flowchart LR
 ```
 
 Pedido que não passa (amizade, campainha, casamento, revisão ou denúncia em excesso) sempre tem resposta na tela. A denúncia tem um limite só dela (DEC-049).
+
+"Quem passou por aqui" guarda as últimas 20 pessoas que ele viu de perto, por 10 minutos, menos os amigos, que já têm a lista deles. Abre a ficha de sempre: dá para bloquear ou denunciar quem já saiu, e pedir amizade a quem ainda está na cidade.
+Não diz por onde a pessoa anda nem quando volta. Fica só na memória do aplicativo e some ao fechar; o servidor não sabe da lista.
+
+Na praça cheia, o nome do amigo e o de quem está mais perto aparecem sempre; os outros, só quando cabem sem cobrir ninguém.
 
 ## Com menos de 18 anos
 

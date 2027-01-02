@@ -35,6 +35,20 @@ await caso('nome repetido: a tela pede outro e ele entra', async () => {
   }
   await ate(c, '()=>__mopalu.PZ.REDE.on()'); assert.deepEqual(await c.jogo(({S}) => [S.owner, S.P.name]), ['CLARA9', 'NUVEM']); assert.deepEqual(c.erros, []); await c.fechar(); await A.pg.waitForTimeout(300);
 });
+await caso('quem passou por aqui: a lista guarda quem saiu, e dá para denunciar', async () => {
+  const c = await novo('CACO', 'M'), ic = await id(c); await c.jogo(({T}) => T.place(T.my, 24, 25)); await ate(A, 'i=>__mopalu.PZ.REDE.passaram().some(([q])=>q===i)', ic); await c.fechar(); await ate(A, 'i=>!__mopalu.PZ.REDE._.gente.has(i)', ic);
+  await A.jogo(({P}) => P.REDE.passou()); await A.pg.waitForTimeout(80); await A.foto('online-passou'); assert.deepEqual(await A.jogo(({T}) => T.menu.opts.map(o => o[0]).slice(0, 2).sort()), ['BETO', 'CACO']);
+  await toca(A, 'CACO'); assert.deepEqual(await A.jogo(({T}) => [T.menu.title, ['Onde ele está?', 'Pedir amizade', 'Bloquear', 'Denunciar'].map(n => T.menu.opts.some(o => o[0] === n))]), ['CACO', [false, false, true, true]]);
+  await toca(A, 'Denunciar'); await A.jogo(({T, P}) => { T.menu.cur = 0; P.key('A'); }); for (let i = 0; i < 40; i++) { if ((await banco.q('SELECT 1 FROM denuncia WHERE contra = $1', [ic])).length) break; await A.pg.waitForTimeout(100); }
+  assert.equal((await banco.q('SELECT 1 FROM denuncia WHERE contra = $1', [ic])).length, 1); assert.equal(await A.jogo(({P}, i) => P.REDE.passaram().some(([q]) => q === i), ic), false); await A.jogo(({T}) => T.shut());
+});
+await caso('praça cheia: os nomes não se cobrem, e o de quem está mais perto aparece', async () => {
+  const r = await A.jogo(({P, T}) => { const g = P.REDE._.gente, antes = new Set(g.keys()), b = [...g.values()][0]; for (let i = 0; i < 40; i++) { const id = 'zz' + i, p = {...b, id, eu: {...b.eu, n: 'PESSOA' + i}, px: T.my.px - 4 + i % 8, py: T.my.py - 2 + Math.floor(i / 8), esp: 'rua', syU: 0, rot: false}; g.set(id, p); }
+    const todos = [...g.values()], d = p => Math.hypot(p.px - T.my.px, p.py - T.my.py), perto = todos.filter(p => p.esp === 'rua').sort((a, b) => d(a) - d(b))[0], l = P.REDE.rotulos(); let cobre = 0; for (const a of l) for (const c of l) if (a !== c && Math.abs(a[0] - c[0]) < (a[2] + c[2]) / 2 && Math.abs(a[1] - c[1]) < 26) cobre++;
+    return {cobre, n: l.length, perto: !!perto.rot, antes: antes.size}; });
+  await A.pg.waitForTimeout(120); await A.foto('online-praca-cheia'); await A.jogo(({P}) => { for (const k of [...P.REDE._.gente.keys()]) if (k.startsWith('zz')) P.REDE._.gente.delete(k); });
+  assert.equal(r.cobre, 0); assert.ok(r.perto && r.n >= 6, JSON.stringify(r));
+});
 await caso('amizade pela tela', async () => {
   await ate(A, 'i=>{const p=__mopalu.PZ.REDE._.gente.get(i);return Math.hypot(p.px-23,p.py-24)<1.3}', idb); await A.jogo(({P}, i) => P.REDE.perfil(i), idb); await A.pg.waitForTimeout(80); await A.foto('online-perfil'); await toca(A, 'Pedir amizade');
   await ate(B, 'i=>__mopalu.PZ.REDE._.amigos.some(a=>a.id===i)', ida); await B.jogo(({P}, i) => P.REDE.perfil(i), ida); await toca(B, 'Aceitar amizade'); await ate(A, '()=>__mopalu.PZ.REDE._.amigos[0]?.ok');

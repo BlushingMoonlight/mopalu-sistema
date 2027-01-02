@@ -5841,5 +5841,9 @@
  "[Il|Elle] a faim. Appuie sur A jusqu'au bol, puis sur B.",
  "Quand est ton anniversaire ? [Il|Elle] fera la fête.",
  "Jour",
- "Mois"
+ "Mois",
+ "Qui est passé par ici",
+ "Ces 10 dernières minutes. Effacé en fermant le jeu.",
+ "Personne n'est passé tout près ces 10 dernières minutes.",
+ "maintenant"
 ]

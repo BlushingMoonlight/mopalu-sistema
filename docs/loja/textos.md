@@ -269,50 +269,58 @@ BOM SABER
 Cuide do seu bichinho, abra a porta e veja quem está na praça hoje.
 ```
 
-### O que há de novo na 1.5.0
+### O que há de novo na 1.6.0
 
 O texto da versão, nos 8 idiomas, de até 500 letras cada. A cada versão, troque este.
 
 ```
 <en-US>
-• A party every month, from the 1st to the 5th, with a keepsake to take home.
-• Six little side paths on the roads to the east. Look around!
-• On the mountain, the cliffs are solid now: take the stairs.
+• You choose bedtime: early, normal (11 pm) or late. It's in the Menu.
+• A quicker start: the first egg hatches in seconds.
+• See who passed by in the last 10 minutes, in Menu, Online.
+• In a crowded plaza, names no longer cover each other.
 </en-US>
 <pt-BR>
-• Uma festa por mês, do dia 1 ao dia 5, com uma lembrança para levar para casa.
-• Seis caminhos curtos nas estradas do leste. Olhe para os lados!
-• Na montanha, o paredão agora barra: suba pela escada.
+• Você escolhe a hora de dormir: cedo, normal (23h) ou tarde. Fica no Menu.
+• Começo mais rápido: o primeiro ovo nasce em segundos.
+• Veja quem passou por aqui nos últimos 10 minutos, em Menu, Online.
+• Na praça cheia, um nome não cobre mais o outro.
 </pt-BR>
 <es-ES>
-• Una fiesta cada mes, del día 1 al 5, con un recuerdo para llevar a casa.
-• Seis senderos cortos en los caminos del este. ¡Mira a los lados!
-• En la montaña, el paredón ahora cierra el paso: sube por la escalera.
+• Tú eliges la hora de dormir: temprano, normal (23:00) o tarde. Está en el Menú.
+• Un comienzo más rápido: el primer huevo nace en segundos.
+• Mira quién pasó por aquí en los últimos 10 minutos, en Menú, Online.
+• En la plaza llena, los nombres ya no se tapan.
 </es-ES>
 <fr-FR>
-• Une fête par mois, du 1er au 5, avec un souvenir à rapporter à la maison.
-• Six petits détours sur les routes de l'est. Regarde bien autour de toi !
-• À la montagne, la falaise bloque le passage : prends l'escalier.
+• Tu choisis l'heure du coucher : tôt, normale (23 h) ou tard. C'est dans le Menu.
+• Un début plus rapide : le premier œuf éclot en quelques secondes.
+• Vois qui est passé ces 10 dernières minutes, dans Menu, En ligne.
+• Sur la place bondée, les noms ne se cachent plus.
 </fr-FR>
 <de-DE>
-• Jeden Monat ein Fest, vom 1. bis 5., mit einem Andenken für zu Hause.
-• Sechs kleine Abstecher an den Straßen im Osten. Schau dich um!
-• Auf dem Berg versperrt die Felswand jetzt den Weg: Nimm die Treppe.
+• Du wählst die Schlafenszeit: früh, normal (23 Uhr) oder spät. Im Menü.
+• Schnellerer Start: Das erste Ei schlüpft in Sekunden.
+• Sieh im Menü unter Online, wer in den letzten 10 Minuten vorbeikam.
+• Auf dem vollen Platz verdecken sich die Namen nicht mehr.
 </de-DE>
 <it-IT>
-• Una festa ogni mese, dall'1 al 5, con un ricordo da portare a casa.
-• Sei piccole deviazioni lungo le strade dell'est. Guardati intorno!
-• In montagna la parete ora blocca il passaggio: usa la scala.
+• Scegli tu l'ora della nanna: presto, normale (23) o tardi. È nel Menu.
+• Un inizio più veloce: il primo uovo si schiude in pochi secondi.
+• Guarda chi è passato negli ultimi 10 minuti, in Menu, Online.
+• Nella piazza affollata i nomi non si coprono più.
 </it-IT>
 <nl-NL>
-• Elke maand een feest, van de 1e tot de 5e, met een aandenken voor thuis.
-• Zes korte zijpaden langs de wegen in het oosten. Kijk om je heen!
-• Op de berg houdt de rotswand je nu tegen: neem de trap.
+• Jij kiest de bedtijd: vroeg, normaal (23 uur) of laat. In het Menu.
+• Sneller begin: het eerste ei komt in een paar seconden uit.
+• Bekijk in Menu, Online wie de laatste 10 minuten langskwam.
+• Op een vol plein bedekken namen elkaar niet meer.
 </nl-NL>
 <pl-PL>
-• Co miesiąc zabawa, od 1. do 5. dnia, z pamiątką do domu.
-• Sześć krótkich ścieżek przy drogach na wschodzie. Rozglądaj się!
-• W górach skalna ściana już nie przepuszcza: wejdź schodami.
+• Pora snu do wyboru: wcześnie, normalnie (23:00) albo późno. W Menu.
+• Szybszy początek: pierwsze jajko wykluwa się w kilka sekund.
+• Zobacz w Menu, Online, kto przechodził w ostatnich 10 minutach.
+• Na pełnym placu imiona już się nie zasłaniają.
 </pl-PL>
 ```
 

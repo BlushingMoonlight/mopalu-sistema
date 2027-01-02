@@ -3,7 +3,13 @@
 Toda decisão local do Mopalu, da mais nova para a mais antiga. O próximo número entra **no topo**; decisão que muda outra marca a
 antiga como "substituída por DEC-NNN". Em assunto transversal, o ADR dos "Padrões da operação" vence a DEC.
 
-Próximo número livre: **DEC-054**.
+Próximo número livre: **DEC-055**.
+
+## DEC-054 — Quem passou por aqui fica 10 minutos na lista, e só no aplicativo
+
+02/01/2027, decisão do dono. Quem saía ou se afastava levava junto a chance de bloquear, denunciar ou pedir amizade. Agora o Menu › Online tem a lista das últimas 20 pessoas vistas de perto, por 10 minutos, o mesmo tempo em que o
+servidor ainda tem as últimas falas (DEC-050). A lista mora só na memória do aplicativo e some ao fechar; nada novo é guardado nem mandado. Na praça cheia os nomes se cobriam: agora o do amigo e o de quem está mais perto aparecem
+sempre, e os outros só quando cabem. E a página ganhou a cor comum antes de cada cor que muda com o claro e o escuro, para o celular com o navegador antigo não ficar em branco e preto.
 
 ## DEC-053 — O começo vai direto ao ovo
 
