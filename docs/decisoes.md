@@ -9,7 +9,8 @@ Próximo número livre: **DEC-053**.
 
 02/01/2027, decisão do dono. Ele dormia entre 20h e 22h15, conforme a fase, e dormindo não sai de casa: quem só tem a noite para jogar encontrava a cidade fechada. Agora há três horas: Cedo (a tabela de antes), Normal (23h, a de
 todos, também de quem já jogava) e Tarde (1h da manhã). Quem dorme mais tarde acorda mais tarde na mesma medida, mas nunca depois das 10h no Normal nem do meio-dia no Tarde, para a manhã não se perder. Como o celular não avisa
-das 22h às 8h, a luz esquecida de quem dorme às 22h ou depois apaga sozinha em uma hora e não conta como descuido; antes das 22h vale a regra de sempre. Campo novo no jogo salvo: `dorme`, com 1 de padrão. O servidor não muda.
+das 22h às 8h, a luz esquecida de quem dorme às 22h ou depois apaga sozinha em uma hora e não conta como descuido; antes das 22h vale a regra de sempre. Pelo mesmo motivo, o chamado que
+vence das 22h às 8h some sem contar descuido; a fome, a tristeza e a doença continuam, e ele chama de novo. Campo novo no jogo salvo: `dorme`, com 1 de padrão. O servidor não muda.
 
 ## DEC-051 — Muitas contas novas não valem por muita gente
 

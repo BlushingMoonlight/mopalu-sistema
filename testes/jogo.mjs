@@ -51,11 +51,18 @@ const casos = {
     const horas = await j.jogo(({D}) => { const r = {}, base = JSON.stringify(D.S), h = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
       for (const [f, n] of [['k1', 'crianca'], ['oF', 'idosa'], ...['serio', 'normal', 'travesso', 'fragil', 'teimoso'].map(g => [Object.values(D.C).find(c => c.st === 'adult' && c.grp === g).id, g])]) for (const q of [0, 1, 2]) {
         const o = JSON.parse(base); Object.assign(o, {dorme: q, mm: 0, t: Date.UTC(2026, 11, 22, 14), at: Date.now(), fam: null}); Object.assign(o.P, {f, m: -9999, sleep: false, light: true, early: 0, sick: 0, ph: 0, me: 0, call: {}}); D.adopt(o); D.bulk(true); const v = [];
-        for (let i = 0, a = false; i < 2880; i++) { const S = D.S; S.t += 60000; Object.assign(S.P, {hu: 4, ha: 4, pre: 0, poop: 0, sick: 0, trT: 999, fT: 99, gT: 99}); S.mm = 0; D.minute(); if (S.P.sleep !== a) { a = S.P.sleep; v.push(h(new Date(S.t).getUTCHours() * 60 + new Date(S.t).getUTCMinutes())); } }
+        for (let i = 0, a = false; i < 2880; i++) { const S = D.S; S.t += 60000; Object.assign(S.P, {hu: 4, ha: 4, pre: 0, poop: 0, sick: 0, trT: 999, fT: 99, gT: 99, ills: 0}); S.mm = 0; D.minute(); if (S.P.sleep !== a) { a = S.P.sleep; v.push(h(new Date(S.t).getUTCHours() * 60 + new Date(S.t).getUTCMinutes())); } }
         if (v[0] !== v[2] || v[1] !== v[3]) throw Error(n + q + v); (r[n] ??= []).push(v[0] + '-' + v[1] + (D.S.P.me ? ' descuido' : '')); }
       D.bulk(false); D.adopt(JSON.parse(base)); return r; });
     assert.deepEqual(horas, {crianca: ['20:00-08:00 descuido', '23:00-10:00', '01:00-12:00'], idosa: ['20:00-07:00 descuido', '23:00-10:00', '01:00-12:00'], serio: ['21:00-08:00 descuido', '23:00-10:00', '01:00-12:00'],
       normal: ['22:00-09:00', '23:00-10:00', '01:00-12:00'], travesso: ['22:00-08:00', '23:00-09:00', '01:00-11:00'], fragil: ['21:00-09:00 descuido', '23:00-10:00', '01:00-12:00'], teimoso: ['22:15-10:00', '23:00-10:00', '01:00-12:00']});
+    // A noite sem resposta, das 22h às 8h, em que o celular não avisa: nenhum descuido, em nenhuma fase nem hora. De dia, o chamado sem resposta conta.
+    const noites = await j.jogo(({D}) => { const base = JSON.stringify(D.S), r = {}; for (const f of ['k1', 'oF', ...['serio', 'normal', 'travesso', 'fragil', 'teimoso'].map(g => Object.values(D.C).find(c => c.st === 'adult' && c.grp === g).id)]) for (const q of [0, 1, 2]) {
+      const o = JSON.parse(base); Object.assign(o, {dorme: q, mm: 0, t: Date.UTC(2026, 11, 22, 21, 59), at: Date.now(), fam: null}); Object.assign(o.P, {f, m: -9999, sleep: q === 0, light: false, early: 0, sick: 0, ph: 0, me: 0, hu: 1, ha: 1, pre: 0, poop: 0, trT: 30, call: {}}); D.adopt(o); D.bulk(true); let n = 0;
+      for (let i = 0; i < 601; i++) { D.S.t += 60000; D.S.mm = 0; D.minute(); n += Object.keys(D.S.P.call).length; } const p = D.S.P; if (p.ph + p.me) throw Error(f + q + ': ' + p.ph + ' ' + p.me); if (q === 2 && !n) throw Error('não chamou');
+      if (f === 'oF' && q === 1) { Object.assign(p, {sleep: false, sick: 0, call: {hu: 0}}); D.S.t = Date.UTC(2026, 11, 23, 15); for (let i = 0; i < 16; i++) { D.S.t += 60000; D.minute(); } r.dia = D.S.P.ph; } }
+      D.bulk(false); D.adopt(JSON.parse(base)); return r; });
+    assert.ok(noites.dia >= 1);
     // Quem já jogava: tudo fica, quem dormia continua dormindo até a manhã, e a novidade aparece uma vez só.
     const velho = await j.jogo(({D, S}) => { D.clearQ(); const o = JSON.parse(JSON.stringify(S)); delete o.dorme; o.t = Date.UTC(2026, 11, 22, 21); o.at = Date.now(); o.fam = null; Object.assign(o.P, {f: 'k1', m: -999, sleep: true, light: false, call: {}, early: 0});
       D.adopt(o); const r = [D.S.dorme, D.S.dormeN], a = JSON.parse(JSON.stringify(D.S)); for (const k of ['dorme', 'dormeN', 'at', 't', 'ms']) { delete a[k]; delete o[k]; } delete a.P.early; delete o.P.early; r.push(JSON.stringify(a) === JSON.stringify(o));

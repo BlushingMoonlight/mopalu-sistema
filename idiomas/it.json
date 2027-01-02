@@ -5835,6 +5835,6 @@
  "Tardi",
  "Dorme fino alle {0}. L'ora della nanna si cambia nel Menu.",
  "Novità: ora va a dormire alle {0}. Per cambiare, apri il Menu.",
- "Mentre dorme non esce e non gioca. Chi va a dormire più tardi si sveglia anche più tardi. Dalle 22 in poi la luce dimenticata si spegne da sola e non conta come trascuratezza. L'avviso di sonno arriva solo a chi va a dormire prima delle 22:30.",
+ "Mentre dorme non esce e non gioca. Chi va a dormire più tardi si sveglia anche più tardi. Dalle 22 alle 8 il telefono non avvisa: la luce dimenticata e la chiamata senza risposta non contano come trascuratezza. L'avviso di sonno arriva solo a chi va a dormire prima delle 22:30.",
  "La luce si è spenta da sola"
 ]

@@ -5835,6 +5835,6 @@
  "Late",
  "Sleeping until {0}. You can change bedtime in the Menu.",
  "New: [he|she] now goes to bed at {0}. To change it, open the Menu.",
- "While asleep, [he|she] can't go out or play. Going to bed later also means waking up later. From 10 pm on, a forgotten light turns off by itself and doesn't count as neglect. The sleepy alert only comes for bedtimes before 10:30 pm.",
+ "While asleep, [he|she] can't go out or play. Going to bed later also means waking up later. From 10 pm to 8 am the phone stays quiet: a forgotten light or an unanswered call doesn't count as neglect. The sleepy alert only comes for bedtimes before 10:30 pm.",
  "The light went off by itself"
 ]

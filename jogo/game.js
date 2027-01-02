@@ -94,7 +94,8 @@ function minute(){
   return}
  if(bb?p.m===30:bedAt(m)){p.sleep=true;p.lit=0;p.litE=false;p.nap=5;p.pre=0;delete p.call.scold;delete p.call.praise;note("Dormiu");if(p.light&&!bb){p.call.light=0;ev("call")}else ev("poke");return}
  if(!bb&&m===(zz()[1]*60-30)%1440)ev("yawn");
- for(const k in p.call){if(k==="light")continue;if(++p.call[k]>=15){delete p.call[k];const T={hu:["ph","fome"],scold:["ph","chamada sem motivo"],sick:["ph","doença"],ha:["me","tristeza"],praise:["me","queria elogio"]}[k];err(...T);if(S.st!=="on")return}}
+ /* o chamado que vence das 22h às 8h, quando o celular não avisa, some sem contar descuido: se ainda precisar, ele chama de novo */
+ const calado=m>=1320||m<480;for(const k in p.call){if(k==="light")continue;if(++p.call[k]>=15){delete p.call[k];if(calado)continue;const T={hu:["ph","fome"],scold:["ph","chamada sem motivo"],sick:["ph","doença"],ha:["me","tristeza"],praise:["me","queria elogio"]}[k];err(...T);if(S.st!=="on")return}}
  p.emp=p.hu?0:p.emp+1;if(p.emp>=720&&!bb)return die("12 horas com fome");
  if(p.sick||p.tooth){if(++p.sickM>=720&&!bb)return die("12 horas doente")}
  if(bb&&p.m===40&&!p.sick){p.sick=1;p.sickM=0;p.call.sick=0;note("Bebê doente");ev("call")}

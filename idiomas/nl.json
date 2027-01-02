@@ -5835,6 +5835,6 @@
  "Laat",
  "Slaapt tot {0}. De bedtijd verander je in het Menu.",
  "Nieuw: [hij|zij] gaat nu om {0} slapen. Veranderen doe je in het Menu.",
- "Tijdens het slapen gaat [hij|zij] niet naar buiten en speelt niet. Wie later gaat slapen, wordt ook later wakker. Vanaf 22 uur gaat een vergeten licht vanzelf uit en telt het niet als verwaarlozing. De slaapmelding komt alleen bij een bedtijd vóór 22.30 uur.",
+ "Tijdens het slapen gaat [hij|zij] niet naar buiten en speelt niet. Wie later gaat slapen, wordt ook later wakker. Van 22 tot 8 uur geeft de telefoon geen melding: een vergeten licht en een onbeantwoorde oproep tellen niet als verwaarlozing. De slaapmelding komt alleen bij een bedtijd vóór 22.30 uur.",
  "Het licht ging vanzelf uit"
 ]

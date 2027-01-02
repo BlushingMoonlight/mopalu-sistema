@@ -5835,6 +5835,6 @@
  "Tard",
  "[Il|Elle] dort jusqu'à {0}. L'heure du coucher se change dans le Menu.",
  "Nouveau : [il|elle] se couche maintenant à {0}. Pour changer, ouvre le Menu.",
- "Pendant son sommeil, [il|elle] ne sort pas et ne joue pas. Se coucher plus tard, c'est aussi se lever plus tard. À partir de 22 h, la lumière oubliée s'éteint toute seule et ne compte pas comme un oubli. L'alerte de sommeil n'arrive que pour un coucher avant 22 h 30.",
+ "Pendant son sommeil, [il|elle] ne sort pas et ne joue pas. Se coucher plus tard, c'est aussi se lever plus tard. De 22 h à 8 h, le téléphone ne prévient pas : la lumière oubliée et l'appel sans réponse ne comptent pas comme une négligence. L'alerte de sommeil n'arrive que pour un coucher avant 22 h 30.",
  "La lumière s'est éteinte toute seule"
 ]

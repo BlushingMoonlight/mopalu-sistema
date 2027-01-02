@@ -76,6 +76,8 @@ flowchart TD
 Da folha são três toques (menu, Hora de dormir, a escolha). Bebê cochila como sempre, e a conta de dono não dorme. Dormindo, a dica diz até que horas. Quem já jogava passa para o Normal: se ele estava dormindo
 na hora de atualizar, continua até a manhã, e a novidade aparece uma vez na tela do aparelho. Nada disso sai do aparelho.
 
+Das 22h às 8h o celular não avisa. Por isso, nas três escolhas, o chamado que vence nessas horas some sem contar descuido, e a fome e a tristeza continuam: se ainda precisar, ele chama de novo.
+
 ## Cada parte
 
 | Parte | Entra por | Lê | Grava | Sai para |

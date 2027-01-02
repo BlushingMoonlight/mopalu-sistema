@@ -5835,6 +5835,6 @@
  "Tarde",
  "Durmiendo hasta las {0}. La hora de dormir se cambia en el Menú.",
  "Novedad: ahora se duerme a las {0}. Para cambiarlo, abre el Menú.",
- "Mientras duerme, no sale de casa ni juega. Quien se duerme más tarde también se despierta más tarde. Desde las 22:00, la luz olvidada se apaga sola y no cuenta como descuido. El aviso de sueño solo llega a quien se duerme antes de las 22:30.",
+ "Mientras duerme, no sale de casa ni juega. Quien se duerme más tarde también se despierta más tarde. De 22:00 a 8:00 el móvil no avisa: la luz olvidada y la llamada sin respuesta no cuentan como descuido. El aviso de sueño solo llega a quien se duerme antes de las 22:30.",
  "La luz se apagó sola"
 ]

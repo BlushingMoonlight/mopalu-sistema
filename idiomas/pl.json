@@ -5835,6 +5835,6 @@
  "Późno",
  "Śpi do {0}. Porę snu zmienisz w Menu.",
  "Nowość: teraz chodzi spać o {0}. Zmienisz to w Menu.",
- "Śpiąc, nie wychodzi z domu i nie gra. Kto później chodzi spać, ten też później wstaje. Od 22:00 zapomniane światło gaśnie samo i nie liczy się jako zaniedbanie. Powiadomienie o senności przychodzi tylko przy porze snu przed 22:30.",
+ "Śpiąc, nie wychodzi z domu i nie gra. Kto później chodzi spać, ten też później wstaje. Od 22:00 do 8:00 telefon milczy: zapomniane światło i wezwanie bez odpowiedzi nie liczą się jako zaniedbanie. Powiadomienie o senności przychodzi tylko przy porze snu przed 22:30.",
  "Światło zgasło samo"
 ]

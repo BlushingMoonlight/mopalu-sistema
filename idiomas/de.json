@@ -5835,6 +5835,6 @@
  "Spät",
  "Schläft bis {0}. Die Schlafenszeit änderst du im Menü.",
  "Neu: [Er|Sie] geht jetzt um {0} schlafen. Ändern kannst du das im Menü.",
- "Im Schlaf geht [er|sie] nicht raus und spielt nicht. Wer später schlafen geht, wacht auch später auf. Ab 22 Uhr geht ein vergessenes Licht von selbst aus und zählt nicht als Nachlässigkeit. Der Müdigkeitshinweis kommt nur bei einer Schlafenszeit vor 22:30 Uhr.",
+ "Im Schlaf geht [er|sie] nicht raus und spielt nicht. Wer später schlafen geht, wacht auch später auf. Von 22 bis 8 Uhr meldet sich das Handy nicht: Ein vergessenes Licht und ein unbeantworteter Ruf zählen nicht als Nachlässigkeit. Der Müdigkeitshinweis kommt nur bei einer Schlafenszeit vor 22:30 Uhr.",
  "Das Licht ging von selbst aus"
 ]
