@@ -601,9 +601,9 @@
  "Luz",
  "Cuaderno",
  "En pausa: no crece, solo anda el reloj.",
- "Tu cumpleaños: A cambia, B alterna día y mes, C confirma.",
+ "Tu cumpleaños",
  "A cambia, B sigue, C confirma.",
- "Pulsa B para ajustar fecha y hora.",
+ "Pulsa B para empezar.",
  "A cambia 12 y 24 horas, B vuelve, A + C ajusta.",
  "Escribe el código secreto con los botones.",
  "A cambia el número, B avanza, C vuelve.",
@@ -5836,5 +5836,10 @@
  "Durmiendo hasta las {0}. La hora de dormir se cambia en el Menú.",
  "Novedad: ahora se duerme a las {0}. Para cambiarlo, abre el Menú.",
  "Mientras duerme, no sale de casa ni juega. Quien se duerme más tarde también se despierta más tarde. De 22:00 a 8:00 el móvil no avisa: la luz olvidada y la llamada sin respuesta no cuentan como descuido. El aviso de sueño solo llega a quien se duerme antes de las 22:30.",
- "La luz se apagó sola"
+ "La luz se apagó sola",
+ "Pulsa los botones: ¡el huevo se mueve!",
+ "Tiene hambre. Pulsa A hasta el cuenco y luego B.",
+ "¿Qué día es tu cumpleaños? Ese día hace una fiesta.",
+ "Día",
+ "Mes"
 ]

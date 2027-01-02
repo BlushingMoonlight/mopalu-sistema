@@ -408,22 +408,42 @@ const casos = {
     await j.pg.waitForFunction(() => __mopalu.S.st === 'on'); assert.deepEqual(await j.jogo(({S}) => [S.P.name, S.gen]), ['ZE2', 2]);
     return j;
   },
+  async 'os primeiros minutos'({abre}) {
+    const j = await abre(), tecla = async k => { await j.pg.keyboard.press(k); await j.pg.waitForTimeout(130); }, dica = t => j.pg.waitForFunction(t => document.querySelector('#hint').textContent.includes(t), t);
+    // A data e a hora são as do celular: do primeiro B já se vai ao nome. O ovo responde ao toque e nasce em segundos, só nesta vez.
+    await dica('Aperte B para começar.'); await tecla('b'); await j.pg.waitForSelector('#nome[open]'); await j.pg.fill('#nmi', 'JANA'); await j.pg.click('#nmo'); await dica('o ovo se mexe');
+    const a = await j.jogo(({S}) => [S.ovo > 10, S.bd, Math.abs(S.t - (Date.now() - new Date().getTimezoneOffset() * 6e4)) < 61e3]); assert.deepEqual(a, [true, [0, 0], true]);
+    const t0 = Date.now(); for (let i = 0; i < 8; i++) await tecla('b'); await j.pg.waitForFunction(() => __mopalu.S.st === 'name', null, {timeout: 9000}); assert.ok(Date.now() - t0 < 12000);
+    await j.pg.waitForSelector('#nome[open]', {timeout: 15000}); await j.pg.fill('#nmi', 'PIPO'); await j.pg.click('#nmo');
+    // A primeira fome diz o caminho, e o B que levava ao relógio espera.
+    await dica('Aperte A até a tigela e depois B.'); await tecla('b'); assert.equal(await j.jogo(({D}) => D.ui.mode), 'main');
+    await tecla('a'); await dica('Aperte A até a tigela'); await tecla('a'); await dica('Comida: aperte B para abrir.'); await tecla('b'); await tecla('b'); await tecla('b'); await j.pg.waitForFunction(() => __mopalu.S.P.hu > 0, null, {timeout: 9000});
+    assert.equal(await j.jogo(({S}) => S.ens), undefined);
+    // O aniversário vem quando ele já cresceu, uma vez só, e dá para deixar para depois.
+    assert.equal(await j.pg.evaluate(() => document.querySelector('#folha').open), false);
+    await j.jogo(({D, S}) => { D.clearQ(); Object.assign(S.P, {f: 'k1', hu: 4, ha: 4, sick: 0, sleep: false, call: {}}); S.t = Date.UTC(2026, 11, 22, 14); });
+    await j.pg.waitForSelector('#folha[open] #anok'); await j.foto('aniversario'); await j.pg.click('#anao'); await j.pg.waitForTimeout(2000); assert.equal(await j.pg.evaluate(() => document.querySelector('#folha').open), false); assert.deepEqual(await j.jogo(({S}) => S.bd), [0, 0]);
+    await j.pg.click('#mn'); await j.pg.click('#nomes'); await j.pg.click('[data-p=aniv]'); await j.pg.selectOption('#andia', '31'); await j.pg.selectOption('#anmes', '4'); await j.pg.click('#anok'); assert.deepEqual(await j.jogo(({S}) => S.bd), [4, 30]);
+    // Até ele ter casa, só o pedido que já dá para entregar aparece em cima do morador; quem já jogava não passa por nada disto.
+    assert.deepEqual(await j.jogo(({D, S}) => { const o = JSON.parse(JSON.stringify(S)); delete o.ens; delete o.bdP; delete o.ovo; o.bd = [1, 1]; o.at = Date.now(); D.adopt(o); return [D.S.ens, D.S.bdP, D.S.bd]; }), [null, null, [1, 1]].map(x => x ?? undefined));
+    return j;
+  },
   async 'os nomes no começo e na folha'({abre}) {
     const j = await abre(); assert.equal(await j.jogo(({S}) => S.st), 'off');
-    for (const k of ['b', 'c', 'c']) { await j.pg.keyboard.press(k); await j.pg.waitForTimeout(120); } await j.pg.waitForSelector('#nome[open]');
+    await j.pg.keyboard.press('b'); await j.pg.waitForSelector('#nome[open]');
     assert.equal(await j.pg.textContent('#nmt'), 'Seu nome de jogador'); await j.pg.fill('#nmi', 'Jô 27'); await j.pg.click('#nmo'); await j.pg.waitForFunction(() => __mopalu.S.st === 'egg'); assert.equal(await j.jogo(({S}) => S.owner), 'JO27');
     await j.jogo(({D}) => { for (let i = 0; i < 3; i++) D.minute(); }); await j.pg.waitForFunction(() => document.querySelector('#nome').open, null, {timeout: 20000}); assert.equal(await j.pg.textContent('#nmt'), 'Nome do bichinho');
     await j.pg.fill('#nmi', 'CAPITAO77'); await j.pg.click('#nmo'); await j.pg.waitForFunction(() => __mopalu.S.st === 'on'); assert.equal(await j.jogo(({S}) => S.P.name), 'CAPITAO77');
     // Quem acabou de nascer está com fome, e a dica diz isso, com ou sem o chamado; de barriga cheia, diz que está triste; depois, tudo bem.
-    for (const [hu, ha, diz, g] of [[0, 0, 'Está com fome.', 'M'], [4, 0, 'Está triste. Dê um lanche ou jogue.', 'M'], [4, 4, 'Tudo bem com ele. A escolhe um ícone.', 'M'], [4, 4, 'Tudo bem com ela. A escolhe um ícone.', 'F']]) { await j.jogo(({S}, [a, b, g]) => { S.P.hu = a; S.P.ha = b; S.P.g = g; /* o sexo nasce sorteado */ S.P.call = {}; }, [hu, ha, g]); await j.pg.waitForFunction(q => document.querySelector('#hint').textContent === q, diz); }
+    for (const [hu, ha, diz, g] of [[0, 0, 'Está com fome. Aperte A até a tigela e depois B.', 'M'], [4, 0, 'Está triste. Dê um lanche ou jogue.', 'M'], [4, 4, 'Tudo bem com ele. A escolhe um ícone.', 'M'], [4, 4, 'Tudo bem com ela. A escolhe um ícone.', 'F']]) { await j.jogo(({S}, [a, b, g]) => { S.P.hu = a; S.P.ha = b; S.P.g = g; /* o sexo nasce sorteado */ S.P.call = {}; }, [hu, ha, g]); await j.pg.waitForFunction(q => document.querySelector('#hint').textContent === q, diz); }
     await j.pg.click('#mn'); await j.pg.click('#nomes'); await j.foto('nomes'); await j.pg.click('#njb'); await j.pg.fill('#nmi', 'rita'); await j.pg.click('#nmo'); assert.equal(await j.pg.textContent('#njv'), 'RITA');
     return j;
   },
   async 'a dica do relógio e o campo de opinião cabem numa linha nos 8 idiomas'({abre}) {
     const j = await abre(), ruins = [], linhas = () => j.pg.evaluate(() => { const r = document.createRange(), t = new Set(); for (const f of document.querySelectorAll('#hint span')) { r.selectNodeContents(f.firstChild); for (const q of r.getClientRects()) t.add(Math.round(q.top)); } return t.size; });
     const L = ['pt', 'en', 'es', 'fr', 'de', 'it', 'nl', 'pl'];
-    for (const tela of ['antes', 'relogio']) { if (tela === 'relogio') await j.pg.keyboard.press('b'); for (const w of [360, 412]) { await j.pg.setViewportSize({width: w, height: 760}); for (const l of L) { await j.pg.evaluate(q => MopaluLang.set(q), l); await j.pg.waitForTimeout(80); await j.foto(`dica-${tela}-${w}-${l}`); if (await linhas() !== 1) ruins.push(`${tela} ${w} ${l}`); } } }
-    await j.pg.evaluate(() => MopaluLang.set('pt')); await j.pg.keyboard.press('c'); await j.pg.waitForTimeout(120); await j.pg.keyboard.press('c'); await j.pg.waitForSelector('#nome[open]'); await j.pg.fill('#nmi', 'LOBO'); await j.pg.click('#nmo'); await j.cidade(); await j.pg.waitForFunction(() => document.body.classList.contains('pz'));
+    for (const tela of ['antes', 'relogio']) { if (tela === 'relogio') await j.pg.evaluate(() => __mopalu.go('set', {fi: 0})); for (const w of [360, 412]) { await j.pg.setViewportSize({width: w, height: 760}); for (const l of L) { await j.pg.evaluate(q => MopaluLang.set(q), l); await j.pg.waitForTimeout(80); await j.foto(`dica-${tela}-${w}-${l}`); if (await linhas() !== 1) ruins.push(`${tela} ${w} ${l}`); } } }
+    await j.pg.evaluate(() => MopaluLang.set('pt')); await j.pg.evaluate(() => __mopalu.clearQ()); await j.pg.keyboard.press('b'); await j.pg.waitForSelector('#nome[open]'); await j.pg.fill('#nmi', 'LOBO'); await j.pg.click('#nmo'); await j.cidade(); await j.pg.waitForFunction(() => document.body.classList.contains('pz'));
     for (const w of [360, 412]) { await j.pg.setViewportSize({width: w, height: 760}); for (const l of L) { await j.pg.evaluate(q => { MopaluLang.set(q); __mopalu.PZ.REDE.opina(); }, l); await j.pg.waitForFunction(() => document.body.classList.contains('typing')); await j.pg.waitForTimeout(80); await j.foto(`opiniao-${w}-${l}`);
       if (await j.pg.evaluate(() => { const e = document.querySelector('#ty'), c = getComputedStyle(e), h = document.createElement('canvas').getContext('2d'); h.font = c.font; return h.measureText(e.placeholder).width > e.getBoundingClientRect().width - ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'].reduce((n, k) => n + parseFloat(c[k]), 0); })) ruins.push(`opinião ${w} ${l}`); await j.pg.click('#tyx'); } }
     assert.deepEqual(ruins, []); return j;

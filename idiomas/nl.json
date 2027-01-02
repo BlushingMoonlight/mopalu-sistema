@@ -601,9 +601,9 @@
  "Licht",
  "Schrift",
  "Op pauze: [hij|ze] groeit niet, alleen de klok loopt.",
- "Je verjaardag: A wijzigt, B wisselt dag en maand, C bevestigt.",
+ "Je verjaardag",
  "A wijzigt, B verder, C bevestigt.",
- "Druk op B om datum en tijd in te stellen.",
+ "Druk op B om te beginnen.",
  "A wisselt 12 en 24 uur, B terug, A + C stelt in.",
  "Voer de geheime code in met de knoppen.",
  "A wijzigt het getal, B verder, C terug.",
@@ -5836,5 +5836,10 @@
  "Slaapt tot {0}. De bedtijd verander je in het Menu.",
  "Nieuw: [hij|zij] gaat nu om {0} slapen. Veranderen doe je in het Menu.",
  "Tijdens het slapen gaat [hij|zij] niet naar buiten en speelt niet. Wie later gaat slapen, wordt ook later wakker. Van 22 tot 8 uur geeft de telefoon geen melding: een vergeten licht en een onbeantwoorde oproep tellen niet als verwaarlozing. De slaapmelding komt alleen bij een bedtijd vóór 22.30 uur.",
- "Het licht ging vanzelf uit"
+ "Het licht ging vanzelf uit",
+ "Druk op de knoppen: het ei beweegt!",
+ "Heeft honger. Druk op A tot de kom en dan op B.",
+ "Wanneer ben je jarig? Op die dag geeft [hij|zij] een feestje.",
+ "Dag",
+ "Maand"
 ]

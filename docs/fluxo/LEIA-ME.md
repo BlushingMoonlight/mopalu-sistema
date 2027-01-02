@@ -7,7 +7,7 @@ O que o jogo faz, de onde cada parte nasce e para onde vai, sem nada de visual. 
 ```mermaid
 flowchart TD
   abrir[Abrir o aplicativo] --> salvo{Tem jogo salvo?}
-  salvo -- não --> hora[Acertar data, hora e aniversário] --> jogador[Nome do jogador] --> ovo[Ovo]
+  salvo -- não --> jogador[Nome do jogador; a data e a hora são as do celular] --> ovo[Ovo]
   salvo -- sim --> passou[Conta o tempo que passou] --> aparelho
   ovo --> nome[Nasce e ganha nome] --> aparelho[Aparelho]
   aparelho <-->|botão Cidade, ou o ícone das ondas, e botão Casa| cidade[Cidade]
@@ -50,6 +50,20 @@ flowchart LR
 
 Crescer, casar, nascer e se despedir acontecem onde ele estiver: no aparelho ou na cidade. Se houver um jogo aberto na cidade, a
 cena espera ele acabar. A casa, os móveis, os pontos e os amigos passam para a geração seguinte.
+
+### Os primeiros minutos
+
+```mermaid
+flowchart TD
+  b[B, na primeira tela] --> jogador[Nome do jogador] --> ovo[Ovo: nasce em 15 segundos, e cada toque adianta 1] --> nome[Nome do bichinho]
+  nome --> fome[Com fome: a tigela pisca e a dica diz A até a tigela e depois B] --> comeu[Comeu: a ajuda acaba]
+  comeu --> cresce[Vira criança] --> festa{Que dia você faz aniversário?}
+  festa -- Guardar --> guarda[(Salvo no aparelho)]
+  festa -- Agora não --> depois[Fica em Folha › Nomes]
+  comeu --> cidade[Cidade: boas-vindas e a seta até a casa] --> casa[Ganha a casa] --> pedidos[Os pedidos dos moradores aparecem]
+```
+
+Vale só para quem começa do zero. O ovo seguinte leva 1 minuto, como sempre. A data e a hora continuam em Folha › Acertar data e hora.
 
 ### A hora de dormir
 

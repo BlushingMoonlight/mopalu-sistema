@@ -601,9 +601,9 @@
  "Lumière",
  "Carnet",
  "En pause : [il|elle] ne grandit pas, seule l'heure tourne.",
- "Ton anniversaire : A change, B jour/mois, C valide.",
+ "Ton anniversaire",
  "A change le chiffre, B suivant, C valide.",
- "Appuie sur B pour régler date et heure.",
+ "Appuie sur B pour commencer.",
  "A : 12 ou 24 h, B : retour, A + C : régler.",
  "Tape le code secret avec les boutons.",
  "A change le chiffre, B avance, C recule.",
@@ -5836,5 +5836,10 @@
  "[Il|Elle] dort jusqu'à {0}. L'heure du coucher se change dans le Menu.",
  "Nouveau : [il|elle] se couche maintenant à {0}. Pour changer, ouvre le Menu.",
  "Pendant son sommeil, [il|elle] ne sort pas et ne joue pas. Se coucher plus tard, c'est aussi se lever plus tard. De 22 h à 8 h, le téléphone ne prévient pas : la lumière oubliée et l'appel sans réponse ne comptent pas comme une négligence. L'alerte de sommeil n'arrive que pour un coucher avant 22 h 30.",
- "La lumière s'est éteinte toute seule"
+ "La lumière s'est éteinte toute seule",
+ "Appuie sur les boutons : l'œuf bouge !",
+ "[Il|Elle] a faim. Appuie sur A jusqu'au bol, puis sur B.",
+ "Quand est ton anniversaire ? [Il|Elle] fera la fête.",
+ "Jour",
+ "Mois"
 ]

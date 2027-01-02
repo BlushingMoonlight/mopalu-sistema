@@ -601,9 +601,9 @@
  "Luz",
  "Caderno",
  "Em pausa: [ele|ela] não cresce, só o relógio anda.",
- "Seu aniversário: A muda, B troca dia e mês, C confirma.",
+ "Seu aniversário",
  "A muda, B avança, C confirma.",
- "Aperte B para acertar a data e a hora.",
+ "Aperte B para começar.",
  "A troca 12 e 24 horas, B volta, A + C acerta.",
  "Digite o código secreto com os botões.",
  "A muda o número, B avança, C volta.",
@@ -5836,5 +5836,10 @@
  "Dormindo até as {0}. A hora de dormir muda no Menu.",
  "Novidade: agora [ele|ela] dorme às {0}. Para mudar, abra o Menu.",
  "Dormindo, [ele|ela] não sai de casa nem joga. Quem dorme mais tarde também acorda mais tarde. Das 22h às 8h o celular não avisa: a luz esquecida e o chamado sem resposta não contam como descuido. O aviso de sono só chega a quem dorme antes das 22h30.",
- "A luz apagou sozinha"
+ "A luz apagou sozinha",
+ "Aperte os botões: o ovo se mexe!",
+ "Está com fome. Aperte A até a tigela e depois B.",
+ "Que dia você faz aniversário? No dia, [ele|ela] faz uma festa.",
+ "Dia",
+ "Mês"
 ]
