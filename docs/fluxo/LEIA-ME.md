@@ -18,7 +18,7 @@ flowchart TD
   cidade --> praia[Praia e ilha]
   cidade --> montanha[Montanha, termas e mina]
   cidade --> leste[Terras do leste e Fundezas] -->|barca| sul[Mar do sul]
-  aparelho -->|botão do menu| folha[Folha: fundo, idioma, hora de dormir, som, pausa, hora, ajuda]
+  aparelho -->|botão do menu| folha[Folha: fundo, idioma, hora de dormir, som, pausa, data e hora, avisos no celular, senha do dia, nomes e aniversário, ajuda, a praça, os 52 personagens]
   cidade -->|Start| menu[Menu]
   cidade -->|Select, ou o A quando ele precisa e não há nada por perto| cuidados[Cuidar dele] --> ficha[Ficha dele]
   menu --> ficha
@@ -126,7 +126,7 @@ Das 22h às 8h o celular não avisa. Por isso, nas três escolhas, o chamado que
 | Menu e ficha (`painel.js`) | Start; Select, pelos Cuidados | Os medidores, os talentos e o álbum | Nada | Cuidados, álbum ou onde ele estava |
 | Salas (`salas.js`): [`salas.md`](salas.md) | A porta de cada loja, serviço e casa que não é moradia | O que é de cada lugar | Nada próprio: cada coisa grava o que já gravava | A rua, em frente à porta |
 | Lojas (`loja.js`, `moveis.js`) | A sala da loja, ou Casa › Comprar móveis | Pontos e o que ele já tem | Pontos, móveis, roupas e itens | A casa, com a peça na mão |
-| Folha do aparelho (`index.html`, `game.js`) | O botão do menu | O estado do jogo | Som, pausa, hora e fundo | O aparelho |
+| Folha do aparelho (`index.html`, `game.js`) | O botão do menu | O estado do jogo | Som, pausa, data e hora, hora de dormir, avisos, aniversário e a senha do dia | O aparelho |
 | Fundos (`fundos.js`) | Folha › Fundo da tela; na cidade, a loja ou as Opções | Pontos | O fundo em uso e os comprados | Atrás do aparelho |
 | Idiomas (`lingua.js`) | Folha › Idioma; na cidade, as Opções | `textos.js` | O idioma escolhido | Toda a tela |
 
@@ -181,7 +181,7 @@ Nas Fundezas, uma trilha de cogumelos acesos liga os cinco. Enfeite de chão nã
 
 ```mermaid
 flowchart TD
-  calmo[Tempo calmo] -->|18 a 33 minutos de cidade| aviso[Aviso de 45 segundos, com a seta até o teto mais perto]
+  calmo[Tempo calmo] -->|18 a 33 minutos de cidade; na primeira vez, 7 a 11| aviso[Aviso de 45 segundos, com a seta até o teto mais perto]
   aviso --> bravo{Está debaixo de um teto?}
   bravo -- sim --> passa[Passa, e ele ganha pontos]
   bravo -- não --> perde[Perde um coração a cada 6 a 10 segundos]

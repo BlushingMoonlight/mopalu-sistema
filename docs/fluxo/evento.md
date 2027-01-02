@@ -46,4 +46,4 @@ ajuda de quem ele vê na praça ou na praia.
 ## Quem recebe
 
 Na primeira vez do dia na praça, a Bia, ou o morador acordado mais perto, vem até ele e diz uma frase: o evento de agora, o próximo, se faltam menos de
-quatro horas, ou quem procura alguma coisa.
+quatro horas, a festa do mês, ou quem procura alguma coisa.
