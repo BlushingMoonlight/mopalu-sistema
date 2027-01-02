@@ -5841,5 +5841,9 @@
  "[He|She]'s hungry. Press A until the bowl, then B.",
  "When is your birthday? On that day, [he|she] throws a party.",
  "Day",
- "Month"
+ "Month",
+ "Who passed by",
+ "In the last 10 minutes. Cleared when you close the game.",
+ "Nobody came close in the last 10 minutes.",
+ "now"
 ]

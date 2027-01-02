@@ -5841,5 +5841,9 @@
  "Tiene hambre. Pulsa A hasta el cuenco y luego B.",
  "¿Qué día es tu cumpleaños? Ese día hace una fiesta.",
  "Día",
- "Mes"
+ "Mes",
+ "Quién pasó por aquí",
+ "En los últimos 10 minutos. Se borra al cerrar el juego.",
+ "Nadie pasó cerca en los últimos 10 minutos.",
+ "ahora"
 ]
