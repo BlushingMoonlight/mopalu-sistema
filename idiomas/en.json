@@ -601,9 +601,9 @@
  "Light",
  "Notebook",
  "Paused: [he|she] won't grow, only the clock runs.",
- "Your birthday: A changes, B swaps day/month, C confirms.",
+ "Your birthday",
  "A changes, B next, C confirms.",
- "Press B to set the date and time.",
+ "Press B to start.",
  "A toggles 12/24 hours, B goes back, A + C sets.",
  "Enter the secret code with the buttons.",
  "A changes number, B advances, C goes back.",
@@ -5836,5 +5836,10 @@
  "Sleeping until {0}. You can change bedtime in the Menu.",
  "New: [he|she] now goes to bed at {0}. To change it, open the Menu.",
  "While asleep, [he|she] can't go out or play. Going to bed later also means waking up later. From 10 pm to 8 am the phone stays quiet: a forgotten light or an unanswered call doesn't count as neglect. The sleepy alert only comes for bedtimes before 10:30 pm.",
- "The light went off by itself"
+ "The light went off by itself",
+ "Press the buttons: the egg moves!",
+ "[He|She]'s hungry. Press A until the bowl, then B.",
+ "When is your birthday? On that day, [he|she] throws a party.",
+ "Day",
+ "Month"
 ]

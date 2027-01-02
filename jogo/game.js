@@ -79,7 +79,7 @@ function err(k,t){const p=S.P;if(p.f==="bbM"||p.f==="bbF"||dono())return;p[k]++;
 function die(why){if(S.st!=="on"||dono())return;const p=S.P;S.st="dying";S.dy=20;S.why=why;S.hist.unshift({f:p.f,n:p.name,a:p.age});S.hist.length=Math.min(3,S.hist.length);note("Morreu: "+why);ev("die")}
 const calling=()=>S.P&&S.st==="on"&&Object.keys(S.P.call).length>0;
 function minute(){
- if(S.st==="egg"){if(--S.egg<=0){S.st="name";S.g=sexo(S.g||one(["M","F"]));S.P=born(S.g==="M"?"bbM":"bbF");note("Nasceu");ev("born")}return}
+ if(S.st==="egg"){if(--S.egg<=0){S.st="name";delete S.ovo;S.g=sexo(S.g||one(["M","F"]));S.P=born(S.g==="M"?"bbM":"bbF");note("Nasceu");ev("born")}return}
  if(dono())enche();if(S.fam){const F=S.fam;F.m++;if(F.sick)F.sickM++;else if(!dono()&&[40,520,1010].includes(F.m)&&!F.sick){F.sick=1;note("Bebê doente");ev("call")}
   if(F.m>=1440&&hm()===0)leave();return}
  if(S.st!=="on")return;
@@ -168,7 +168,7 @@ function status(){const p=S.P,h=(n,y)=>{for(let i=0;i<4;i++)t8(i<n?"heart":"holl
  if(i===4){ctext("POINT",6);ctext(tenho()+"P",16)}
  if(i===5){text("USER",1,3);text("NAME",1,10);ctext(S.owner||"?",20)}})}
 /* efeito de uma comida, igual em casa e na praça */
-function feed(f,k,own){const p=S.P;if(k?p.sick||p.tooth:!petsOK()||p.hu>=6&&!dono())return null;if(own)take("f",f);const lv=FK[(C[p.f].n.length*7+C[p.f].n.charCodeAt(0))%41],ht=FK[(C[p.f].n.length*5+C[p.f].n.charCodeAt(1)*3+1)%41];
+function feed(f,k,own){const p=S.P;if(k?p.sick||p.tooth:!petsOK()||p.hu>=6&&!dono())return null;if(own)take("f",f);if(!k)delete S.ens;const lv=FK[(C[p.f].n.length*7+C[p.f].n.charCodeAt(0))%41],ht=FK[(C[p.f].n.length*5+C[p.f].n.charCodeAt(1)*3+1)%41];
  if(k){p.ha=Math.min(5,p.ha+1);p.wt=Math.min(99,p.wt+2);if(["kid","teen"].includes(stg())&&++p.sn>=15&&!p.tooth){p.tooth=1;p.sickM=0;p.call.sick=0;note("Cárie");if(ui.mode==="praca")ev("call")}}else{p.hu=Math.min(6,p.hu+1);p.wt=Math.min(99,p.wt+1)}
  let r=0;const tst=stg()!=="secret";if(own&&tst&&(f===lv||f==="steak")){p.ha=5;r=1}else if(own&&tst&&f===ht){p.ha=0;r=-1}heal();return r}
 const wc=()=>{const p=S.P;if(p.pre<=0)return false;p.pre=0;p.ha=Math.min(5,p.ha+2);heal();note("Banheiro a tempo");save();return true};
@@ -317,24 +317,26 @@ function draw(){buf.fill(0);const m=ui.mode;
  else if(m==="digits"){if(ui.title)ui.title.split(" ").forEach((s,i)=>ctext(s,1+i*7));const pr=ui.n>5?5:ui.n;ui.s.forEach((d,i)=>{const x=2+(i%pr)*6,y=(ui.title?19:7)+Math.floor(i/pr)*10;if(i===ui.i){box(x-1,y-1,5,7);text(d,x,y,0)}else text(d,x,y)})}
  else if(m==="name"){const l=ui.title.split(" ");l.forEach((s,i)=>ctext(s,1+i*7));for(let i=0;i<5;i++)box(2+i*6,27,4,1);if(k5(T))box(2,20,4,6)}
  else if(m==="clock"||m==="set")clock(m==="set");
- else if(S.st==="off"||S.st==="egg")blit(eggA,8+(Math.floor(T/700)%2),12);
+ else if(S.st==="off"||S.st==="egg"){const n=T-ovoT;blit(eggA,n<560?8+[-3,0,3,0][Math.floor(n/80)%4]:8+Math.floor(T/700)%2,n<560&&Math.floor(n/80)%2?10:12)}
  else if(S.st==="on")mainPet();
  else if(S.st==="dying"){pet(me(),"zz",0,8,14);if(k5(T))t8("skull",12,3)}
  else if(S.st==="dead"){t8("star",12,8+k5(T));[[3,3],[8,9],[25,5],[28,11],[20,20],[5,23],[15,2]].forEach(([x,y],i)=>(Math.floor(T/600)+i)%3&&px(x,y));for(let x=0;x<32;x++)x%3&&px(x,29)}
  if(S.paused&&m==="main"){box(3,3,26,9);text("PAUSE",6,5,0)}}
-function clock(set){const d=D(),b=ui.bd,mo=b?S.bd[0]:d.getUTCMonth()+1,da=b?S.bd[1]:d.getUTCDate(),hide=i=>set&&ui.fi===i&&!k5(T)&&!(ui.hot>T);
- if(b){ctext("BIRTH",1);ctext("DAY",7)}const y=b?16:2,dt=(s,x,yy,i,v)=>hide(i)||text(s,x,yy,v);dt(pad2(mo),6,y,0);text("/",14,y);dt(pad2(da),19,y,1);
- if(!b){const h=d.getUTCHours();box(0,10,32,9);dt(pad2(S.h24?h:h%12||12),4,12,2,0);if(set||k5(T)){px(13,13,0);px(13,15,0)}dt(pad2(d.getUTCMinutes()),16,12,3,0);if(!S.h24)text(h<12?"A":"P",27,12,0);if(set)ctext("SET",22);else ctext(pad2(d.getUTCSeconds()),22)}else if(set)ctext("SET",24)}
+function clock(set){const d=D(),mo=d.getUTCMonth()+1,da=d.getUTCDate(),hide=i=>set&&ui.fi===i&&!k5(T)&&!(ui.hot>T);
+ const y=2,dt=(s,x,yy,i,v)=>hide(i)||text(s,x,yy,v);dt(pad2(mo),6,y,0);text("/",14,y);dt(pad2(da),19,y,1);
+ const h=d.getUTCHours();box(0,10,32,9);dt(pad2(S.h24?h:h%12||12),4,12,2,0);if(set||k5(T)){px(13,13,0);px(13,15,0)}dt(pad2(d.getUTCMinutes()),16,12,3,0);if(!S.h24)text(h<12?"A":"P",27,12,0);if(set)ctext("SET",22);else ctext(pad2(d.getUTCSeconds()),22)}
 const attn=()=>calling()||!!(S.fam?.sick)||!!S.mm&&S.st==="on";
+/* o começo de quem nunca jogou: o ovo que se mexe, a tigela que pisca na primeira fome e o aniversário, pedido depois (S.ovo, S.ens e S.bdP) */
+let ovoT=-1e9;const fomeN=()=>!!S.ens&&S.st==="on"&&!S.fam&&!!S.P&&!S.P.hu&&!S.P.sleep&&!S.P.sick&&!S.P.tooth&&!S.paused&&ui.mode==="main"&&!sc,icone=()=>fomeN()&&!ui.ic?(k5(T)?2:0):ui.ic;
 function paint2d(){const c=$("scr").getContext("2d"),r=$("scr").getBoundingClientRect(),q=Math.max(4,Math.floor(r.width*Math.min(devicePixelRatio||1,3)/W));if(c.canvas.width!==q*W){c.canvas.width=q*W;c.canvas.height=q*H}c.fillStyle="#e4ecd6";c.fillRect(0,0,q*W,q*H);for(let i=0;i<W*H;i++){c.fillStyle=buf[i]?"#16232cf0":"#1c2a3309";c.fillRect(i%W*q,Math.floor(i/W)*q,q-1,q-1)}}
 let pzUI=false;function pzSync(){const p=ui.mode==="praca";if(p===pzUI)return;pzUI=p;document.body.classList.toggle("pz",p);D3?.close(p);if(!p){dir(null);PZ.setRun(false);PZ.leave();closeType();document.activeElement?.blur?.()}}
 function render(){pzSync();if(pzUI&&!sc){const f=PZ.frame(T);pzSync();if(pzUI){if(f){if(D3)D3.photo(f);else{const c=$("scr"),x=c.getContext("2d");if(c.width!==640){c.width=640;c.height=704}x.drawImage(f,0,0)}}D3?.frame(T);return}}
- draw();if(D3){D3.screen(buf,ui.ic,attn());D3.frame(T);return}paint2d();document.querySelectorAll(".ics svg").forEach((e,i)=>e.classList.toggle("on",i<9?ui.ic===i+1:attn()))}
+ draw();if(D3){D3.screen(buf,icone(),attn());D3.frame(T);return}paint2d();document.querySelectorAll(".ics svg").forEach((e,i)=>e.classList.toggle("on",i<9?icone()===i+1:attn()))}
 /* ---------- botões ---------- */
 const novoOvo=()=>{S.gen=1;S.grp="first";S.luck=3;S.g=null;S.st="egg";S.egg=1;S.ms=0;S.P=null;S.mm=0;note("Ovo novo");tune(SOM.start);save()};
 /* o visor mostra NAME e a tela do nome abre por cima; o B abre de novo se ela sumir */
-function escreveNome(){const u=ui;if(window.MopaluNome.aberta)return;window.MopaluNome.pede(u.t).then(ok=>{if(ok&&ui===u)u.cb()})}
-function askOwner(){go("name",{title:"USER NAME",t:"j",cb(){S.st="egg";S.egg=1;S.ms=0;note("Ovo novo");save();home();tune(SOM.start)}})}
+function escreveNome(){const u=ui;if(u.mode!=="name"||window.MopaluNome.aberta)return;window.MopaluNome.pede(u.t).then(ok=>{if(ok&&ui===u)u.cb()})}
+function askOwner(){go("name",{title:"USER NAME",t:"j",cb(){S.st="egg";S.egg=1;S.ms=0;S.ovo=15;S.ens=S.bdP=1;S.bd=[0,0];note("Ovo novo");save();home();tune(SOM.start)}})}
 function press(k){wake();idle=T;
  if(k==="AB"&&ui.mode==="play"&&!sc){ui.key("A");ui.mode==="play"&&!sc&&ui.key("B");return}
  if(k==="AB"){if(S.st==="on"&&ui.mode==="main"){S.paused=!S.paused;tune(SOM.key);sync();save()}return}
@@ -348,15 +350,15 @@ function press(k){wake();idle=T;
  if(m==="code"){ui.s+=k;if(ui.s.length===8)useCode(ui.s);return}
  if(m==="digits"){if(k==="A")ui.s[ui.i]=(ui.s[ui.i]+1)%10;else if(k==="C"){if(ui.i)ui.i--;else ui.back()}else if(++ui.i>=ui.n)ui.cb(ui.s);return}
  if(m==="name"){escreveNome();return}
- if(m==="set"){ui.hot=T+500;if(k==="B"){ui.fi=(ui.fi+1)%(ui.bd?2:4);return}if(k==="C"){if(ui.bd)return askOwner();S.t-=S.t%60000;S.ms=0;if(S.st==="off")return go("set",{fi:0,bd:1});save();return go("clock")}
-  if(ui.bd){const L=[0,31,29,31,30,31,30,31,31,30,31,30,31];if(ui.fi)S.bd[1]=S.bd[1]%L[S.bd[0]]+1;else{S.bd[0]=S.bd[0]%12+1;S.bd[1]=Math.min(S.bd[1],L[S.bd[0]])}return}
+ if(m==="set"){ui.hot=T+500;if(k==="B"){ui.fi=(ui.fi+1)%4;return}if(k==="C"){S.t-=S.t%60000;S.ms=0;save();return go("clock")}
   const d=D(),y=d.getUTCFullYear(),v=[d.getUTCMonth(),d.getUTCDate(),d.getUTCHours(),d.getUTCMinutes()],mx=[12,new Date(Date.UTC(y,v[0]+1,0)).getUTCDate(),24,60];if(ui.fi===1)v[1]=v[1]%mx[1]+1;else v[ui.fi]=(v[ui.fi]+1)%mx[ui.fi];v[1]=Math.min(v[1],new Date(Date.UTC(y,v[0]+1,0)).getUTCDate());S.t=Date.UTC(y,...v);return}
- if(S.st==="off"){if(k==="B"){S.t=nowLocal();go("set",{fi:0})}return}
+ if(S.st==="off"){if(k==="B"){S.t=nowLocal();askOwner()}return}
  if(m==="clock"){if(k==="B")home();else if(k==="A")S.h24=!S.h24;return}
  if(S.st==="name")return S.P.name?home():askName();
- if(S.st==="dead"||S.st==="egg"){if(k==="B")go("clock");return}
+ if(S.st==="egg"){ovoT=T;if(S.ovo)S.ovo=Math.max(.1,S.ovo-1);else if(k==="B")go("clock");return}
+ if(S.st==="dead"){if(k==="B")go("clock");return}
  if(S.mm&&!ui.ic){return matchmaker()}
- if(k==="A")ui.ic=(ui.ic+1)%10;if(k==="C")ui.ic=0;if(k==="B")ui.ic?openIcon(ui.ic):go("clock")}
+ if(k==="A")ui.ic=(ui.ic+1)%10;if(k==="C")ui.ic=0;if(k==="B")ui.ic?openIcon(ui.ic):fomeN()||go("clock")}
 const down={},tm={};let hold;
 const REP=()=>["set","name","digits"].includes(ui.mode);
 function fire(k){press(k);if(REP()&&k==="A"){clearTimeout(hold);const r=()=>{if(down[k]&&REP()){press(k);hold=setTimeout(r,110)}};hold=setTimeout(r,500)}}
@@ -365,6 +367,7 @@ function dn(k){if(down[k])return;down[k]=1;wake();$("k"+k.toLowerCase()).classLi
  if(k==="A"&&down.C&&tm.C){clearTimeout(tm.C);tm.C=0;return press("AC")}if(k==="A"&&down.B&&tm.B){clearTimeout(tm.B);tm.B=0;return press("AB")}
  const quick=ui.mode==="play"&&!ui.chord;tm[k]=setTimeout(()=>{tm[k]=0;fire(k)},quick?45:80)}
 const up=k=>{down[k]=0;if(k==="B")PZ.setRun(false);$("k"+k.toLowerCase()).classList.remove("dn");D3?.press(k,0)};
+for(const i of["stage","scr"])$(i).addEventListener("click",()=>{if(S.st==="egg"&&ui.mode==="main"&&!sc)press("A")});
 for(const k of"ABC"){const b=$("k"+k.toLowerCase());b.addEventListener("pointerdown",e=>{e.preventDefault();b.setPointerCapture?.(e.pointerId);dn(k)});for(const n of["pointerup","pointercancel","lostpointercapture"])b.addEventListener(n,()=>up(k));b.addEventListener("click",e=>{if(e.detail===0){dn(k);up(k)}})}
 addEventListener("keydown",e=>{const k=e.key.toUpperCase();if(e.target.tagName!=="INPUT"&&!folha.aberta&&"ABC".includes(k)&&k.length===1&&!e.repeat&&!e.ctrlKey&&!e.metaKey)dn(k)});
 addEventListener("keyup",e=>{const k=e.key.toUpperCase();if("ABC".includes(k)&&k.length===1)up(k)});
@@ -381,12 +384,13 @@ function events(){while(evq.length)queue.push(evq.shift());if(queue.length>12)qu
   if(["poke","call","rest","yawn","mm"].includes(n)){if(ui.mode!=="main"||sc){sc=null;home()}if(n==="call"||n==="mm"){tune(SOM.call);if(!bulk)navigator.vibrate?.([120,80,120])}}}}
 let erros=0;function loop(){requestAnimationFrame(loop);try{passo()}catch(e){if(erros++<5){console.error(e);PZ.REDE.falha(e)}}}
 function passo(){T=performance.now();const now=Date.now(),d=Math.max(0,now-last);last=now;
- if(dono())enche();window.MopaluLang?.confere();if(running()){const f=speed>1&&d<3000;if(!(f&&(sc||S.st==="name"||ui.mode==="play")))advance(d*(f?speed:1));if(evq.length)save()}
+ if(dono())enche();window.MopaluLang?.confere();if(running()){const f=speed>1&&d<3000;if(!(f&&(sc||S.st==="name"||ui.mode==="play")))advance(d*(f?speed:1));if(S.st==="egg"&&S.ovo&&!S.paused&&(S.ovo-=d/1000)<=0){S.egg=1;minute()}if(evq.length)save()}
  events();if(ui.mode==="play"&&!sc)ui.tick?.();
  if(sc&&T-sc.t0>=sc.dur){const e=sc.end;sc=null;e&&e()}
  if(!sc&&S.st==="name"&&ui.mode==="main")askName();
  if(!sc&&(ui.ic&&ui.mode==="main"||["menu","pages","digits","code"].includes(ui.mode))&&T-idle>12000)home();
  if(ui.mode==="main"&&!ui.ic&&!sc&&T-idle>180000&&S.pz?.seen&&S.pz.solo&&!folha.aberta&&!document.hidden&&speed===1&&canGo())goOut(true);
+ if(S.bdP&&S.st==="on"&&S.P&&!S.fam&&stg()!=="baby"&&ui.mode==="main"&&!ui.ic&&!sc&&!S.mm&&!S.paused&&!calling()&&!document.hidden&&!folha.aberta&&!window.MopaluNome.aberta&&T-idle>1500){delete S.bdP;save();folha.abre("aniv")}
  render();tip();fundoNaTela()}
 /* ---------- praça ---------- */
 const PT={};`pear pera|milk leite|juice suco|fries batata frita|corn milho|cherry cerejas|fish peixe assado|popcorn pipoca|cheese queijo|noodles macarrão|corndog salsicha no palito|donut rosquinha|sausage salsicha|puff carolina|cupcake bolinho|icebar picolé|soda refrigerante|parfait taça de sorvete|bananas bananas|energy energético|pizza pizza|pineapple abacaxi|cheesecake torta de queijo|applepie torta de maçã|hotdog cachorro-quente|taco taco|cookie biscoito|sandwich sanduíche|grapes uvas|bowl arroz com carne|skewer espetinho|burger hambúrguer|omelet omelete|pasta massa|drum1 coxa de frango|melon melão|yogurt iogurte|cake bolo inteiro|turkey peru assado|steak bife|heartch coração de chocolate|chicken frango frito|lolly pirulito|candy bala|crepe crepe|waffle waffle|choco chocolate|plant planta|shovel pá|makeup maquiagem|darts dardos|pencil lápis|ball bola|chest baú|rod vara de pesca|bow laço|umbrella guarda-chuva|record disco|weights halteres|tie gravata|cap boné|lamp luminária|blocks blocos|shades óculos escuros|car carrinho|wig peruca|wings asas|shirt camisa|robot robô|doll boneca|radio rádio|music teclado|toycar carro de brinquedo|drum tambor|skates patins|trumpet trompete|shoes sapatos|tCL passagem Chile|tHI passagem Havaí|tAU passagem Austrália|tCN passagem China|tCH passagem Suíça|mirror espelho|gramo gramofone|throne trono|tv televisão`.split("|").forEach(s=>{const i=s.indexOf(" ");PT[s.slice(0,i)]=s[i+1].toUpperCase()+s.slice(i+2)});
@@ -394,17 +398,18 @@ Object.assign(PT,{bread:"Pão",pudding:"Pudim",cereal:"Cereal",cone:"Casquinha",
 const MUS=window.MopaluMusica(()=>ac,()=>S.sound,k=>PZ.SOM.nivel(k));/* a folha: o menu do aparelho, por cima do jogo, com uma página para cada assunto */
 const folha=(()=>{const d=$("folha"),T={menu:"Menu"};let pg="menu",certo=null;for(const b of d.querySelectorAll("[data-p]"))T[b.dataset.p]=b.querySelector("span").textContent;
  const botao=(t,cl)=>{const b=document.createElement("button");b.className=cl||"";if(t){const s=document.createElement("span");s.textContent=t;b.append(s)}return b};
- function pinta(){if(!d.open)return;{/* o título fica numa linha só: o comprido diminui a letra */const e=$("ft");e.textContent=TR(T[pg]);e.style.fontSize="";const r=e.clientWidth/e.scrollWidth;if(r<1)e.style.fontSize=Math.max(15,Math.floor(21*r*2)/2)+"px"}$("fv").style.visibility=pg==="menu"?"hidden":"";$("idv").textContent=window.MopaluLang.name();$("nomes").hidden=S.st==="off";$("njv").textContent=S.owner||"";$("npv").textContent=S.P?.name||"";$("npb").hidden=!S.P?.name||!!nomeFixo();$("fuv").textContent=TR(FU.acha(S.pz?.fu).n);
+ function pinta(){if(!d.open)return;{/* o título fica numa linha só: o comprido diminui a letra */const e=$("ft");e.textContent=TR(T[pg]);e.style.fontSize="";const r=e.clientWidth/e.scrollWidth;if(r<1)e.style.fontSize=Math.max(15,Math.floor(21*r*2)/2)+"px"}$("fv").style.visibility=pg==="menu"?"hidden":"";$("idv").textContent=window.MopaluLang.name();$("nomes").hidden=$("hora").hidden=S.st==="off";{const[m,q]=S.bd,h=D();$("anv").textContent=m?pad2(q)+"/"+pad2(m):"";if(pg==="aniv"){$("andia").value=m?q:h.getUTCDate();$("anmes").value=m||h.getUTCMonth()+1}}$("njv").textContent=S.owner||"";$("npv").textContent=S.P?.name||"";$("npb").hidden=!S.P?.name||!!nomeFixo();$("fuv").textContent=TR(FU.acha(S.pz?.fu).n);
   $("dormir").hidden=!sono.ha()||!sono.hora();$("dov").textContent=sono.hora()?.[1]||"";if(pg==="dormir")$("camas").replaceChildren(...["Cedo","Normal","Tarde"].map((n,q)=>{const b=botao(TR(n),"linha"),h=document.createElement("b");h.textContent=sono.hora(q)?.slice().reverse().join(" – ")||"";b.append(h);b.setAttribute("aria-current",q===S.dorme);b.onclick=()=>{wake();sono.muda(q);pinta();sync()};return b}));
   if(pg==="idioma")$("idiomas").replaceChildren(...window.MopaluLang.list().map(([k,n])=>{const b=botao(n,"linha");b.setAttribute("aria-current",k===LG());b.onclick=()=>{window.MopaluLang.set(k);pinta()};return b}));
   if(pg==="fundos"){$("saldo").textContent=TR(`Você tem ${tenho()} moedas.`);$("fundos").replaceChildren(...FU.L.map(f=>{const b=botao(""),v=document.createElement("div"),n=document.createElement("span"),p=document.createElement("b"),tem=fundo.tem(f.id),usa=(S.pz?.fu||"ceu")===f.id;v.className="ver";v.style.background=f.bg||"#7fd0f2";if(!f.bg)v.style.cssText+=";--sun:#fff;--h1:#4b8df0;--h2:#23306b";v.innerHTML=`<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${f.d()}<rect x="118" y="225" width="164" height="212" rx="52" fill="#ff7a35"/><rect x="138" y="244" width="124" height="126" rx="16" fill="#fff3dc"/><rect x="150" y="256" width="100" height="102" rx="4" fill="#e4ecd6"/></svg>`;
     n.textContent=TR(f.n);p.textContent=TR(usa?"Em uso":tem?"Usar":certo===f.id?!pode(f.p)?`Faltam ${f.p-S.pts} moedas`:"Toque para comprar":`${f.p} moedas`);b.setAttribute("aria-pressed",usa);b.append(v,n,p);b.onclick=()=>{wake();if(tem)fundo.usa(f.id);else if(certo===f.id&&fundo.compra(f.id))certo=null;else{certo=f.id;tune(SOM.key)}pinta()};return b}))}}
  function vai(p){pg=p;certo=null;for(const q of d.querySelectorAll("[data-pg]"))q.hidden=q.dataset.pg!==p;d.querySelector(".pgs").scrollTop=0;pinta()}
- const fecha=()=>d.open&&d.close(),volta=()=>pg==="menu"?fecha():vai("menu");
+ const abre=p=>{d.showModal();sync();vai(p)},fecha=()=>d.open&&d.close(),volta=()=>pg==="menu"?fecha():vai("menu");
  d.addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b)vai(b.dataset.p);else if(e.target===d)fecha()});d.addEventListener("cancel",e=>{if(pg!=="menu"){e.preventDefault();vai("menu")}});
- for(const[b,t]of[["njb","j"],["npb","p"]])$(b).onclick=()=>window.MopaluNome.pede(t,{sai:true}).then(()=>{pinta();sync()});$("fv").onclick=volta;$("fx").onclick=fecha;$("mn").onclick=()=>{wake();d.showModal();sync();vai("menu")};
- $("ovo").onclick=()=>{fecha();if(S.st==="dead")novoOvo();sync()};$("hora").onclick=()=>{fecha();if(S.st==="off"){if(ui.mode==="main")press("B");return}if(S.st==="name"||["play","name","praca"].includes(ui.mode))return;if(S.paused){S.paused=false;sync()}sc=null;home();go("set",{fi:0})};
- return{pinta,fecha,volta,get aberta(){return d.open}}})();
+ for(const[b,t]of[["njb","j"],["npb","p"]])$(b).onclick=()=>window.MopaluNome.pede(t,{sai:true}).then(()=>{pinta();sync()});$("fv").onclick=volta;$("fx").onclick=fecha;$("mn").onclick=()=>{wake();abre("menu")};
+ {const a=$("andia"),b=$("anmes"),L=[0,31,29,31,30,31,30,31,31,30,31,30,31],n=(s,q)=>{for(let i=1;i<=q;i++)s.add(new Option(pad2(i),i))};n(a,31);n(b,12);$("anok").onclick=()=>{S.bd=[+b.value,Math.min(+a.value,L[+b.value])];save();tune(SOM.good);fecha()};$("anao").onclick=()=>fecha()}
+ $("ovo").onclick=()=>{fecha();if(S.st==="dead")novoOvo();sync()};$("hora").onclick=()=>{fecha();if(S.st==="name"||["play","name","praca"].includes(ui.mode))return;if(S.paused){S.paused=false;sync()}sc=null;home();go("set",{fi:0})};
+ return{pinta,abre,fecha,volta,get aberta(){return d.open}}})();
 /* o fundo da tela: o que está à mostra, e o que a pessoa só está olhando */
 const FU=window.MopaluFundos;let verF=null,naTela="ceu";const fundoNaTela=()=>{const q=FU.acha(verF??S.pz?.fu).id;if(q!==naTela){naTela=q;FU.usa(q)}};
 const fundo={tem:id=>PZ.Z().fus.includes(id),ver(id){verF=id},usa(id){PZ.Z().fu=id;verF=null;save()},compra(id){const f=FU.acha(id),z=PZ.Z();if(z.fus.includes(id)||!pode(f.p))return false;gasta(f.p);z.fus.push(id);tune(SOM.coin);this.usa(id);return true}};
@@ -435,7 +440,7 @@ addEventListener("pagehide",save);
 let ht="",hU=0,shown="";const hint=(t,ms=3500)=>{ht=t;hU=T+ms};
 const ICN=["","Estado dele","Comida","Banheiro","Jogos, itens e loja","Cidade","Disciplina","Remédio","Luz","Caderno"];
 function tip(){if(S.dormeN&&ui.mode==="main"&&!sc&&!S.paused&&T>hU&&!document.hidden){if(sono.ha()&&sono.hora())hint(`Novidade: agora ele dorme às ${sono.hora()[1]}. Para mudar, abra o Menu.`,12000);if(S.st!=="name"){delete S.dormeN;save()}}let t=T<hU?ht:"";const p=S.P,m=ui.mode;
- if(!t&&m==="praca")t=PZ.tip();if(!t)t=S.paused?"Em pausa: ele não cresce, só o relógio anda.":m==="set"?(ui.bd?"Seu aniversário: A muda, B troca dia e mês, C confirma.":"A muda, B avança, C confirma."):m==="name"?"Aperte B para escrever o nome.":S.st==="off"?"Aperte B para acertar a data e a hora.":sc?shown:m==="clock"?"A troca 12 e 24 horas, B volta, A + C acerta.":m==="code"?"Digite o código secreto com os botões.":m==="digits"?"A muda o número, B avança, C volta.":m==="play"?"Valendo!":m==="menu"||m==="pages"?"A troca, B confirma, C volta.":S.st==="egg"?"O ovo choca em 1 minuto.":S.st==="dying"?"Ele está indo embora…":S.st==="dead"?"Ele virou estrela. A + C traz um ovo novo.":S.fam?(S.fam.sick?"O bebê adoeceu. Dê remédio.":"Nasceu o bebê! O adulto cuida dele até a meia-noite de amanhã."):ui.ic?`${ICN[ui.ic]}: aperte B para abrir.`:S.mm?"A casamenteira chegou! Aperte qualquer botão.":!p?"":p.sleep?(p.light?"Dormiu com a luz acesa. Apague na lua.":sono.diz()):p.sick?"Está doente. Dê remédio.":p.tooth?"Está com cárie. Dê remédio.":p.call.hu!=null?"Está com fome.":p.call.ha!=null?"Está triste. Dê um lanche ou jogue.":p.call.scold!=null?"Chamou sem motivo: use TIME OUT no apito.":p.call.praise!=null?"Quer um elogio: use PRAISE no apito.":p.pre?"Quer ir ao banheiro, rápido!":yawn()?"Está com sono. Apague a luz.":p.poop?"Tem sujeira. Use o banheiro.":!p.hu?"Está com fome.":!p.ha?"Está triste. Dê um lanche ou jogue.":"Tudo bem com ele. A escolhe um ícone.";
+ if(!t&&m==="praca")t=PZ.tip();if(!t)t=S.paused?"Em pausa: ele não cresce, só o relógio anda.":m==="set"?"A muda, B avança, C confirma.":m==="name"?"Aperte B para escrever o nome.":S.st==="off"?"Aperte B para começar.":sc?shown:m==="clock"?"A troca 12 e 24 horas, B volta, A + C acerta.":m==="code"?"Digite o código secreto com os botões.":m==="digits"?"A muda o número, B avança, C volta.":m==="play"?"Valendo!":m==="menu"||m==="pages"?"A troca, B confirma, C volta.":S.st==="egg"?S.ovo?"Aperte os botões: o ovo se mexe!":"O ovo choca em 1 minuto.":S.st==="dying"?"Ele está indo embora…":S.st==="dead"?"Ele virou estrela. A + C traz um ovo novo.":S.fam?(S.fam.sick?"O bebê adoeceu. Dê remédio.":"Nasceu o bebê! O adulto cuida dele até a meia-noite de amanhã."):fomeN()&&ui.ic!==2?"Está com fome. Aperte A até a tigela e depois B.":ui.ic?`${ICN[ui.ic]}: aperte B para abrir.`:S.mm?"A casamenteira chegou! Aperte qualquer botão.":!p?"":p.sleep?(p.light?"Dormiu com a luz acesa. Apague na lua.":sono.diz()):p.sick?"Está doente. Dê remédio.":p.tooth?"Está com cárie. Dê remédio.":p.call.hu!=null?"Está com fome.":p.call.ha!=null?"Está triste. Dê um lanche ou jogue.":p.call.scold!=null?"Chamou sem motivo: use TIME OUT no apito.":p.call.praise!=null?"Quer um elogio: use PRAISE no apito.":p.pre?"Quer ir ao banheiro, rápido!":yawn()?"Está com sono. Apague a luz.":p.poop?"Tem sujeira. Use o banheiro.":!p.hu?"Está com fome.":!p.ha?"Está triste. Dê um lanche ou jogue.":"Tudo bem com ele. A escolhe um ícone.";
  if(t!==shown||tipL!==LG()+window.MopaluLang?.sexo()){shown=t;tipL=LG()+window.MopaluLang?.sexo();const e=$("hint");/* cada frase é um pedaço: se não couber numa linha, quebra entre as frases, e não no meio de "A + C" */e.replaceChildren(...TR(t).replace(/ \+ /g,"\u00a0+\u00a0").split(/(?<=[.:!?…] )/).map(f=>{const s=document.createElement("span");s.textContent=f;return s}));e.style.fontSize="";e.classList.remove("dois");/* se nem uma frase sozinha cabe na linha, o texto corre inteiro, em duas linhas parelhas */if(ui.mode!=="praca"&&[...e.children].some(c=>c.offsetHeight>32))e.replaceChildren(Object.assign(document.createElement("span"),{textContent:e.textContent.replace(/(^| )([ABC]) /g,"$1$2\u00a0")}));if(ui.mode==="praca"){const r=(Math.min(innerWidth,576)-34)/e.scrollWidth;/* muito comprida numa tela alta: duas linhas na letra de sempre, em vez de uma miúda */const dois=r<.87&&innerHeight>700;e.classList.toggle("dois",dois);if(r<1&&!dois)e.style.fontSize=Math.max(10.5,Math.floor(15*r*2)/2)+"px"}}if($("bench").open&&T-nT>500){nT=T;bench()}if($("pw").textContent!==daily().replace(/(.{5})/,"$1 "))$("pw").textContent=daily().replace(/(.{5})/,"$1 ")}
 let nT=0,lg="",tipL="";const LG=()=>window.MopaluLang?.get()||"pt",TR=s=>window.MopaluTr?window.MopaluTr(s):s;
 function bench(){const p=S.P,a=S.st==="on"&&p,d=D(),r=[["Data",pad2(d.getUTCDate())+"/"+pad2(d.getUTCMonth()+1)+" "+pad2(d.getUTCHours())+":"+pad2(d.getUTCMinutes())],["Forma",p?C[p.f].n:"Ovo"],["Fome",a?p.hu+"/6":"–"],["Felicidade",a?p.ha+"/5":"–"],["Treino",a?p.tr+"/10":"–"],["Peso",a?p.wt+" lb":"–"],["Erros físicos",p?.ph??0],["Erros mentais",p?.me??0],["Doenças na fase",p?.ills??0],["Muda em",a&&LEN[stg()]?Math.max(0,LEN[stg()]-p.m)+" min":"–"],["Geração",S.gen],["Moedas",tenho()]];

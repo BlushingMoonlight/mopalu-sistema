@@ -3,7 +3,13 @@
 Toda decisão local do Mopalu, da mais nova para a mais antiga. O próximo número entra **no topo**; decisão que muda outra marca a
 antiga como "substituída por DEC-NNN". Em assunto transversal, o ADR dos "Padrões da operação" vence a DEC.
 
-Próximo número livre: **DEC-053**.
+Próximo número livre: **DEC-054**.
+
+## DEC-053 — O começo vai direto ao ovo
+
+02/01/2027, decisão do dono. Antes do ovo havia data, hora e aniversário, e o ovo ficava parado 1 minuto. Agora a data e a hora são as do celular, o aniversário é pedido depois que ele cresce, com "Agora não", e o primeiro ovo
+responde ao toque e nasce em 15 segundos. Na primeira fome a tigela pisca, a dica diz o caminho, e o B espera em vez de abrir o relógio. Até ele ter casa, o morador só mostra o sinal do pedido que já dá para entregar. Quem já
+jogava não passa por nada disto: o aniversário dele fica como está, e agora dá para mudar em Folha › Nomes. Campos novos no jogo salvo, todos opcionais: `ovo`, `ens` e `bdP`. Aniversário não escolhido é `[0, 0]`.
 
 ## DEC-052 — A hora de dormir é de quem joga, e começa em 23h
 

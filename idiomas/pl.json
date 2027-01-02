@@ -601,9 +601,9 @@
  "Światło",
  "Notes",
  "Pauza: nie rośnie, idzie tylko zegar.",
- "Twoje urodziny: A zmienia, B dzień/miesiąc, C OK.",
+ "Twoje urodziny",
  "A zmienia liczbę, B dalej, C zatwierdza.",
- "Wciśnij B, by ustawić datę i godzinę.",
+ "Naciśnij B, aby zacząć.",
  "A zmienia 12/24 godz., B wraca, A + C ustawia.",
  "Wpisz tajny kod przyciskami.",
  "A zmienia liczbę, B dalej, C wraca.",
@@ -5836,5 +5836,10 @@
  "Śpi do {0}. Porę snu zmienisz w Menu.",
  "Nowość: teraz chodzi spać o {0}. Zmienisz to w Menu.",
  "Śpiąc, nie wychodzi z domu i nie gra. Kto później chodzi spać, ten też później wstaje. Od 22:00 do 8:00 telefon milczy: zapomniane światło i wezwanie bez odpowiedzi nie liczą się jako zaniedbanie. Powiadomienie o senności przychodzi tylko przy porze snu przed 22:30.",
- "Światło zgasło samo"
+ "Światło zgasło samo",
+ "Naciskaj przyciski: jajko się rusza!",
+ "Chce jeść. Naciskaj A aż do miski, potem B.",
+ "Kiedy masz urodziny? Tego dnia urządza przyjęcie.",
+ "Dzień",
+ "Miesiąc"
 ]

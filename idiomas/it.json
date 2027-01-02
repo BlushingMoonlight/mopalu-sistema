@@ -601,9 +601,9 @@
  "Luce",
  "Quaderno",
  "In pausa: non cresce, va solo l'orologio.",
- "Compleanno: A cambia, B giorno/mese, C conferma.",
+ "Il tuo compleanno",
  "A cambia, B avanti, C conferma.",
- "Premi B per regolare data e ora.",
+ "Premi B per iniziare.",
  "A cambia 12/24 ore, B indietro, A + C regola.",
  "Inserisci il codice segreto coi tasti.",
  "A cambia il numero, B avanti, C indietro.",
@@ -5836,5 +5836,10 @@
  "Dorme fino alle {0}. L'ora della nanna si cambia nel Menu.",
  "Novità: ora va a dormire alle {0}. Per cambiare, apri il Menu.",
  "Mentre dorme non esce e non gioca. Chi va a dormire più tardi si sveglia anche più tardi. Dalle 22 alle 8 il telefono non avvisa: la luce dimenticata e la chiamata senza risposta non contano come trascuratezza. L'avviso di sonno arriva solo a chi va a dormire prima delle 22:30.",
- "La luce si è spenta da sola"
+ "La luce si è spenta da sola",
+ "Premi i pulsanti: l'uovo si muove!",
+ "Ha fame. Premi A fino alla ciotola, poi B.",
+ "Quando è il tuo compleanno? Quel giorno fa una festa.",
+ "Giorno",
+ "Mese"
 ]
