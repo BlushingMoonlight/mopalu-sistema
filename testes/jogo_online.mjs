@@ -42,6 +42,15 @@ await caso('quem passou por aqui: a lista guarda quem saiu, e dá para denunciar
   await toca(A, 'Denunciar'); await A.jogo(({T, P}) => { T.menu.cur = 0; P.key('A'); }); for (let i = 0; i < 40; i++) { if ((await banco.q('SELECT 1 FROM denuncia WHERE contra = $1', [ic])).length) break; await A.pg.waitForTimeout(100); }
   assert.equal((await banco.q('SELECT 1 FROM denuncia WHERE contra = $1', [ic])).length, 1); assert.equal(await A.jogo(({P}, i) => P.REDE.passaram().some(([q]) => q === i), ic), false); await A.jogo(({T}) => T.shut());
 });
+await caso('bloqueado ou denunciado ainda por perto não volta à lista enquanto a resposta não chega', async () => {
+  for (const [nome, bloqueia] of [['DUDU', true], ['EDU', false]]) {
+    const c = await novo(nome, 'M'), ic = await id(c); await c.jogo(({T}) => T.place(T.my, 24, 25)); await ate(A, 'i=>__mopalu.PZ.REDE.passaram().some(([q])=>q===i)', ic);
+    // Tudo no mesmo instante do navegador: a resposta do servidor ainda não entrou, a pessoa continua na praça e a lista olha de novo.
+    const r = await A.jogo(({P, T}, [i, bloqueia]) => { const vai = n => { T.menu.cur = T.menu.opts.findIndex(o => o[0] === n); P.key('A'); }; P.REDE.perfil(i); vai(bloqueia ? 'Bloquear' : 'Denunciar'); if (bloqueia) vai('Bloquear'); else { T.menu.cur = 0; P.key('A'); }
+      for (let k = 0; k < 60; k++) T.tick(.05); return [P.REDE._.gente.has(i), P.REDE.passaram().some(([q]) => q === i)]; }, [ic, bloqueia]);
+    assert.deepEqual(r, [true, false], nome); await ate(A, 'i=>!__mopalu.PZ.REDE._.gente.has(i)', ic); await c.fechar();
+  }
+});
 await caso('praça cheia: os nomes não se cobrem, e o de quem está mais perto aparece', async () => {
   const r = await A.jogo(({P, T}) => { const g = P.REDE._.gente, antes = new Set(g.keys()), b = [...g.values()][0]; for (let i = 0; i < 40; i++) { const id = 'zz' + i, p = {...b, id, eu: {...b.eu, n: 'PESSOA' + i}, px: T.my.px - 4 + i % 8, py: T.my.py - 2 + Math.floor(i / 8), esp: 'rua', syU: 0, rot: false}; g.set(id, p); }
     const todos = [...g.values()], d = p => Math.hypot(p.px - T.my.px, p.py - T.my.py), perto = todos.filter(p => p.esp === 'rua').sort((a, b) => d(a) - d(b))[0], l = P.REDE.rotulos(); let cobre = 0; for (const a of l) for (const c of l) if (a !== c && Math.abs(a[0] - c[0]) < (a[2] + c[2]) / 2 && Math.abs(a[1] - c[1]) < 26) cobre++;
