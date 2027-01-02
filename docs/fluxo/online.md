@@ -64,6 +64,8 @@ flowchart LR
   amigo --> doar[Doar a Casa da rua] -->|a outra aceita| mora[Ela se muda, com os móveis]
   doar -->|não, ou 14 dias| devolve[A casa volta]
   amigo --> chama[Chamar para cá] -->|Tô indo!| junto[Os dois no mesmo lugar]
+  amigo --> onde[Onde ele está?] --> lugar[Diz onde ele está; na rua, leva até lá]
+  amigo --> escreve[Escrever para ele] -->|só se os dois têm 18 anos ou mais| fala[Uma frase livre, que só ele lê]
   perfil --> bloqueia[Bloquear ou denunciar] --> some[Um some para o outro]
 ```
 

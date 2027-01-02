@@ -30,7 +30,8 @@ flowchart TD
 ```
 
 Onde ele consegue ir: o pântano, com as botas; as ruínas, com a picareta; as Fundezas, com a lanterna e a picareta; cada ilha, depois da primeira
-visita. O que só existe nas casas de aluguel nunca é pedido. Um pedido cuja estação passou sai da lista depois de três dias.
+visita. O que só existe nas casas de aluguel nunca é pedido. Um pedido cuja estação passou sai da lista depois de três dias. Até ele
+ter casa, só aparece o sinal de quem pediu algo que ele já tem na mochila (DEC-053).
 
 ## Trabalho
 
